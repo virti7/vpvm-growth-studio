@@ -158,11 +158,11 @@ function Home() {
 function MockCard({ img, className, rotation, delay }: { img: string; className: string; rotation: number; delay: string }) {
   return (
     <div
-      className={`${className} rounded-2xl bg-white border border-line shadow-soft overflow-hidden opacity-0 transition-transform duration-500 hover:!rotate-0 hover:-translate-y-2`}
+      className={`${className} animate-pop-in rounded-2xl bg-white border border-line shadow-soft overflow-hidden opacity-0 hover:!rotate-0 hover:-translate-y-2 hover:scale-105 hover:z-20 transition-transform duration-500`}
       style={{
-        // @ts-ignore – custom prop
+        // @ts-ignore – custom prop consumed by pop-in keyframes
         "--rot": `${rotation}deg`,
-        animation: `pop-in 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) ${delay} forwards`,
+        animationDelay: delay,
         transform: `rotate(${rotation}deg)`,
       } as React.CSSProperties}
     >
