@@ -1,22 +1,39 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ProjectCard } from "@/components/ProjectCard";
+import { ProcessSection } from "@/components/ProcessSection";
+import { WhatWeDoSection } from "@/components/WhatWeDoSection";
 import { projects } from "@/lib/projects";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "VPVM Enterprise — Web Development & AI Automation" },
-      { name: "description", content: "Premium websites and AI automation for real businesses. 15+ sites shipped and live." },
+      {
+        name: "description",
+        content:
+          "Premium websites and AI automation for real businesses. 15+ sites shipped and live.",
+      },
       { property: "og:title", content: "VPVM Enterprise — Digital growth engines" },
-      { property: "og:description", content: "Web development + AI automation. 15+ live sites shipped." },
+      {
+        property: "og:description",
+        content: "Web development + AI automation. 15+ live sites shipped.",
+      },
     ],
   }),
   component: Home,
 });
 
 const marqueeItems = [
-  "FlexForge Gym", "Spice Route", "Pulse CRM", "LumeShop", "Glow Skin Clinic",
-  "VoiceDesk AI", "Brew & Bean", "Stillpoint Yoga", "Threadline", "LeadLoop",
+  "FlexForge Gym",
+  "Spice Route",
+  "Pulse CRM",
+  "LumeShop",
+  "Glow Skin Clinic",
+  "VoiceDesk AI",
+  "Brew & Bean",
+  "Stillpoint Yoga",
+  "Threadline",
+  "LeadLoop",
 ];
 
 function Home() {
@@ -40,13 +57,20 @@ function Home() {
               for real businesses.
             </h1>
             <p className="mt-6 max-w-[460px] text-base sm:text-lg text-muted-foreground leading-relaxed">
-              VPVM Enterprise designs and ships premium websites with AI chat, voice and automation — so your business captures leads while you sleep.
+              VPVM Enterprise designs and ships premium websites with AI chat, voice and automation
+              — so your business captures leads while you sleep.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/work" className="inline-flex items-center gap-2 rounded-full bg-violet text-white px-6 py-3.5 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card">
+              <Link
+                to="/work"
+                className="inline-flex items-center gap-2 rounded-full bg-violet text-white px-6 py-3.5 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card"
+              >
                 See our work →
               </Link>
-              <Link to="/contact" className="inline-flex items-center gap-2 rounded-full border-2 border-ink text-ink px-6 py-3.5 text-sm font-semibold transition-all duration-300 hover:bg-ink hover:text-white hover:-translate-y-0.5">
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 rounded-full border-2 border-ink text-ink px-6 py-3.5 text-sm font-semibold transition-all duration-300 hover:bg-ink hover:text-white hover:-translate-y-0.5"
+              >
                 Book a call
               </Link>
             </div>
@@ -58,7 +82,9 @@ function Home() {
                 { n: "48hr", l: "Avg. response time" },
               ].map((s) => (
                 <div key={s.l}>
-                  <div className="font-display text-3xl sm:text-4xl font-bold text-violet">{s.n}</div>
+                  <div className="font-display text-3xl sm:text-4xl font-bold text-violet">
+                    {s.n}
+                  </div>
                   <div className="mt-1 text-xs sm:text-sm text-muted-foreground">{s.l}</div>
                 </div>
               ))}
@@ -91,7 +117,10 @@ function Home() {
             <span className="absolute top-6 right-2 inline-flex items-center gap-1.5 rounded-full bg-lime text-ink px-4 py-2 text-xs font-bold shadow-soft animate-bob">
               +50% leads ↑
             </span>
-            <span className="absolute bottom-6 right-8 inline-flex items-center gap-1.5 rounded-full bg-violet text-white px-4 py-2 text-xs font-bold shadow-soft animate-bob" style={{ animationDelay: "1.5s" }}>
+            <span
+              className="absolute bottom-6 right-8 inline-flex items-center gap-1.5 rounded-full bg-violet text-white px-4 py-2 text-xs font-bold shadow-soft animate-bob"
+              style={{ animationDelay: "1.5s" }}
+            >
               AI-powered ✦
             </span>
           </div>
@@ -112,27 +141,32 @@ function Home() {
 
       {/* WORK PREVIEW */}
       <section className="mx-auto max-w-7xl px-6 py-24">
-        <SectionHeader tag="Our work" title="15+ live sites, built and shipped by our team." description="A snapshot of the businesses we've helped grow — fitness studios, restaurants, SaaS, e-commerce and AI products." />
+        <SectionHeader
+          tag="Our work"
+          title="15+ live sites, built and shipped by our team."
+          description="A snapshot of the businesses we've helped grow — fitness studios, restaurants, SaaS, e-commerce and AI products."
+        />
         <FilterPills />
         <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {preview.map((p) => <ProjectCard key={p.id} p={p} />)}
+          {preview.map((p) => (
+            <ProjectCard key={p.id} p={p} />
+          ))}
         </div>
         <div className="mt-10 text-center">
-          <Link to="/work" className="inline-flex items-center gap-2 rounded-full border-2 border-ink text-ink px-6 py-3 text-sm font-semibold transition-all duration-300 hover:bg-ink hover:text-white">
+          <Link
+            to="/work"
+            className="inline-flex items-center gap-2 rounded-full border-2 border-ink text-ink px-6 py-3 text-sm font-semibold transition-all duration-300 hover:bg-ink hover:text-white"
+          >
             View all projects →
           </Link>
         </div>
       </section>
 
-      {/* SERVICES */}
-      <section className="mx-auto max-w-7xl px-6 py-24">
-        <SectionHeader tag="Services" title="What we actually do, no fluff." />
-        <div className="mt-12 grid md:grid-cols-3 gap-6">
-          <ServiceCard bg="bg-ink" title="Web development" desc="Premium custom websites that load fast, rank well and turn visitors into paying customers." />
-          <ServiceCard bg="bg-violet" title="AI automation" desc="Chatbots, voice agents and 24/7 receptionists that qualify leads and book calls without you lifting a finger." />
-          <ServiceCard bg="bg-ink" title="Business systems" desc="WhatsApp, CRM and lead workflows wired together so every enquiry lands in the right place — instantly." />
-        </div>
-      </section>
+      {/* OUR PROCESS */}
+      <ProcessSection />
+
+      {/* WHAT WE DO */}
+      <WhatWeDoSection />
 
       {/* CTA BAND */}
       <section className="mx-auto max-w-7xl px-6 pb-24">
@@ -143,9 +177,13 @@ function Home() {
               Let's build your next growth engine.
             </h2>
             <p className="mt-5 text-white/80 max-w-xl mx-auto">
-              Tell us about your business — we'll come back within 48 hours with a clear, no-pressure plan.
+              Tell us about your business — we'll come back within 48 hours with a clear,
+              no-pressure plan.
             </p>
-            <Link to="/contact" className="mt-8 inline-flex items-center gap-2 rounded-full bg-lime text-ink px-7 py-3.5 text-sm font-bold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-soft">
+            <Link
+              to="/contact"
+              className="mt-8 inline-flex items-center gap-2 rounded-full bg-lime text-ink px-7 py-3.5 text-sm font-bold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-soft"
+            >
               Book a free call →
             </Link>
           </div>
@@ -155,16 +193,28 @@ function Home() {
   );
 }
 
-function MockCard({ img, className, rotation, delay }: { img: string; className: string; rotation: number; delay: string }) {
+function MockCard({
+  img,
+  className,
+  rotation,
+  delay,
+}: {
+  img: string;
+  className: string;
+  rotation: number;
+  delay: string;
+}) {
   return (
     <div
       className={`${className} animate-pop-in rounded-2xl bg-white border border-line shadow-soft overflow-hidden opacity-0 hover:!rotate-0 hover:-translate-y-2 hover:scale-105 hover:z-20 transition-transform duration-500`}
-      style={{
-        // @ts-ignore – custom prop consumed by pop-in keyframes
-        "--rot": `${rotation}deg`,
-        animationDelay: delay,
-        transform: `rotate(${rotation}deg)`,
-      } as React.CSSProperties}
+      style={
+        {
+          // @ts-ignore – custom prop consumed by pop-in keyframes
+          "--rot": `${rotation}deg`,
+          animationDelay: delay,
+          transform: `rotate(${rotation}deg)`,
+        } as React.CSSProperties
+      }
     >
       <div className="flex items-center gap-1.5 bg-ink px-3 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
@@ -176,7 +226,15 @@ function MockCard({ img, className, rotation, delay }: { img: string; className:
   );
 }
 
-export function SectionHeader({ tag, title, description }: { tag: string; title: string; description?: string }) {
+export function SectionHeader({
+  tag,
+  title,
+  description,
+}: {
+  tag: string;
+  title: string;
+  description?: string;
+}) {
   return (
     <div className="grid lg:grid-cols-[1fr_auto] gap-6 items-end">
       <div>
@@ -200,24 +258,14 @@ function FilterPills() {
         <span
           key={c}
           className={`rounded-full px-4 py-2 text-sm font-medium border transition-all duration-300 cursor-default ${
-            i === 0 ? "bg-ink text-white border-ink" : "bg-white text-ink border-line hover:bg-ink hover:text-white hover:border-ink"
+            i === 0
+              ? "bg-ink text-white border-ink"
+              : "bg-white text-ink border-line hover:bg-ink hover:text-white hover:border-ink"
           }`}
         >
           {c}
         </span>
       ))}
-    </div>
-  );
-}
-
-function ServiceCard({ bg, title, desc }: { bg: string; title: string; desc: string }) {
-  return (
-    <div className={`${bg} text-white rounded-3xl p-8 transition-all duration-500 hover:-translate-y-2 hover:shadow-card`}>
-      <div className="h-12 w-12 rounded-xl bg-lime flex items-center justify-center text-ink font-bold text-xl">
-        ✦
-      </div>
-      <h3 className="mt-6 font-display text-2xl font-bold">{title}</h3>
-      <p className="mt-3 text-white/70 leading-relaxed">{desc}</p>
     </div>
   );
 }
