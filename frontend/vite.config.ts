@@ -12,4 +12,7 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // Build a single Vercel deployable (SSR + /api routes). Set via env so the same
+  // config also produces a plain Node build elsewhere: NITRO_PRESET=node-server.
+  nitro: { preset: process.env.NITRO_PRESET ?? "vercel" },
 });

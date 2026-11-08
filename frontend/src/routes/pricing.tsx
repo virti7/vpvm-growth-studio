@@ -4,9 +4,17 @@ export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
       { title: "Pricing — VPVM Enterprise" },
-      { name: "description", content: "Transparent one-time pricing for premium websites and full AI automation packages." },
+      {
+        name: "description",
+        content:
+          "Transparent one-time pricing for premium websites and full AI automation packages.",
+      },
       { property: "og:title", content: "Pricing — VPVM Enterprise" },
-      { property: "og:description", content: "Digital Growth Package and Complete AI Automation Package — clear pricing, no surprises." },
+      {
+        property: "og:description",
+        content:
+          "Digital Growth Package and Complete AI Automation Package — clear pricing, no surprises.",
+      },
     ],
   }),
   component: Pricing,
@@ -31,7 +39,14 @@ const tier1 = {
   ],
   maintenance: {
     price: "₹999/month",
-    items: ["Website Updates", "Content Changes", "Technical Support", "Hosting Monitoring", "AI Chatbot Monitoring", "Security Updates"],
+    items: [
+      "Website Updates",
+      "Content Changes",
+      "Technical Support",
+      "Hosting Monitoring",
+      "AI Chatbot Monitoring",
+      "Security Updates",
+    ],
   },
 };
 
@@ -55,7 +70,16 @@ const tier2 = {
   ],
   maintenance: {
     price: "₹1,999/month",
-    items: ["Website Maintenance", "AI Chatbot Maintenance", "AI Voice Agent Monitoring", "Prompt Updates", "Knowledge Base Updates", "Technical Support", "Performance Monitoring", "Security Updates"],
+    items: [
+      "Website Maintenance",
+      "AI Chatbot Maintenance",
+      "AI Voice Agent Monitoring",
+      "Prompt Updates",
+      "Knowledge Base Updates",
+      "Technical Support",
+      "Performance Monitoring",
+      "Security Updates",
+    ],
   },
 };
 
@@ -94,11 +118,14 @@ function Pricing() {
       </section>
 
       <p className="mx-auto max-w-3xl px-6 mt-6 text-center text-xs text-muted-foreground">
-        AI API usage charges (OpenAI, ElevenLabs, Vapi, Sarvam, Twilio, Exotel, etc.) are billed separately based on actual usage.
+        AI API usage charges (OpenAI, ElevenLabs, Vapi, Sarvam, Twilio, Exotel, etc.) are billed
+        separately based on actual usage.
       </p>
 
       <section className="mx-auto max-w-5xl px-6 py-24">
-        <h2 className="font-display text-3xl sm:text-4xl font-bold text-center">Compare packages</h2>
+        <h2 className="font-display text-3xl sm:text-4xl font-bold text-center">
+          Compare packages
+        </h2>
         <div className="mt-10 overflow-hidden rounded-3xl border border-line bg-card">
           <table className="w-full text-left">
             <thead className="bg-ink text-white">
@@ -130,8 +157,13 @@ function Pricing() {
           <div className="absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-lime/40 blur-3xl" />
           <div className="relative">
             <h2 className="font-display text-3xl sm:text-5xl font-bold">Ready to start?</h2>
-            <p className="mt-4 text-white/80">Free 30-min consultation to scope the right package for you.</p>
-            <Link to="/contact" className="mt-8 inline-flex items-center gap-2 rounded-full bg-lime text-ink px-7 py-3.5 text-sm font-bold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-soft">
+            <p className="mt-4 text-white/80">
+              Free 30-min consultation to scope the right package for you.
+            </p>
+            <Link
+              to="/contact"
+              className="mt-8 inline-flex items-center gap-2 rounded-full bg-lime text-ink px-7 py-3.5 text-sm font-bold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-soft"
+            >
               Book a free call →
             </Link>
           </div>
@@ -143,8 +175,12 @@ function Pricing() {
 
 function PricingCard({ tier }: { tier: typeof tier1 }) {
   return (
-    <div className={`relative rounded-[28px] bg-card ${tier.border} p-8 sm:p-10 transition-all duration-500 hover:-translate-y-1 hover:shadow-card`}>
-      <span className={`absolute -top-3 left-8 inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${tier.badge.color}`}>
+    <div
+      className={`relative rounded-[28px] bg-card ${tier.border} p-8 sm:p-10 transition-all duration-500 hover:-translate-y-1 hover:shadow-card`}
+    >
+      <span
+        className={`absolute -top-3 left-8 inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${tier.badge.color}`}
+      >
         {tier.badge.label}
       </span>
       <h3 className="font-display text-2xl sm:text-3xl font-bold">{tier.name}</h3>
@@ -156,14 +192,18 @@ function PricingCard({ tier }: { tier: typeof tier1 }) {
       <ul className="mt-8 space-y-3">
         {tier.includes.map((it) => (
           <li key={it} className="flex items-start gap-3 text-sm">
-            <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-lime text-ink font-bold text-xs">✓</span>
+            <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-lime text-ink font-bold text-xs">
+              ✓
+            </span>
             {it}
           </li>
         ))}
       </ul>
 
       <div className="mt-8 rounded-2xl bg-paper border border-line p-5">
-        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Optional maintenance</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          Optional maintenance
+        </p>
         <p className="mt-1 font-display text-2xl font-bold text-ink">{tier.maintenance.price}</p>
         <ul className="mt-3 grid sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
           {tier.maintenance.items.map((it) => (
@@ -186,7 +226,9 @@ function PricingCard({ tier }: { tier: typeof tier1 }) {
 
 function Check({ on }: { on: boolean }) {
   return on ? (
-    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-lime text-ink font-bold text-xs">✓</span>
+    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-lime text-ink font-bold text-xs">
+      ✓
+    </span>
   ) : (
     <span className="inline-block text-line text-lg">—</span>
   );

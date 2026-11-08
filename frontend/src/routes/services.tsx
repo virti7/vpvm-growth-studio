@@ -1,129 +1,211 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useRef } from "react";
+import { MagneticLink } from "@/components/vpvm/MagneticLink";
+import { useReveal } from "@/hooks/use-reveal";
+import { useSpotlight } from "@/hooks/use-scroll-effects";
+import { services, type Service } from "@/lib/services";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
     meta: [
-      { title: "Services — VPVM Enterprise" },
-      { name: "description", content: "Web development, AI automation and business systems built to drive measurable growth." },
-      { property: "og:title", content: "Services — VPVM Enterprise" },
-      { property: "og:description", content: "What we do: premium websites, AI chat & voice agents, and connected business systems." },
+      { title: "Services — VPVM" },
+      {
+        name: "description",
+        content:
+          "AI chatbots, voice agents, web development, predictive models, business automation and AI strategy.",
+      },
+      { property: "og:title", content: "Services — VPVM" },
+      {
+        property: "og:description",
+        content: "Six ways we help businesses build, automate and grow.",
+      },
     ],
   }),
-  component: Services,
+  component: ServicesPage,
 });
 
-const services = [
-  {
-    tag: "01 — Web",
-    title: "Web development",
-    desc: "Custom, performance-tuned websites that look premium and convert. Designed for your brand, built to rank on Google and ready to scale.",
-    icon: "◐",
-    includes: [
-      "Premium custom design & build",
-      "SEO-friendly structure & performance",
-      "Mobile-first responsive layouts",
-      "Hosting & deployment setup",
-      "Lead capture forms & integrations",
-      "Google Maps & contact tooling",
-    ],
-  },
-  {
-    tag: "02 — AI",
-    title: "AI automation",
-    desc: "Chatbots, voice agents and 24/7 AI receptionists that qualify leads, book trials and answer FAQs in English, Hindi and Hinglish.",
-    icon: "✦",
-    includes: [
-      "AI chatbot on your website",
-      "AI voice calling agent",
-      "24/7 AI receptionist",
-      "Automatic lead qualification",
-      "Free trial / booking assistance",
-      "Multi-language support",
-    ],
-  },
-  {
-    tag: "03 — Systems",
-    title: "Business systems",
-    desc: "We connect your website, WhatsApp, email and lead lists into a single flow — so every enquiry lands somewhere useful, not in a void.",
-    icon: "◇",
-    includes: [
-      "WhatsApp integration",
-      "Lead notifications to email / WhatsApp",
-      "CRM & spreadsheet sync",
-      "Call conversation logs",
-      "Knowledge base setup",
-      "Ongoing prompt & content updates",
-    ],
-  },
-];
+function Art({ kind }: { kind: Service["art"] }) {
+  const common = {
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.4,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+  switch (kind) {
+    case "chat":
+      return (
+        <svg viewBox="0 0 120 90" {...common}>
+          <rect x="10" y="12" width="62" height="34" rx="10" />
+          <path d="M22 46v9l10-9" />
+          <path d="M24 26h20M24 34h34" />
+          <rect x="58" y="44" width="52" height="30" rx="9" />
+          <path d="M64 56h30M64 64h18" />
+          <circle cx="98" cy="22" r="7" />
+          <path d="M95 22h6M98 19v6" />
+        </svg>
+      );
+    case "voice":
+      return (
+        <svg viewBox="0 0 120 90" {...common}>
+          <path d="M18 46c0-22 18-36 42-36s42 14 42 36" />
+          <path d="M12 52v10a6 6 0 0 0 6 6h4V46h-4a6 6 0 0 0-6 6z" />
+          <path d="M108 52v10a6 6 0 0 1-6 6h-4V46h4a6 6 0 0 1 6 6z" />
+          <path d="M46 46v-8M54 46v-16M62 46v-10M70 46v-14" />
+          <path d="M50 64c4 4 16 4 20 0" />
+        </svg>
+      );
+    case "web":
+      return (
+        <svg viewBox="0 0 120 90" {...common}>
+          <rect x="10" y="14" width="100" height="62" rx="8" />
+          <path d="M10 30h100" />
+          <circle cx="20" cy="22" r="2" />
+          <circle cx="28" cy="22" r="2" />
+          <circle cx="36" cy="22" r="2" />
+          <path d="M22 42h30v22H22zM62 42h36M62 50h28M62 58h32" />
+        </svg>
+      );
+    case "model":
+      return (
+        <svg viewBox="0 0 120 90" {...common}>
+          <path d="M16 74h88M16 74V16" />
+          <path d="M24 64l14-16 12 8 14-22 12 10 14-24" />
+          <circle cx="38" cy="48" r="3" />
+          <circle cx="50" cy="56" r="3" />
+          <circle cx="64" cy="34" r="3" />
+          <circle cx="76" cy="44" r="3" />
+          <circle cx="90" cy="20" r="3" />
+        </svg>
+      );
+    case "automation":
+      return (
+        <svg viewBox="0 0 120 90" {...common}>
+          <circle cx="30" cy="45" r="14" />
+          <circle cx="90" cy="45" r="14" />
+          <path d="M56 45h8" />
+          <path d="M64 40l5 5-5 5" />
+          <path d="M30 39v-4h8M30 51v4h8" />
+          <path d="M90 39v-4h-8M90 51v4h-8" />
+          <path d="M30 45l4-4M82 45l-4-4" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 120 90" {...common}>
+          <circle cx="60" cy="45" r="26" />
+          <circle cx="60" cy="45" r="10" />
+          <path d="M60 12v10M60 68v10M27 45h10M83 45h10M37 22l7 7M76 61l7 7M83 22l-7 7M44 61l-7 7" />
+        </svg>
+      );
+  }
+}
 
-function Services() {
+function ServiceCard({ service, index }: { service: Service; index: number }) {
+  const ref = useSpotlight<HTMLElement>();
   return (
-    <>
-      <section className="mx-auto max-w-7xl px-6 py-20">
-        <span className="inline-flex items-center rounded-full bg-lime text-ink px-3 py-1 text-xs font-bold uppercase tracking-wider">
-          Services
+    <article
+      ref={ref}
+      className={`sv6 rv tone-${service.tone}`}
+      style={{ "--i": index } as React.CSSProperties}
+    >
+      <header className="sv6-top">
+        <span className="sv6-num">{service.num}</span>
+        <span className="sv6-art">
+          <Art kind={service.art} />
         </span>
-        <h1 className="mt-4 font-display text-4xl sm:text-6xl font-bold tracking-tight max-w-3xl">
-          What we actually do, <span className="text-violet">no fluff.</span>
-        </h1>
-        <p className="mt-5 max-w-xl text-muted-foreground">
-          Three services, designed to work together. Mix and match to fit your stage.
-        </p>
-      </section>
+      </header>
+      <h2 className="sv6-title">{service.title}</h2>
+      <p className="sv6-outcome">{service.outcome}</p>
+      <p className="sv6-desc">{service.description}</p>
+      <ul className="sv6-deliv">
+        {service.deliverables.map((d) => (
+          <li key={d}>
+            <i aria-hidden="true" />
+            {d}
+          </li>
+        ))}
+      </ul>
+      <Link to="/contact" className="sv6-arrow" aria-label={`Start a project for ${service.title}`}>
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h13M12 5l7 7-7 7" />
+        </svg>
+      </Link>
+    </article>
+  );
+}
 
-      <section className="mx-auto max-w-7xl px-6 pb-12 space-y-24">
-        {services.map((s, i) => (
-          <div
-            key={s.title}
-            className={`grid lg:grid-cols-2 gap-12 items-center ${i % 2 === 1 ? "lg:[&>*:first-child]:order-2" : ""}`}
-          >
-            <div>
-              <p className="font-mono text-sm text-violet font-semibold">{s.tag}</p>
-              <h2 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-tight">
-                {s.title}
-              </h2>
-              <p className="mt-5 text-lg text-muted-foreground leading-relaxed">{s.desc}</p>
-              <ul className="mt-8 grid sm:grid-cols-2 gap-3">
-                {s.includes.map((it) => (
-                  <li key={it} className="flex items-start gap-3 text-sm">
-                    <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-lime text-ink font-bold text-xs">✓</span>
-                    {it}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                to="/contact"
-                className="mt-8 inline-flex items-center gap-2 rounded-full bg-violet text-white px-6 py-3 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card"
-              >
-                Discuss this service →
-              </Link>
-            </div>
+function ServicesPage() {
+  const pageRef = useRef<HTMLDivElement>(null);
+  useReveal(pageRef);
 
-            <div className="relative aspect-square max-w-md mx-auto w-full">
-              <div className="absolute inset-0 rounded-[40px] bg-gradient-to-br from-violet to-ink" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-[200px] leading-none text-lime font-bold">{s.icon}</div>
-              </div>
-              <div className="absolute -top-4 -right-4 h-24 w-24 rounded-full bg-lime/70 blur-2xl animate-float-blob" />
+  return (
+    <div className="vpvm-page" ref={pageRef}>
+      <main>
+        <section className="svc-hero">
+          <div className="blob s1" />
+          <div className="blob s2" />
+          <div className="wrap">
+            <span className="eyebrow">What we do</span>
+            <h1 className="h1 svc-h1">
+              <span className="ln">
+                <span>Six things we do</span>
+              </span>
+              <span className="ln">
+                <span>
+                  <mark>really well.</mark>
+                </span>
+              </span>
+            </h1>
+            <p className="lede">
+              Each service is a deliverable, not a pitch. Pick the one that matches where you are,
+              or tell us the problem and we will point at the right one.
+            </p>
+          </div>
+        </section>
+
+        <section className="sec svc-section">
+          <div className="wrap">
+            <div className="sv6-grid">
+              {services.map((s, i) => (
+                <ServiceCard key={s.slug} service={s} index={i} />
+              ))}
             </div>
           </div>
-        ))}
-      </section>
+        </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-24">
-        <div className="relative overflow-hidden rounded-[36px] bg-ink text-white px-8 sm:px-16 py-16 text-center">
-          <h2 className="font-display text-3xl sm:text-5xl font-bold max-w-2xl mx-auto">
-            Not sure which service you need?
-          </h2>
-          <p className="mt-4 text-white/70 max-w-xl mx-auto">
-            Tell us about your business. We'll recommend the right mix.
-          </p>
-          <Link to="/contact" className="mt-8 inline-flex items-center gap-2 rounded-full bg-lime text-ink px-6 py-3 text-sm font-bold transition-all duration-300 hover:-translate-y-0.5">
-            Book a free call →
-          </Link>
-        </div>
-      </section>
-    </>
+        <section className="sec svc-cta-wrap">
+          <div className="wrap">
+            <div className="svc-cta rv">
+              <div>
+                <span className="eyebrow">Not sure where to start?</span>
+                <h2 className="h2">
+                  Tell us the problem. <em>We will name the service.</em>
+                </h2>
+              </div>
+              <div className="svc-cta-actions">
+                <MagneticLink to="/contact" variant="l">
+                  Start a project <span className="ar">→</span>
+                </MagneticLink>
+                <MagneticLink to="/process" variant="o">
+                  See how we work
+                </MagneticLink>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
   );
 }

@@ -1,0 +1,89 @@
+import { Link } from "@tanstack/react-router";
+import { useEffect, useRef, type RefObject } from "react";
+import { useFinePointer, usePrefersReducedMotion } from "@/hooks/use-viewport";
+import { kindLabel, projects, type Project } from "@/lib/work";
+import { ShotWindow } from "./ShotWindow";
+
+function TiltWindow({ project }: { project: Project }) {
+  const visRef = useRef<HTMLDivElement>(null);
+  const fine = useFinePointer();
+  const reduced = usePrefersReducedMotion();
+
+  useEffect(() => {
+    const vis = visRef.current;
+    const win = vis?.querySelector<HTMLElement>(".win");
+    if (!vis || !win || !fine || reduced) return;
+    const onMove = (e: PointerEvent) => {
+      const r = vis.getBoundingClientRect();
+      win.style.setProperty("--ty", `${((e.clientX - r.left) / r.width - 0.5) * 8}deg`);
+      win.style.setProperty("--tx", `${-((e.clientY - r.top) / r.height - 0.5) * 6}deg`);
+    };
+    const onLeave = () => {
+      win.style.setProperty("--tx", "0deg");
+      win.style.setProperty("--ty", "0deg");
+    };
+    vis.addEventListener("pointermove", onMove);
+    vis.addEventListener("pointerleave", onLeave);
+    return () => {
+      vis.removeEventListener("pointermove", onMove);
+      vis.removeEventListener("pointerleave", onLeave);
+    };
+  }, [fine, reduced]);
+
+  return (
+    <div className="vis shot-vis" ref={visRef}>
+      <ShotWindow src={project.cover.src} alt={project.cover.alt} priority />
+    </div>
+  );
+}
+
+export function WorkShowcase({ anchorRef }: { anchorRef?: RefObject<HTMLElement | null> }) {
+  return (
+    <section className="sec" id="work" ref={anchorRef}>
+      <div className="wrap">
+        <div className="rv">
+          <span className="eyebrow">Selected work</span>
+          <h2 className="h2">
+            Things we have <em>built and shipped.</em>
+          </h2>
+          <p className="sub">Client websites and our own products. Scroll and the cards stack.</p>
+        </div>
+        <div className="stack">
+          {projects.map((p, n) => (
+            <article
+              className="proj linked"
+              key={p.slug}
+              style={{ "--n": n, "--accent": p.accent } as React.CSSProperties}
+            >
+              <TiltWindow project={p} />
+              <div className="txt">
+                <span className={`k kind-${p.kind}`}>
+                  {kindLabel[p.kind]} · {p.category}
+                </span>
+                <h3>
+                  <Link to="/work/$slug" params={{ slug: p.slug }}>
+                    {p.name}
+                  </Link>
+                </h3>
+                <p>{p.description}</p>
+                <ul className="tags">
+                  {p.tags.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+                <Link
+                  className="case-link"
+                  to="/work/$slug"
+                  params={{ slug: p.slug }}
+                  aria-label={`View the ${p.name} case study`}
+                >
+                  View case study <span className="ar">→</span>
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
