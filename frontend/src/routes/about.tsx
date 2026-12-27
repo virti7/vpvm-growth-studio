@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef } from "react";
 import { MagneticLink } from "@/components/vpvm/MagneticLink";
@@ -9,13 +10,13 @@ import { usePrefersReducedMotion } from "@/hooks/use-viewport";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — VPVM" },
+      { title: `About — ${brand.name}` },
       {
         name: "description",
         content:
           "VPVM is a founder-led digital growth studio building websites, AI agents and automations.",
       },
-      { property: "og:title", content: "About — VPVM" },
+      { property: "og:title", content: `About — ${brand.name}` },
       {
         property: "og:description",
         content: "Small team. Big ideas. Serious execution.",
@@ -88,7 +89,7 @@ function About() {
           <div className="blob a2" />
           <div className="wrap about-hero-grid">
             <div className="about-hero-copy">
-              <span className="eyebrow">About VPVM</span>
+              <span className="eyebrow">About {brand.name}</span>
               <h1 className="h1 about-h1">
                 <span className="ln">
                   <span>Small team.</span>
@@ -103,7 +104,7 @@ function About() {
                 </span>
               </h1>
               <p className="lede">
-                VPVM is a founder-led digital growth studio. We design and build websites, AI agents
+                {brand.name} is a founder-led digital growth studio. We design and build websites, AI agents
                 and automations for businesses that would rather have the work done properly than
                 quickly.
               </p>
@@ -117,7 +118,7 @@ function About() {
               </div>
               <div className="fp-row">
                 {founders.map((f, i) => (
-                  <FounderCard key={f.email} founder={f} index={i} label={FOUNDER_LABEL} />
+                  <FounderCard key={f.name} founder={f} index={i} label={FOUNDER_LABEL} />
                 ))}
               </div>
             </div>
@@ -146,10 +147,10 @@ function About() {
               <div className="rv">
                 <span className="eyebrow">Our story</span>
                 <h2 className="h2">
-                  How <span className="violet">VPVM</span> started.
+                  How <span className="violet">{brand.name}</span> started.
                 </h2>
                 <p className="lede">
-                  VPVM began as a two-person practice: one designing, one building, both talking to
+                  {brand.name} began as a two-person practice: one designing, one building, both talking to
                   the client. That has not changed.
                 </p>
               </div>
@@ -192,7 +193,7 @@ function About() {
           <div className="wrap">
             <div className="why-card">
               <div className="why-head rv">
-                <span className="eyebrow">Why VPVM</span>
+                <span className="eyebrow">Why {brand.name}</span>
                 <h2 className="h2">Why businesses work with us.</h2>
                 <p className="sub">
                   Four things that stay true on every project, whatever the scope.

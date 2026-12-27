@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef } from "react";
 import { MagneticLink } from "@/components/vpvm/MagneticLink";
@@ -7,13 +8,13 @@ import { usePrefersReducedMotion } from "@/hooks/use-viewport";
 export const Route = createFileRoute("/process")({
   head: () => ({
     meta: [
-      { title: "Process — VPVM" },
+      { title: `Process — ${brand.name}` },
       {
         name: "description",
         content:
           "A clear path from idea to impact: discover, design, develop, then launch and grow.",
       },
-      { property: "og:title", content: "Process — VPVM" },
+      { property: "og:title", content: `Process — ${brand.name}` },
       {
         property: "og:description",
         content: "A clear path from idea to impact.",

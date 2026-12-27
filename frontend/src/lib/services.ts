@@ -19,6 +19,7 @@ export const services: Service[] = [
       "A chatbot trained on your business that answers real questions, qualifies leads and hands the good ones to you.",
     deliverables: [
       "Website chatbot widget",
+      "WhatsApp chatbot support",
       "Knowledge base from your content",
       "Lead capture and handoff",
       "Suggested questions and quick actions",
@@ -60,6 +61,9 @@ export const services: Service[] = [
       "Performance tuning",
       "Forms and integrations",
       "Hosting and deployment setup",
+      "Analytics and conversion reporting",
+      "Landing pages and e-commerce",
+      "Conversion improvements",
     ],
     art: "web",
     tone: "lavender",
@@ -117,5 +121,23 @@ export const services: Service[] = [
     ],
     art: "strategy",
     tone: "lime",
+  },
+  {
+    num: "07",
+    slug: "custom-software",
+    title: "Custom Software Development",
+    outcome: "Give your team tools built around its work.",
+    description:
+      "We build tailored business applications and internal systems around your processes, data and team.",
+    deliverables: [
+      "Business application design and development",
+      "Internal dashboards and management tools",
+      "Role-based access",
+      "Database and API integrations",
+      "Testing and deployment",
+      "Ongoing maintenance options",
+    ],
+    art: "web",
+    tone: "lavender",
   },
 ];

@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef } from "react";
 import { MagneticLink } from "@/components/vpvm/MagneticLink";
@@ -8,16 +9,16 @@ import { services, type Service } from "@/lib/services";
 export const Route = createFileRoute("/services")({
   head: () => ({
     meta: [
-      { title: "Services — VPVM" },
+      { title: `Services — ${brand.name}` },
       {
         name: "description",
         content:
           "AI chatbots, voice agents, web development, predictive models, business automation and AI strategy.",
       },
-      { property: "og:title", content: "Services — VPVM" },
+      { property: "og:title", content: `Services — ${brand.name}` },
       {
         property: "og:description",
-        content: "Six ways we help businesses build, automate and grow.",
+        content: "Seven ways we help businesses build, automate and grow.",
       },
     ],
   }),
@@ -107,6 +108,7 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
   return (
     <article
       ref={ref}
+      id={service.slug}
       className={`sv6 rv tone-${service.tone}`}
       style={{ "--i": index } as React.CSSProperties}
     >
@@ -160,7 +162,7 @@ function ServicesPage() {
             <span className="eyebrow">What we do</span>
             <h1 className="h1 svc-h1">
               <span className="ln">
-                <span>Six things we do</span>
+                <span>Seven things we do</span>
               </span>
               <span className="ln">
                 <span>

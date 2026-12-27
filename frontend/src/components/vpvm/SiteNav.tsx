@@ -2,6 +2,8 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useScrollProgress, useScrolled, useTheme } from "@/hooks/use-scroll-effects";
 import { MagneticLink } from "./MagneticLink";
+import { BrandLogo } from "./BrandLogo";
+import { brand } from "@/lib/brand";
 
 export const navLinks = [
   { to: "/", label: "Home" },
@@ -80,9 +82,8 @@ export function SiteNav() {
       <div className="progress" ref={progressRef} aria-hidden="true" />
       <header className={`nav${scrolled ? " scrolled" : ""}`} id="top">
         <div className="wrap nav-in">
-          <Link className="logo" to="/" aria-label="VPVM home" onClick={() => setOpen(false)}>
-            <i className="dot" />
-            VP<b>VM</b>
+          <Link className="logo" to="/" aria-label={`${brand.name} home`} onClick={() => setOpen(false)}>
+            <BrandLogo />
           </Link>
           <nav className="links" aria-label="Main">
             {navLinks.map((l) => (

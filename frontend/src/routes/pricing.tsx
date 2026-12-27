@@ -1,15 +1,16 @@
+import { brand } from "@/lib/brand";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
-      { title: "Pricing — VPVM Enterprise" },
+      { title: `Pricing — ${brand.name}` },
       {
         name: "description",
         content:
           "Transparent one-time pricing for premium websites and full AI automation packages.",
       },
-      { property: "og:title", content: "Pricing — VPVM Enterprise" },
+      { property: "og:title", content: `Pricing — ${brand.name}` },
       {
         property: "og:description",
         content:

@@ -40,7 +40,10 @@ Preview the built server with `npx srvx --static .vercel/output/static .vercel/o
 | `SUPABASE_SERVICE_ROLE_KEY` | yes | Server-only. Never prefix with `VITE_` |
 | `RESEND_API_KEY` | optional | Email notifications |
 | `LEAD_FROM_EMAIL` | optional | Verified Resend sender, e.g. `VPVM <enquiries@yourdomain.com>` |
-| `LEAD_NOTIFICATION_EMAILS` | optional | Defaults to both founders when unset |
+| `VITE_SITE_URL` | recommended | Public site origin for absolute social sharing image URLs |
+
+Public agency details and contact links are configured in `frontend/src/lib/brand.ts`.
+Enquiry notifications are sent to the agency email in that file.
 
 Without the Resend variables the form still stores every enquiry and the UI
 shows the success message; only the email notification is skipped (a warning is

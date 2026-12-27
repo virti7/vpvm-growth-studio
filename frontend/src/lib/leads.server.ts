@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { founders } from "@/lib/site";
+import { brand } from "@/lib/brand";
 
 export const leadInputSchema = z
   .object({
@@ -37,11 +37,7 @@ function supabaseAdmin() {
   });
 }
 
-const notificationRecipients = () =>
-  (serverEnv("LEAD_NOTIFICATION_EMAILS") ?? founders.map((f) => f.email).join(","))
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
+const notificationRecipients = () => [brand.email];
 
 function notificationConfigured(): boolean {
   return Boolean(
@@ -52,7 +48,7 @@ function notificationConfigured(): boolean {
 const esc = (value: string) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** Fire-and-forget: an email failure never rolls back a stored lead. */
-async function notifyFounders(lead: LeadInput, id: string): Promise<boolean> {
+async function notifyAgency(lead: LeadInput, id: string): Promise<boolean> {
   if (!notificationConfigured()) return false;
 
   const rows: [string, string | undefined][] = [
@@ -136,7 +132,7 @@ export async function submitLead(input: LeadInput): Promise<SubmitLeadResult> {
     return { ok: false, status: 500, message: "Could not save your enquiry." };
   }
 
-  const notified = await notifyFounders(input, data.id);
+  const notified = await notifyAgency(input, data.id);
   return { ok: true, id: data.id, notified };
 }
 

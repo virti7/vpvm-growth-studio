@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import {
@@ -5,16 +6,16 @@ import {
   focusProjectBrief,
   ProjectBriefForm,
 } from "@/components/vpvm/ProjectBriefForm";
-import { FounderActions, FounderPortrait } from "@/components/vpvm/FounderCard";
-import { founders, REPLY_TIME } from "@/lib/site";
+import { AgencyContactLinks } from "@/components/vpvm/AgencyContactLinks";
+import { REPLY_TIME } from "@/lib/site";
 import { useReveal } from "@/hooks/use-reveal";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — VPVM" },
+      { title: `Contact — ${brand.name}` },
       { name: "description", content: "Tell us about your project. We reply within 48 hours." },
-      { property: "og:title", content: "Contact — VPVM" },
+      { property: "og:title", content: `Contact — ${brand.name}` },
       {
         property: "og:description",
         content: "Start a conversation about your website or AI automation project.",
@@ -65,20 +66,8 @@ function Contact() {
               <ProjectBriefForm />
 
               <div className="contact-founders">
-                <span className="eyebrow eyebrow-o">Or message a founder directly</span>
-                <ul className="cf-list">
-                  {founders.map((f) => (
-                    <li key={f.email}>
-                      <span className="cf-face">
-                        <FounderPortrait founder={f} size="sm" />
-                      </span>
-                      <div>
-                        <strong>{f.name}</strong>
-                        <FounderActions founder={f} compact />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                <span className="eyebrow eyebrow-o">Get in touch with {brand.name}</span>
+                <AgencyContactLinks />
               </div>
             </div>
           </div>

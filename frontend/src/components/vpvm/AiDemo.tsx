@@ -21,16 +21,12 @@ const script: Line[] = [
   { type: "lead" },
 ];
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-function LeadCard() {
+function AppointmentCard() {
   return (
     <div className="lead">
-      <b>New lead</b>
+      <b>Appointment confirmed</b>
       <br />
       Riya · Trial class · Sat 10:30 AM
-      <br />
-      Saved and sent to the studio owner
     </div>
   );
 }
@@ -38,87 +34,68 @@ function LeadCard() {
 export function AiDemo({ anchorRef }: { anchorRef?: RefObject<HTMLElement | null> }) {
   const reduced = usePrefersReducedMotion();
   const msgsRef = useRef<HTMLDivElement>(null);
-  const [armed, setArmed] = useState(false);
   const [shown, setShown] = useState(script.length);
   const [typing, setTyping] = useState(false);
+  const [ending, setEnding] = useState(false);
 
   useEffect(() => {
     if (reduced) return;
     const msgs = msgsRef.current;
     if (!msgs) return;
 
-    let running = false;
-    let visible = false;
-    let visibleResolve: (() => void) | null = null;
-    let playTimer = 0;
-    let typingTimer = 0;
+    let active = false;
+    let timer = 0;
+    let index = 0;
 
-    const onScreen = () => {
-      const top = msgs.getBoundingClientRect().top;
-      if (top <= window.innerHeight) setArmed(true);
-      else setShown(script.length);
+    const schedule = (callback: () => void, delay: number) => {
+      timer = window.setTimeout(callback, delay);
     };
-    onScreen();
-
-    const play = async () => {
-      if (running) return;
-      running = true;
-      setArmed(true);
-      setShown(0);
-      await sleep(500);
-      for (let n = 0; n < script.length; n++) {
-        if (!visible) break;
-        const line = script[n];
-        if (line.type === "in") {
-          await new Promise<void>((resolve) => {
-            setTyping(true);
-            typingTimer = window.setTimeout(resolve, 950);
-          });
-          setTyping(false);
-        } else {
-          await sleep(650);
-        }
-        setShown(n + 1);
-        await sleep(1100);
-      }
+    const reveal = () => {
       setTyping(false);
-      if (visible) {
-        await new Promise<void>((resolve) => {
-          visibleResolve = resolve;
-          playTimer = window.setTimeout(() => {
-            visibleResolve = null;
-            resolve();
-          }, 5200);
-        });
+      index += 1;
+      setShown(index);
+      schedule(next, 1100);
+    };
+    const next = () => {
+      if (index >= script.length) {
+        schedule(() => {
+          setEnding(true);
+          schedule(play, 350);
+        }, 5200);
+      } else if (script[index].type === "in") {
+        setTyping(true);
+        schedule(reveal, 950);
+      } else {
+        schedule(reveal, 650);
       }
-      running = false;
-      if (visible) void play();
-      else {
-        setArmed(false);
-        setShown(script.length);
-      }
+    };
+    const play = () => {
+      index = 0;
+      setEnding(false);
+      setShown(0);
+      setTyping(false);
+      schedule(next, 500);
     };
 
     const io = new IntersectionObserver(
       (entries) => {
-        visible = entries[0].isIntersecting;
-        if (visible) void play();
+        const visible = entries[0].isIntersecting;
+        if (visible === active) return;
+        active = visible;
+        window.clearTimeout(timer);
+        if (visible) play();
         else {
-          visibleResolve?.();
-          visibleResolve = null;
+          setEnding(false);
+          setTyping(false);
+          setShown(script.length);
         }
       },
       { threshold: 0.35 },
     );
     io.observe(msgs);
-    window.addEventListener("resize", onScreen);
-
     return () => {
       io.disconnect();
-      window.removeEventListener("resize", onScreen);
-      window.clearTimeout(playTimer);
-      window.clearTimeout(typingTimer);
-      visibleResolve?.();
+      window.clearTimeout(timer);
     };
   }, [reduced]);
 
@@ -144,36 +121,30 @@ export function AiDemo({ anchorRef }: { anchorRef?: RefObject<HTMLElement | null
           <div className="phone-top">
             <span className="avatar">V</span>
             <div>
-              <b>Studio Assistant</b>
-              <small>Example flow for a fitness studio</small>
+              <b>Your AI Assistant</b>
+              <small>Intelligent support, built around your business.</small>
             </div>
           </div>
-          <div className={armed ? "msgs armed" : "msgs"} ref={msgsRef}>
+          <div className={ending ? "msgs is-ending" : "msgs"} ref={msgsRef}>
             {script.map((line, i) => {
-              if (armed && i >= shown) {
-                return line.type === "in" ? (
-                  <div
-                    className={`typing${typing && i === shown ? " on" : ""}`}
-                    key={i}
-                    aria-hidden="true"
-                  >
-                    <i />
-                    <i />
-                    <i />
-                  </div>
-                ) : null;
-              }
-              if (line.type === "lead") {
-                return (
-                  <div className="show lead" key={i}>
-                    <LeadCard />
-                  </div>
-                );
-              }
+              const revealed = reduced || i < shown;
               return (
-                <p className={`show m ${line.type}`} key={i}>
-                  {line.text}
-                </p>
+                <div className="demo-message" key={i}>
+                  <div className={revealed ? "show" : "demo-hidden"} aria-hidden={!revealed}>
+                    {line.type === "lead" ? (
+                      <AppointmentCard />
+                    ) : (
+                      <p className={`m ${line.type}`}>{line.text}</p>
+                    )}
+                  </div>
+                  {line.type === "in" && typing && i === shown && !reduced && (
+                    <div className="typing on" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>

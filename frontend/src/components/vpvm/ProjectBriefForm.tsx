@@ -1,10 +1,12 @@
-import { useRef, useState } from "react";
-import { REPLY_TIME, mailtoAll } from "@/lib/site";
+import { useEffect, useRef, useState } from "react";
+import { REPLY_TIME } from "@/lib/site";
+import { mailtoAgency } from "@/lib/brand";
 
 const projectTypes = [
   "AI Chatbot",
   "AI Voice Agent",
   "Web Development",
+  "Custom Software Development",
   "Predictive & ML Models",
   "Business Automation",
   "AI Strategy & Consulting",
@@ -46,6 +48,13 @@ export function ProjectBriefForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const busyRef = useRef(false);
   const [status, setStatus] = useState<Status>("idle");
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("service") === "custom-software") {
+      const select = formRef.current?.elements.namedItem("projectType");
+      if (select instanceof HTMLSelectElement) select.value = "Custom Software Development";
+    }
+  }, []);
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -102,7 +111,7 @@ export function ProjectBriefForm() {
       .filter(([k]) => k !== "description")
       .map(([k, v]) => `${fieldLabels[k] ?? k}: ${v}`);
     lines.push("", description, "", `Submitted ${new Date().toLocaleString()}`);
-    window.location.assign(mailtoAll("New project enquiry", lines.join("\n")));
+    window.location.assign(mailtoAgency("New project enquiry", lines.join("\n")));
   };
 
   return (
@@ -220,8 +229,7 @@ export function ProjectBriefForm() {
             <div className="cp-alert" role="status">
               <strong>Online form is not connected yet.</strong>
               <p>
-                Nothing was lost. Use the button below to email the same details to both founders,
-                or message either founder on WhatsApp.
+                Nothing was lost. Use the button below to email the same details to our agency.
               </p>
               <button type="button" className="btn btn-l" onClick={emailed}>
                 Send by email <span className="ar">→</span>

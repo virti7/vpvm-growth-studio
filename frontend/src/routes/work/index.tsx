@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef } from "react";
 import { Insights } from "@/components/vpvm/Insights";
@@ -9,13 +10,13 @@ import { kindLabel, projects } from "@/lib/work";
 export const Route = createFileRoute("/work/")({
   head: () => ({
     meta: [
-      { title: "Work — VPVM" },
+      { title: `Work — ${brand.name}` },
       {
         name: "description",
         content:
           "Client websites, our own products and the AI features behind them. Case studies from VPVM.",
       },
-      { property: "og:title", content: "Work — VPVM" },
+      { property: "og:title", content: `Work — ${brand.name}` },
       {
         property: "og:description",
         content: "Websites, products and AI features built and shipped by VPVM.",

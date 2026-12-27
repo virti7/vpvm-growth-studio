@@ -1,3 +1,4 @@
+import { brand } from "@/lib/brand";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useRef } from "react";
 import { ShotWindow, useShotLightbox } from "@/components/vpvm/ShotWindow";
@@ -16,9 +17,9 @@ export const Route = createFileRoute("/work/$slug")({
     if (!p) return {};
     return {
       meta: [
-        { title: `${p.name} — Case study — VPVM` },
+        { title: `${p.name} — Case study — ${brand.name}` },
         { name: "description", content: p.summary },
-        { property: "og:title", content: `${p.name} — VPVM case study` },
+        { property: "og:title", content: `${p.name} — ${brand.name} case study` },
         { property: "og:description", content: p.summary },
       ],
     };

@@ -11,9 +11,11 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import brandCss from "../brand.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteNav } from "../components/vpvm/SiteNav";
 import { FooterBand } from "../components/vpvm/FooterBand";
+import { brand } from "../lib/brand";
 
 function NotFoundComponent() {
   return (
@@ -80,18 +82,29 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "VPVM Enterprise — Web Development & AI Automation Studio" },
+      { title: `${brand.name} — Web Development & AI Automation Studio` },
       { name: "description", content: "We build digital growth engines: premium websites, AI chatbots and voice automation for real businesses." },
-      { property: "og:title", content: "VPVM Enterprise — Digital growth engines" },
+      { property: "og:title", content: `${brand.name} — Digital growth engines` },
+      { property: "og:site_name", content: brand.name },
+      { property: "og:image", content: `${brand.siteUrl}/brand/vpvm-social.png` },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { name: "twitter:image", content: `${brand.siteUrl}/brand/vpvm-social.png` },
       { property: "og:description", content: "Web development + AI automation studio. 15+ live sites shipped." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "icon", type: "image/png", sizes: "16x16", href: "/brand/favicon-16x16.png" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/brand/favicon-32x32.png" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/brand/apple-touch-icon.png" },
+      { rel: "manifest", href: "/site.webmanifest" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" },
       { rel: "stylesheet", href: appCss },
+      { rel: "stylesheet", href: brandCss },
     ],
   }),
   shellComponent: RootShell,

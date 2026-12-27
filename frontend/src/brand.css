@@ -1,0 +1,153 @@
+.vpvm .brand-logo {
+  display: inline-block;
+  width: 112px;
+  line-height: 0;
+}
+.vpvm .brand-logo img {
+  width: 100%;
+  height: auto;
+}
+.vpvm .brand-logo-dark { display: none; }
+:root[data-theme="dark"] .vpvm .brand-logo-light { display: none; }
+:root[data-theme="dark"] .vpvm .brand-logo-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vpvm .brand-logo-light { display: none; }
+  :root:not([data-theme="light"]) .vpvm .brand-logo-dark { display: block; }
+}
+
+.vpvm .foot {
+  --foot-bg: #fff;
+  --foot-text: #242428;
+  --foot-muted: #55545e;
+  --foot-line: #dedde3;
+  --foot-accent: #6325c2;
+  background: var(--foot-bg);
+  color: var(--foot-text);
+  border-top: 1px solid var(--foot-line);
+}
+:root[data-theme="dark"] .vpvm .foot {
+  --foot-bg: #202024;
+  --foot-text: #f5f4f7;
+  --foot-muted: #c1bfca;
+  --foot-line: #414047;
+  --foot-accent: #bc9aff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vpvm .foot {
+    --foot-bg: #202024;
+    --foot-text: #f5f4f7;
+    --foot-muted: #c1bfca;
+    --foot-line: #414047;
+    --foot-accent: #bc9aff;
+  }
+}
+.vpvm .foot-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, .75fr) minmax(0, 1.15fr) minmax(0, 1.35fr);
+  gap: clamp(20px, 3vw, 42px);
+  padding-block: clamp(28px, 4vw, 48px) 26px;
+}
+.vpvm .foot-in > * { min-width: 0; }
+.vpvm .foot .brand-logo { width: 140px; }
+.vpvm .foot-brand p {
+  margin: 13px 0 12px;
+  color: var(--foot-muted);
+  font-size: .9rem;
+  line-height: 1.55;
+  max-width: 36ch;
+}
+.vpvm .foot h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--foot-text);
+}
+.vpvm .foot ul, .vpvm .agency-contact-links {
+  list-style: none;
+  display: grid;
+  gap: 7px;
+  padding: 0;
+  margin: 0;
+  font-size: .9rem;
+}
+.vpvm .foot a { text-decoration: none; }
+.vpvm .foot nav a, .vpvm .foot .agency-contact-links a, .vpvm .foot-top {
+  color: var(--foot-muted);
+  transition: color .18s ease, text-decoration-color .18s ease;
+}
+.vpvm .foot nav a:hover, .vpvm .foot .agency-contact-links a:hover, .vpvm .foot-top:hover {
+  color: var(--foot-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.vpvm .foot-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--foot-accent);
+  border-bottom: 2px solid #f4ce25;
+  padding-bottom: 2px;
+}
+.vpvm .foot-start svg, .vpvm .foot-top svg { width: 15px; height: 15px; }
+.vpvm .agency-contact-links li, .vpvm .agency-contact-links a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vpvm .agency-contact-links li { flex-wrap: wrap; }
+.vpvm .agency-contact-links a { overflow-wrap: anywhere; min-width: 0; }
+.vpvm .agency-contact-links svg {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--violet);
+}
+.vpvm .foot .agency-contact-links svg { color: var(--foot-accent); }
+.vpvm .agency-contact-links .agency-phone-row { flex-wrap: nowrap; }
+.vpvm .agency-phone-numbers, .vpvm .agency-phone-numbers > span {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.vpvm .agency-phone-numbers a { display: inline; }
+.vpvm .agency-phone-separator { margin-inline: .3em; }
+.vpvm .foot .agency-phone-numbers {
+  font-size: clamp(.75rem, 1vw, .9rem);
+}
+.vpvm .foot-base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  border-top: 1px solid var(--foot-line);
+  padding-block: 15px;
+}
+.vpvm .foot-base p {
+  margin: 0;
+  font-size: .8rem;
+  color: var(--foot-muted);
+}
+.vpvm .foot-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: .8rem;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.vpvm .sv6[id] { scroll-margin-top: 85px; }
+@media (max-width: 900px) {
+  .vpvm .foot-in { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+}
+@media (max-width: 560px) {
+  .vpvm .foot-in { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-block: 26px 20px; }
+  .vpvm .foot h2 { margin-bottom: 8px; }
+  .vpvm .foot ul { gap: 6px; }
+}

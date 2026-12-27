@@ -2,7 +2,7 @@ import { useRef, useState, type RefObject } from "react";
 import { useMagnetic } from "@/hooks/use-scroll-effects";
 import { useFinePointer, usePrefersReducedMotion } from "@/hooks/use-viewport";
 import { focusProjectBrief } from "@/components/vpvm/ProjectBriefForm";
-import { founderEmails, mailtoAll } from "@/lib/site";
+import { brand, mailtoAgency } from "@/lib/brand";
 
 const options = [
   "Website",
@@ -43,8 +43,8 @@ export function ContactSection({ anchorRef }: { anchorRef?: RefObject<HTMLElemen
     "\n\nThanks,\n" +
     who;
 
-  const mailto = mailtoAll(`New project: ${picks.join(", ") || "enquiry"}`, brief);
-  const emails = founderEmails();
+  const mailto = mailtoAgency(`New project: ${picks.join(", ") || "enquiry"}`, brief);
+  const emails = [brand.email];
 
   const togglePick = (o: string) =>
     setPicks((p) => (p.includes(o) ? p.filter((x) => x !== o) : [...p, o]));
@@ -106,7 +106,7 @@ export function ContactSection({ anchorRef }: { anchorRef?: RefObject<HTMLElemen
           </div>
           <div className="mail">
             <code id="addr" ref={addrRef}>
-              {emails.join(" · ")}
+              <a href={`mailto:${brand.email}`}>{brand.email}</a>
             </code>
             <button
               className="btn btn-o"
@@ -185,7 +185,7 @@ export function ContactSection({ anchorRef }: { anchorRef?: RefObject<HTMLElemen
             </a>
           </div>
           <p className="copy-note">
-            Paste the brief into an email to either founder. Nothing is sent from this page.
+            Paste the brief into an email to our agency. Nothing is sent from this page.
           </p>
         </form>
       </div>
