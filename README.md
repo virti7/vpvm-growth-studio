@@ -8,7 +8,7 @@ class/  gym/  pet clinic/  zipdrop/  *.html   # unrelated samples, not part of t
 frontend/                                      # the website (Vercel Root Directory)
   src/routes/                                  # 6 pages + /api/leads
   src/lib/leads.server.ts                      # validation, Supabase insert, email notify
-  supabase/migrations/                         # project_leads table + RLS
+  supabase/migrations/                    
   vercel.json
 ```
 
