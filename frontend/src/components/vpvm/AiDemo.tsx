@@ -34,65 +34,92 @@ function AppointmentCard() {
 export function AiDemo({ anchorRef }: { anchorRef?: RefObject<HTMLElement | null> }) {
   const reduced = usePrefersReducedMotion();
   const msgsRef = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(script.length);
+  const [shown, setShown] = useState(0);
   const [typing, setTyping] = useState(false);
-  const [ending, setEnding] = useState(false);
 
   useEffect(() => {
     if (reduced) return;
-    const msgs = msgsRef.current;
-    if (!msgs) return;
+    const section = msgsRef.current?.closest("section");
+    if (!section) return;
 
-    let active = false;
+    let visible = false;
+    let started = false;
     let timer = 0;
     let index = 0;
+    let pending: (() => void) | null = null;
+    let remaining = 0;
+    let due = 0;
 
-    const schedule = (callback: () => void, delay: number) => {
-      timer = window.setTimeout(callback, delay);
+    const resume = () => {
+      if (!visible || !pending || timer) return;
+      due = performance.now() + remaining;
+      timer = window.setTimeout(() => {
+        timer = 0;
+        const callback = pending;
+        pending = null;
+        callback?.();
+      }, remaining);
     };
+    const schedule = (callback: () => void, delay: number) => {
+      window.clearTimeout(timer);
+      timer = 0;
+      pending = callback;
+      remaining = delay;
+      resume();
+    };
+
     const reveal = () => {
       setTyping(false);
       index += 1;
+      // Show the confirmation alongside the final assistant response.
+      if (script[index]?.type === "lead") index += 1;
       setShown(index);
-      schedule(next, 1100);
+      if (index >= script.length) schedule(restart, 4000);
+      else scheduleNext();
     };
-    const next = () => {
-      if (index >= script.length) {
+    const scheduleNext = () => {
+      if (script[index].type === "in") {
         schedule(() => {
-          setEnding(true);
-          schedule(play, 350);
-        }, 5200);
-      } else if (script[index].type === "in") {
-        setTyping(true);
-        schedule(reveal, 950);
+          setTyping(true);
+          schedule(reveal, 550);
+        }, 750);
       } else {
-        schedule(reveal, 650);
+        schedule(reveal, 1300);
       }
     };
-    const play = () => {
-      index = 0;
-      setEnding(false);
-      setShown(0);
+    const restart = () => {
+      index = 1;
+      setShown(1);
       setTyping(false);
-      schedule(next, 500);
+      scheduleNext();
+    };
+    const start = () => {
+      if (started) return;
+      started = true;
+      schedule(reveal, 250);
     };
 
+    if (!("IntersectionObserver" in window)) {
+      visible = true;
+      start();
+      return () => window.clearTimeout(timer);
+    }
     const io = new IntersectionObserver(
       (entries) => {
-        const visible = entries[0].isIntersecting;
-        if (visible === active) return;
-        active = visible;
-        window.clearTimeout(timer);
-        if (visible) play();
-        else {
-          setEnding(false);
-          setTyping(false);
-          setShown(script.length);
+        const entry = entries[0];
+        const nextVisible = entry.isIntersecting;
+        if (visible && !nextVisible && timer) {
+          remaining = Math.max(0, due - performance.now());
+          window.clearTimeout(timer);
+          timer = 0;
         }
+        visible = nextVisible;
+        if (!started && entry.intersectionRatio >= 0.15) start();
+        else resume();
       },
-      { threshold: 0.35 },
+      { threshold: [0, 0.15] }
     );
-    io.observe(msgs);
+    io.observe(section);
     return () => {
       io.disconnect();
       window.clearTimeout(timer);
@@ -125,7 +152,7 @@ export function AiDemo({ anchorRef }: { anchorRef?: RefObject<HTMLElement | null
               <small>Intelligent support, built around your business.</small>
             </div>
           </div>
-          <div className={ending ? "msgs is-ending" : "msgs"} ref={msgsRef}>
+          <div className="msgs" ref={msgsRef}>
             {script.map((line, i) => {
               const revealed = reduced || i < shown;
               return (
