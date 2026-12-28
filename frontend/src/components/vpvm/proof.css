@@ -7,15 +7,15 @@
   padding-block: clamp(32px, 4vw, 64px);
 }
 .vpvm .proof-redesign > .wrap {
-  width: min(1536px, 92%);
-  padding: 0;
+  width: min(1180px, 100%);
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
 }
 .vpvm .proof-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 32px;
-  margin-bottom: clamp(22px, 2.2vw, 36px);
+  margin-bottom: clamp(20px, 1.8vw, 30px);
 }
 .vpvm .proof-eyebrow {
   display: block;
@@ -26,7 +26,7 @@
 }
 .vpvm .proof-heading h2 {
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 4.5vw, 4.6rem);
+  font-size: clamp(2rem, 3.55vw, 4.25rem);
   line-height: .99;
   letter-spacing: -.045em;
   font-weight: 700;
@@ -36,17 +36,17 @@
 .vpvm .proof-heading h2::after {
   content: "";
   display: block;
-  width: clamp(72px, 8vw, 132px);
-  height: 5px;
+  width: clamp(60px, 6vw, 110px);
+  height: 4px;
   background: var(--proof-yellow);
-  margin-top: 14px;
+  margin-top: 10px;
 }
 .vpvm .proof-heading p {
   width: 35.5%;
   margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(1.15rem, 2.1vw, 2rem);
+  font-size: clamp(1rem, 1.4vw, 1.35rem);
   line-height: 1.16;
   letter-spacing: -.035em;
 }
@@ -63,13 +63,13 @@
   align-items: flex-start;
   width: 100%;
   height: 100%;
-  min-height: clamp(220px, 19vw, 310px);
-  padding: clamp(16px, 1.7vw, 28px);
+  min-height: clamp(185px, 13.5vw, 260px);
+  padding: clamp(14px, 1.25vw, 24px);
   text-align: left;
   color: var(--ink);
   background: var(--proof-card);
   border: 1px solid var(--proof-border);
-  border-radius: clamp(14px, 1.3vw, 22px);
+  border-radius: clamp(14px, 1vw, 20px);
   cursor: pointer;
   transition: border-color .2s ease, background-color .2s ease;
 }
@@ -83,10 +83,10 @@
 }
 .vpvm .proof-arrow {
   position: absolute;
-  top: clamp(12px, 1.35vw, 23px);
-  right: clamp(12px, 1.35vw, 23px);
-  width: clamp(19px, 1.65vw, 27px);
-  height: clamp(19px, 1.65vw, 27px);
+  top: clamp(10px, 1vw, 18px);
+  right: clamp(10px, 1vw, 18px);
+  width: clamp(18px, 1.25vw, 24px);
+  height: clamp(18px, 1.25vw, 24px);
   stroke-width: 2.3;
   transition: transform .2s ease;
 }
@@ -96,7 +96,7 @@
   max-width: calc(100% - 20px);
   min-height: 2.25em;
   font-family: var(--font-display);
-  font-size: clamp(1.25rem, 2vw, 2rem);
+  font-size: clamp(1.1rem, 1.55vw, 1.65rem);
   font-weight: 700;
   letter-spacing: -.04em;
   line-height: 1.02;
@@ -105,14 +105,14 @@
 .vpvm .proof-card-description {
   display: block;
   margin-top: 8px;
-  font-size: clamp(.9rem, 1.3vw, 1.3rem);
+  font-size: clamp(.875rem, 1.05vw, 1.1rem);
   line-height: 1.25;
   letter-spacing: -.025em;
 }
 .vpvm .proof-art {
   display: block;
   width: 100%;
-  max-height: 155px;
+  max-height: clamp(100px, 6.8vw, 130px);
   margin: auto auto 0;
   padding-top: 7px;
   color: inherit;
@@ -157,9 +157,9 @@
   display: grid;
   grid-template-columns: 40.5% minmax(0, 1fr);
   overflow: hidden;
-  margin: clamp(18px, 1.7vw, 28px) 0 0;
+  margin: clamp(16px, 1.4vw, 26px) 0 0;
   border: 1px solid var(--proof-border);
-  border-radius: clamp(16px, 1.4vw, 24px);
+  border-radius: clamp(16px, 1vw, 20px);
   background: var(--proof-card);
 }
 .vpvm .proof-client {
@@ -168,7 +168,7 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  padding: clamp(18px, 2vw, 34px) clamp(24px, 3.3vw, 55px) 10px clamp(40px, 5vw, 84px);
+  padding: clamp(14px, 1.3vw, 24px) clamp(20px, 2.5vw, 46px) 8px clamp(32px, 3.8vw, 70px);
   color: #111116;
   background: var(--proof-yellow);
 }
@@ -178,12 +178,12 @@
   left: 5%;
   font-family: Georgia, serif;
   font-weight: 700;
-  font-size: clamp(3.8rem, 7.5vw, 8rem);
+  font-size: clamp(3rem, 5vw, 6rem);
   line-height: 1;
 }
-.vpvm .proof-laptop-figure { width: 100%; min-width: 0; }
+.vpvm .proof-laptop-figure { width: 100%; max-width: 340px; min-width: 0; }
 .vpvm .proof-laptop-screen {
-  padding: clamp(5px, .65vw, 11px);
+  padding: clamp(5px, .5vw, 9px);
   border: 1px solid #111;
   border-radius: 8px 8px 2px 2px;
   background: #111;
@@ -199,7 +199,7 @@
 }
 .vpvm .proof-client-caption {
   text-align: center;
-  font-size: clamp(.75rem, 1.05vw, 1rem);
+  font-size: clamp(.75rem, .85vw, .95rem);
   margin-top: 8px;
   line-height: 1.3;
 }
@@ -207,13 +207,13 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(18px, 2.5vw, 42px);
-  padding: clamp(20px, 2.4vw, 40px) clamp(22px, 2.8vw, 46px);
+  gap: clamp(16px, 1.6vw, 30px);
+  padding: clamp(16px, 1.6vw, 30px) clamp(20px, 2vw, 38px);
 }
 .vpvm .proof-testimonial-copy blockquote {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.25rem, 2.25vw, 2.25rem);
+  font-size: clamp(1.1rem, 1.75vw, 1.8rem);
   font-weight: 600;
   line-height: 1.16;
   letter-spacing: -.035em;
@@ -221,22 +221,27 @@
 .vpvm .proof-attribution { display: grid; gap: 2px; }
 .vpvm .proof-attribution strong {
   font-family: var(--font-display);
-  font-size: clamp(1rem, 1.6vw, 1.6rem);
+  font-size: clamp(1rem, 1.25vw, 1.3rem);
   line-height: 1.15;
 }
 .vpvm .proof-attribution span { color: var(--gray-muted); }
+@media (min-width: 1100px) {
+  .vpvm .proof-redesign > .wrap {
+    width: min(1440px, max(75vw, min(1050px, calc(100% - 48px))));
+    padding-inline: 0;
+  }
+}
 @media (max-width: 900px) {
   .vpvm .proof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .vpvm .proof-card { min-height: 235px; }
+  .vpvm .proof-card { min-height: 200px; }
   .vpvm .proof-heading p { width: 36%; }
 }
 @media (max-width: 600px) {
-  .vpvm .proof-redesign > .wrap { width: 100%; padding-inline: 16px; }
   .vpvm .proof-heading { display: block; }
   .vpvm .proof-heading p { width: auto; margin-top: 18px; }
   .vpvm .proof-heading-break { display: none; }
   .vpvm .proof-grid, .vpvm .proof-testimonial { grid-template-columns: 1fr; }
-  .vpvm .proof-card { min-height: 220px; }
+  .vpvm .proof-card { min-height: 190px; }
   .vpvm .proof-card-title { min-height: 0; }
   .vpvm .proof-art { max-width: 245px; }
   .vpvm .proof-client { padding: 22px 16% 14px 22%; }

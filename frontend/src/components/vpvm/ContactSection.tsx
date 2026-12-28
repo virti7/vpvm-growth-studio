@@ -1,191 +1,197 @@
-import { useRef, useState, type RefObject } from "react";
-import { useMagnetic } from "@/hooks/use-scroll-effects";
-import { useFinePointer, usePrefersReducedMotion } from "@/hooks/use-viewport";
-import { focusProjectBrief } from "@/components/vpvm/ProjectBriefForm";
-import { brand, mailtoAgency } from "@/lib/brand";
+import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
+import { ArrowRight, ArrowUpRight, Mail, Phone } from "lucide-react";
+import { brand, mailtoAgency, phoneDigits, whatsappLink } from "@/lib/brand";
+import "./contact-section.css";
 
-const options = [
+const services = [
   "Website",
+  "Business automation",
+  "AI voice agent",
   "AI chatbot",
-  "Voice agent",
-  "WhatsApp automation",
-  "E-commerce",
+  "Custom software",
   "Not sure yet",
 ] as const;
 
-type CopyTarget = "brief" | "addr" | "manual";
+const fields = [
+  ["name", "Customer name"],
+  ["business", "Business name"],
+  ["email", "Email address"],
+  ["phone", "Phone number"],
+] as const;
+
+type Field = (typeof fields)[number][0] | "description";
+type BriefFields = Record<Field, string>;
+
+function validPhone(value: string) {
+  return /^[+\d\s().-]+$/.test(value) && /^\+[1-9]\d{7,14}$/.test(value.replace(/[\s().-]/g, ""));
+}
+
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const input = document.createElement("textarea");
+    input.value = text;
+    input.style.position = "fixed";
+    input.style.left = "-9999px";
+    document.body.appendChild(input);
+    input.select();
+    try {
+      return document.execCommand("copy");
+    } finally {
+      input.remove();
+    }
+  }
+}
 
 export function ContactSection({ anchorRef }: { anchorRef?: RefObject<HTMLElement | null> }) {
+  const [values, setValues] = useState<BriefFields>({
+    name: "", business: "", email: "", phone: "", description: "",
+  });
   const [picks, setPicks] = useState<string[]>(["Website"]);
-  const [name, setName] = useState("");
-  const [biz, setBiz] = useState("");
-  const [details, setDetails] = useState("");
-  const [copied, setCopied] = useState<CopyTarget | null>(null);
-  const copyTimer = useRef<number | null>(null);
-  const briefRef = useRef<HTMLTextAreaElement>(null);
-  const addrRef = useRef<HTMLElement>(null);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
+  const timer = useRef<number | null>(null);
 
-  const fine = useFinePointer();
-  const reduced = usePrefersReducedMotion();
-  const magnetRef = useMagnetic<HTMLButtonElement>(fine && !reduced);
+  useEffect(() => () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+  }, []);
 
-  const who = name.trim();
-  const company = biz.trim();
-  const det = details.trim();
-  const brief =
-    "Hi VPVM team,\n\nI am " +
-    (who || "[your name]") +
-    (company ? ` from ${company}` : "") +
-    ".\nI am looking for: " +
-    (picks.length ? picks.join(", ") : "[pick what you need]") +
-    ".\n\n" +
-    (det || "[A few lines about the business and what you want to achieve]") +
-    "\n\nThanks,\n" +
-    who;
-
-  const mailto = mailtoAgency(`New project: ${picks.join(", ") || "enquiry"}`, brief);
-  const emails = [brand.email];
-
-  const togglePick = (o: string) =>
-    setPicks((p) => (p.includes(o) ? p.filter((x) => x !== o) : [...p, o]));
-
-  const selectAll = (el: HTMLElement) => {
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    const sel = window.getSelection();
-    sel?.removeAllRanges();
-    sel?.addRange(range);
+  const update = (field: Field, value: string) => {
+    setValues((current) => ({ ...current, [field]: value }));
   };
+  const toggle = (service: string) => {
+    setPicks((current) => current.includes(service)
+      ? current.filter((item) => item !== service)
+      : [...current, service]);
+  };
+  const preview = [
+    ...fields.map(([key, label]) => [label, values[key].trim()] as const),
+    ["Selected services", picks.join(", ")] as const,
+    ["Project description", values.description.trim()] as const,
+  ];
+  const brief = preview.map(([label, value]) => `${label}: ${value || "—"}`).join("\n");
 
-  const copy = async (text: string, target: CopyTarget) => {
-    const done = (state: CopyTarget) => {
-      setCopied(state);
-      if (copyTimer.current) window.clearTimeout(copyTimer.current);
-      copyTimer.current = window.setTimeout(() => setCopied(null), 1600);
-    };
-    try {
-      await navigator.clipboard.writeText(text);
-      done(target);
-    } catch {
-      if (target === "brief" && briefRef.current) briefRef.current.select();
-      else if (addrRef.current) selectAll(addrRef.current);
-      done("manual");
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const action = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value");
+    if (action === "email") {
+      window.location.href = mailtoAgency("New project enquiry", brief).replace(/\+/g, "%20");
+      return;
     }
+    let copied = false;
+    try {
+      copied = await copyText(brief);
+    } catch {
+      copied = false;
+    }
+    setCopyStatus(copied ? "copied" : "error");
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopyStatus("idle"), 2200);
   };
-
-  const briefLabel =
-    copied === "brief" ? "Copied" : copied === "manual" ? "Press Ctrl+C" : "Copy brief";
-  const addrLabel =
-    copied === "addr" ? "Copied" : copied === "manual" ? "Press Ctrl+C" : "Copy email";
 
   return (
-    <section className="sec contact" id="contact" ref={anchorRef}>
-      <div className="blob c1" />
-      <div className="blob c2" />
-      <div className="wrap ct-grid">
-        <div className="rv">
-          <span className="eyebrow">Contact</span>
-          <h2 className="ct-h">
-            Have a project in mind? <span>Let us build it together.</span>
-          </h2>
-          <p className="ct-p">
-            Pick what you need on the right and copy a ready-to-send brief, or fill the full project
-            brief. We reply within 48 hours with a clear plan.
-          </p>
-          <div className="row ct-actions">
-            <button
-              type="button"
-              className="btn btn-l"
-              onClick={() => window.location.assign("/contact#project-brief")}
-            >
-              Fill the project brief <span className="ar">→</span>
-            </button>
-            <button type="button" className="btn btn-o" onClick={focusProjectBrief}>
-              Open the form on this page
-            </button>
+    <section className="sec home-contact" id="contact" ref={anchorRef}>
+      <div className="wrap home-contact-grid">
+        <div className="home-contact-intro rv">
+          <div className="home-contact-heading">
+            <h2><span>Let’s build</span><span>something</span><span>that matters.</span></h2>
+            <p>Tell us what you need. We’ll help you find the right solution for your business.</p>
           </div>
-          <div className="mail">
-            <code id="addr" ref={addrRef}>
-              <a href={`mailto:${brand.email}`}>{brand.email}</a>
-            </code>
-            <button
-              className="btn btn-o"
-              type="button"
-              onClick={() => void copy(emails.join(", "), "addr")}
-            >
-              {addrLabel}
-            </button>
-          </div>
-        </div>
-        <form
-          className="panel rv"
-          style={{ "--i": 2 } as React.CSSProperties}
-          onSubmit={(e) => e.preventDefault()}
-        >
-          <h3>Build your brief</h3>
-          <div className="opts" role="group" aria-label="What do you need">
-            {options.map((o) => (
-              <button
-                key={o}
-                type="button"
-                className="opt"
-                aria-pressed={picks.includes(o)}
-                onClick={() => togglePick(o)}
-              >
-                {o}
-              </button>
-            ))}
-          </div>
-          <div className="fld">
-            <label>
-              Your name
-              <input
-                type="text"
-                placeholder="Riya Shah"
-                autoComplete="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </label>
-            <label>
-              Business
-              <input
-                type="text"
-                placeholder="Studio or company"
-                autoComplete="organization"
-                value={biz}
-                onChange={(e) => setBiz(e.target.value)}
-              />
-            </label>
-          </div>
-          <label>
-            What should we know
-            <textarea
-              rows={2}
-              placeholder="What the business does and what you want to achieve"
-              value={details}
-              onChange={(e) => setDetails(e.target.value)}
-            />
-          </label>
-          <label>
-            Your brief
-            <textarea className="brief" readOnly value={brief} ref={briefRef} />
-          </label>
-          <div className="row">
-            <button
-              ref={magnetRef}
-              className="btn btn-l"
-              type="button"
-              onClick={() => void copy(brief, "brief")}
-            >
-              {briefLabel} <span className="ar">→</span>
-            </button>
-            <a className="btn btn-o" href={mailto}>
-              Open in email app
+          <div className="home-contact-details">
+            <div><span><Mail aria-hidden="true" /> Email</span><a href={`mailto:${brand.email}`}>{brand.email}</a></div>
+            <div>
+              <span><Phone aria-hidden="true" /> Phone</span>
+              <p className="home-contact-phones">
+                {brand.phones.map((phone, index) => (
+                  <span key={phone.display}>
+                    {index > 0 && <span aria-hidden="true"> / </span>}
+                    <a href={`tel:+${phoneDigits(phone)}`}>{phone.display}</a>
+                  </span>
+                ))}
+              </p>
+            </div>
+            <a className="home-contact-whatsapp" href={whatsappLink()} target="_blank" rel="noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.4-4.7a8.5 8.5 0 1 1 16.1-4.1Z" />
+                <path d="M8.3 7.7c.4-.4 1-.3 1.2.2l1 2-1 1.1a7 7 0 0 0 3.7 3.3l1-1.1 2.1 1c.5.3.5.9.1 1.3-.7.8-1.8 1-2.8.6-3.4-1.2-5.8-3.5-6.3-6.3-.2-.8.3-1.6 1-2.1Z" />
+              </svg>
+              WhatsApp us <ArrowUpRight aria-hidden="true" />
             </a>
+            <p className="home-contact-reply">We reply within 48 hours.</p>
           </div>
-          <p className="copy-note">
-            Paste the brief into an email to our agency. Nothing is sent from this page.
+          <div className="home-contact-next">
+            <h3>What happens next?</h3>
+            <ol>
+              <li><strong>Consultation</strong><span>We discuss your goals.</span></li>
+              <li><strong>Requirements</strong><span>We clarify the scope.</span></li>
+              <li><strong>Proposal</strong><span>We share a plan for your project.</span></li>
+            </ol>
+          </div>
+          <a className="home-contact-outline" href="/contact#project-brief">
+            View full enquiry form <ArrowUpRight aria-hidden="true" />
+          </a>
+        </div>
+
+        <form className="home-brief rv" onSubmit={(event) => void onSubmit(event)}>
+          <h3>Build your project brief</h3>
+          <fieldset className="home-brief-services">
+            <legend>Services</legend>
+            <div>
+              {services.map((service) => (
+                <button type="button" key={service} aria-pressed={picks.includes(service)}
+                  onClick={() => toggle(service)}>{service}</button>
+              ))}
+            </div>
+          </fieldset>
+          <div className="home-brief-fields">
+            <label>Your name
+              <input name="name" autoComplete="name" required value={values.name}
+                onChange={(event) => update("name", event.target.value)} />
+            </label>
+            <label>Business name
+              <input name="business" autoComplete="organization" value={values.business}
+                onChange={(event) => update("business", event.target.value)} />
+            </label>
+            <label>Email address
+              <input name="email" type="email" autoComplete="email" required value={values.email}
+                onChange={(event) => update("email", event.target.value)} />
+            </label>
+            <label>Phone number
+              <input name="phone" type="tel" autoComplete="tel" required placeholder="+91 …" value={values.phone}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  event.target.setCustomValidity(value && !validPhone(value)
+                    ? "Enter an international phone number with a country code, such as +91 8104096495."
+                    : "");
+                  update("phone", value);
+                }} />
+            </label>
+            <label className="home-brief-description">Tell us about your project
+              <textarea name="description" rows={3} required value={values.description}
+                onChange={(event) => update("description", event.target.value)} />
+            </label>
+          </div>
+          <div className="home-brief-preview">
+            <h4>Your project brief</h4>
+            <dl>
+              {preview.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt><dd>{value || "—"}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="home-brief-actions">
+            <button type="submit" name="action" value="copy" className="home-brief-primary">
+              {copyStatus === "copied" ? "Copied!" : "Copy brief"} <ArrowRight aria-hidden="true" />
+            </button>
+            <button type="submit" name="action" value="email" className="home-contact-outline">
+              Open in email app <ArrowUpRight aria-hidden="true" />
+            </button>
+          </div>
+          <p className="home-brief-note" role="status">
+            {copyStatus === "error" ? "Could not copy. Select the preview text to copy it." : "Your brief is not sent automatically."}
           </p>
         </form>
       </div>

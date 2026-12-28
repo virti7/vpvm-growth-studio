@@ -15,6 +15,7 @@ import brandCss from "../brand.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteNav } from "../components/vpvm/SiteNav";
 import { FooterBand } from "../components/vpvm/FooterBand";
+import { InteractiveBackground } from "../components/vpvm/InteractiveBackground";
 import { brand } from "../lib/brand";
 
 function NotFoundComponent() {
@@ -115,8 +116,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: `try {
+          var theme = localStorage.getItem("vpvm-theme");
+          if (theme === "light" || theme === "dark") document.documentElement.setAttribute("data-theme", theme);
+        } catch (_) {}` }} />
         <HeadContent />
       </head>
       <body>
@@ -132,7 +137,8 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="vpvm">
+      <div className="vpvm ambient-site">
+        <InteractiveBackground />
         <SiteNav />
         <main>
           <Outlet />

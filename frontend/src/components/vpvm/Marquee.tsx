@@ -2,7 +2,7 @@ const projects = ["PumpSquare", "ZipDrop", "SkillLab", "GlamSpot", "EmpowerAbles
 
 export function Marquee() {
   return (
-    <section className="band" aria-label="Projects we have built">
+    <div className="band project-marquee" role="region" aria-label="Projects we have built">
       <div className="marquee">
         {[false, true].map((hidden) => (
           <div className="set" key={String(hidden)} aria-hidden={hidden || undefined}>
@@ -12,6 +12,6 @@ export function Marquee() {
           </div>
         ))}
       </div>
-    </section>
+    </div>
   );
 }

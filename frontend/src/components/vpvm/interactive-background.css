@@ -1,0 +1,134 @@
+.vpvm.ambient-site {
+  --ambient-base: #faf9f6;
+  --ambient-purple-rgb: 113 56 217;
+  --ambient-lime-rgb: 208 255 56;
+  --ambient-gold-rgb: 255 222 54;
+  --ambient-purple-alpha: .17;
+  --ambient-lime-alpha: .22;
+  --ambient-gold-alpha: .19;
+  isolation: isolate;
+  background: var(--ambient-base);
+}
+
+:root[data-theme="dark"] .vpvm.ambient-site {
+  --ambient-base: #151515;
+  --ambient-purple-alpha: .15;
+  --ambient-lime-alpha: .065;
+  --ambient-gold-alpha: .07;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vpvm.ambient-site {
+    --ambient-base: #151515;
+    --ambient-purple-alpha: .15;
+    --ambient-lime-alpha: .065;
+    --ambient-gold-alpha: .07;
+  }
+}
+
+.interactive-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  background: var(--ambient-base);
+}
+.ambient-light, .ambient-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.ambient-light > i, .ambient-cursor > i {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.ambient-light > i {
+  width: min(90vw, 1100px);
+  height: min(105vh, 900px);
+}
+.ambient-light > i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  animation: ambient-drift 20s ease-in-out infinite alternate;
+}
+.ambient-purple > i::before {
+  background: radial-gradient(ellipse, rgb(var(--ambient-purple-rgb) / var(--ambient-purple-alpha)), transparent 68%);
+}
+.ambient-lime > i::before {
+  background: radial-gradient(ellipse, rgb(var(--ambient-lime-rgb) / var(--ambient-lime-alpha)), transparent 68%);
+  animation-duration: 24s;
+  animation-direction: alternate-reverse;
+}
+.ambient-gold > i::before {
+  background: radial-gradient(ellipse, rgb(var(--ambient-gold-rgb) / var(--ambient-gold-alpha)), transparent 67%);
+  animation-duration: 22s;
+  animation-delay: -8s;
+}
+@keyframes ambient-drift {
+  from { transform: translate(-2%, 1%); opacity: .84; }
+  to { transform: translate(3%, -3%); opacity: 1; }
+}
+.ambient-cursor > i {
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, rgb(var(--ambient-purple-rgb) / .075), transparent 65%);
+}
+
+/* Let the shared lighting show through section surfaces. Cards remain opaque. */
+.vpvm.ambient-site :is(
+  section.home-hero, section.demo, section.bento-services, section.process-showcase,
+  section.proof-redesign, section.story, section.why, section.about-hero,
+  section.svc-hero, section.svc-section, section.svc-cta-wrap, section.proc-hero,
+  section.proc-sec, section.case-hero, section.case-body, section.case-shots,
+  section.work-index, section.insights, article.article
+) {
+  background: transparent;
+}
+.vpvm.ambient-site :is(.svc-hero, .proc-hero, .about-hero, .contact-page-sec) > .blob,
+.vpvm.ambient-site .case-glow {
+  display: none;
+}
+
+/* These sections retain their dark surfaces in either theme. */
+.vpvm.ambient-site :is(.home-contact, .contact-page-sec.midnight, .about-cta, .case-cta-band) {
+  background-color: #151515;
+  background-image: radial-gradient(
+    ellipse at var(--ambient-dark-x, 88%) var(--ambient-dark-y, 20%),
+    rgb(var(--ambient-purple-rgb) / var(--ambient-dark-alpha, .12)), transparent 62%
+  );
+}
+.vpvm.ambient-site .home-contact { background-color: #141318; }
+
+/* The service section's original light surface used fixed dark heading colours. */
+:root[data-theme="dark"] .vpvm.ambient-site .bento-heading .h2 { color: var(--ink); }
+:root[data-theme="dark"] .vpvm.ambient-site .bento-intro p { color: var(--gray-muted); }
+:root[data-theme="dark"] .vpvm.ambient-site .bento-intro a,
+:root[data-theme="dark"] .vpvm.ambient-site .bento-heading .h2 em { color: #bd9cff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vpvm.ambient-site .bento-heading .h2 { color: var(--ink); }
+  :root:not([data-theme="light"]) .vpvm.ambient-site .bento-intro p { color: var(--gray-muted); }
+  :root:not([data-theme="light"]) .vpvm.ambient-site .bento-intro a,
+  :root:not([data-theme="light"]) .vpvm.ambient-site .bento-heading .h2 em { color: #bd9cff; }
+}
+
+@media (max-width: 760px) {
+  .ambient-light > i { width: 115vw; height: 75vh; }
+  .ambient-light > i::before { animation-duration: 25s; }
+  .ambient-gold { display: none; }
+  .ambient-cursor { display: none; }
+}
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .ambient-cursor { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient-light > i::before { animation: none; }
+}
