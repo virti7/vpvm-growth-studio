@@ -11,6 +11,11 @@ const languages = ["hinglish", "en", "hi"] as const;
 type Language = typeof languages[number];
 type VoiceState = "ready" | "live" | "done";
 const languageNames = { en: "English", hi: "Hindi", hinglish: "Hinglish" };
+const voiceFiles: Record<Language, string> = {
+  en: "/audio/voice-demo-en.mp3",
+  hi: "/audio/voice-demo-hi.mp3",
+  hinglish: "/audio/voice-demo-hinglish.mp3",
+};
 const nodes = [
   { id: "enquiry", label: "Enquiry", icon: Mail },
   { id: "qualify", label: "Qualify", icon: UserRoundCheck },
@@ -99,8 +104,8 @@ export function HeroShowcase() {
   const [language, setLanguage] = useState<Language>("hinglish");
   const [status, setStatus] = useState<VoiceState>("ready");
   const [caption, setCaption] = useState("Waiting for an enquiry");
-  const preferences = useRef<{ sound: boolean; selected: Language | null; language: Language }>({
-    sound: false, selected: null, language: "hinglish",
+  const preferences = useRef<{ sound: boolean; language: Language }>({
+    sound: false, language: "hinglish",
   });
   const audio = useRef<HTMLAudioElement | null>(null);
   const audioContext = useRef<AudioContext | null>(null);
@@ -128,10 +133,13 @@ export function HeroShowcase() {
       }
       void audioContext.current?.resume().catch(() => {});
     } catch { /* Native audio is still available without Web Audio. */ }
+    root.current?.dispatchEvent(new Event("eco-unmute"));
   };
   const selectLanguage = (value: Language) => {
-    preferences.current.selected = value;
+    if (preferences.current.language === value) return;
+    preferences.current.language = value;
     setLanguage(value);
+    root.current?.dispatchEvent(new Event("eco-language"));
   };
 
   useEffect(() => {
@@ -150,9 +158,10 @@ export function HeroShowcase() {
     let disposed = false;
     let inView = false;
     let waiting = false;
+    let voiceLive = false;
     let frame = 0;
+    let playbackGeneration = 0;
     let lastCaption = "";
-    let cycle = 0;
     const unavailable = new Set<Language>();
     const frequency = new Uint8Array(32);
     const visible = () => inView && !document.hidden;
@@ -174,12 +183,36 @@ export function HeroShowcase() {
     };
     const context = gsap.context(() => {
       const master = gsap.timeline({ repeat: -1, paused: true });
+      const pausePlayer = () => {
+        // Invalidate pending play() promises before changing or pausing the source.
+        playbackGeneration += 1;
+        cancelAnimationFrame(frame);
+        player.pause();
+      };
+      const loadLanguage = () => {
+        pausePlayer();
+        const source = voiceFiles[preferences.current.language];
+        if (player.getAttribute("src") !== source) {
+          player.preload = "metadata";
+          player.src = source;
+          player.load();
+        } else {
+          player.currentTime = 0;
+        }
+      };
+      const reportFailure = () => {
+        const lang = preferences.current.language;
+        if (!unavailable.has(lang)) {
+          unavailable.add(lang);
+          console.error("Unable to play " + voiceFiles[lang]);
+        }
+      };
       const finishAudio = (completed: boolean) => {
         if (!waiting) return;
         waiting = false;
-        cancelAnimationFrame(frame);
-        player.pause();
+        pausePlayer();
         if (completed) {
+          voiceLive = false;
           master.time(voiceEnd, true);
           setStatus("done");
           setCaption("Conversation complete");
@@ -187,50 +220,77 @@ export function HeroShowcase() {
         }
         if (visible()) master.resume();
       };
-      const playVoice = () => {
-        setStatus("live");
-        const lang = preferences.current.language;
-        if (!preferences.current.sound || unavailable.has(lang) || !visible()) return;
-        waiting = true;
-        master.pause();
-        player.src = "/audio/voice-demo-" + lang + ".mp3";
+      const resumeAudio = () => {
+        if (!waiting || !visible()) return;
+        const generation = ++playbackGeneration;
         void player.play().then(() => {
-          if (disposed || !waiting || !visible()) { player.pause(); return; }
+          if (disposed || generation !== playbackGeneration || !waiting || !visible()) return;
           cancelAnimationFrame(frame);
           drawAudio();
-        }).catch(() => {
-          if (!waiting || !visible()) return;
-          unavailable.add(lang);
+        }).catch((error: unknown) => {
+          if (disposed || generation !== playbackGeneration || !waiting || !visible()) return;
+          if (error instanceof DOMException && error.name === "NotAllowedError") {
+            console.warn("Playback was blocked for " + voiceFiles[preferences.current.language]);
+          } else reportFailure();
           finishAudio(false);
         });
       };
-      const ended = () => finishAudio(true);
-      const failed = () => finishAudio(false);
+      const playVoice = () => {
+        if (voiceLive) return;
+        voiceLive = true;
+        setStatus("live");
+        const lang = preferences.current.language;
+        if (!preferences.current.sound || unavailable.has(lang) || !visible()) return;
+        loadLanguage();
+        showCaption(0);
+        waiting = true;
+        master.pause();
+        resumeAudio();
+      };
+      const ended = () => {
+        if (player.ended) finishAudio(true);
+      };
+      const failed = () => {
+        if (!player.error) return;
+        reportFailure();
+        finishAudio(false);
+      };
       const muted = () => finishAudio(false);
+      const restartVoice = () => {
+        waiting = false;
+        loadLanguage();
+        if (!voiceLive) return;
+        master.pause();
+        // Rewind only the voice phase, leaving the website and workflow intact.
+        master.time(voiceStart + 0.001, true);
+        setStatus("live");
+        showCaption(0);
+        if (preferences.current.sound && !unavailable.has(preferences.current.language)) {
+          waiting = true;
+          resumeAudio();
+        } else if (visible()) master.resume();
+      };
+      const unmuted = () => {
+        if (voiceLive && !waiting && !unavailable.has(preferences.current.language)) restartVoice();
+      };
       const syncVisibility = () => {
         if (!visible()) {
           master.pause();
-          player.pause();
-          cancelAnimationFrame(frame);
-        } else if (waiting) {
-          void player.play().then(() => {
-            if (!waiting || !visible()) { player.pause(); return; }
-            cancelAnimationFrame(frame);
-            drawAudio();
-          }).catch(failed);
-        } else master.resume();
+          pausePlayer();
+        } else if (waiting) resumeAudio();
+        else master.resume();
       };
       const observer = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; syncVisibility(); });
       observer.observe(element);
       document.addEventListener("visibilitychange", syncVisibility);
       element.addEventListener("eco-mute", muted);
+      element.addEventListener("eco-unmute", unmuted);
+      element.addEventListener("eco-language", restartVoice);
       player.addEventListener("ended", ended);
       player.addEventListener("error", failed);
 
       const reset = () => {
-        const next = preferences.current.selected ?? languages[cycle++ % languages.length];
-        preferences.current.language = next;
-        setLanguage(next);
+        voiceLive = false;
         setStatus("ready");
         lastCaption = "Waiting for an enquiry";
         setCaption(lastCaption);
@@ -279,6 +339,7 @@ export function HeroShowcase() {
         },
       }, voiceStart);
       master.call(() => {
+        voiceLive = false;
         setStatus("done");
         lastCaption = "Conversation complete";
         setCaption(lastCaption);
@@ -322,6 +383,8 @@ export function HeroShowcase() {
         observer.disconnect();
         document.removeEventListener("visibilitychange", syncVisibility);
         element.removeEventListener("eco-mute", muted);
+        element.removeEventListener("eco-unmute", unmuted);
+        element.removeEventListener("eco-language", restartVoice);
         player.removeEventListener("ended", ended);
         player.removeEventListener("error", failed);
       };
