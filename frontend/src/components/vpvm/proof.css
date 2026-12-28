@@ -38,7 +38,7 @@
   display: block;
   width: clamp(60px, 6vw, 110px);
   height: 4px;
-  background: var(--proof-yellow);
+  background: var(--heading-underline);
   margin-top: 10px;
 }
 .vpvm .proof-heading p {

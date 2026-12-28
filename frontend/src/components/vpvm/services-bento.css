@@ -33,7 +33,7 @@
   bottom: 0.02em;
   height: 0.12em;
   border-radius: 3px;
-  background: #ffde36;
+  background: var(--heading-underline);
 }
 .vpvm .bento-intro p {
   margin: 0 0 10px;

@@ -1,4 +1,4 @@
-import { ArrowRight, BarChart3, Layers3, Mail, MoveUpRight, Sparkles } from "lucide-react";
+import { ArrowRight, BarChart3, Check, Layers3, MousePointer2, MoveUpRight, Sparkles } from "lucide-react";
 import "./hero-website-preview.css";
 
 const services = [
@@ -66,7 +66,11 @@ function MiniWebsite() {
             </div>
           ))}
         </div>
-        <span className="eco-mini-cta eco-mini-submit">Send enquiry <MoveUpRight /></span>
+        <span className="eco-mini-cta eco-mini-submit" data-sent="false">
+          <span className="eco-submit-ready">Send enquiry <MoveUpRight /></span>
+          <span className="eco-submit-sent">Enquiry sent <Check /></span>
+          <MousePointer2 className="eco-mini-cursor" />
+        </span>
       </section>
     </div>
   );
@@ -81,7 +85,6 @@ export function WebsiteCard() {
       </div>
       <div className="eco-web-screen">
         <MiniWebsite />
-        <span className="eco-enquiry"><Mail /> New enquiry</span>
       </div>
     </div>
   );

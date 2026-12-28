@@ -197,6 +197,7 @@
   --violet: #6b2bd9;
   --violet-fill: #6b2bd9;
   --violet-soft: #ede5fd;
+  --heading-underline: #ffe238;
   --lime: #d2ff3d;
   --on-lime: #0f0b1a;
   --ink: #0f0b1a;
@@ -599,7 +600,7 @@
 .vpvm .h2 em {
   font-style: normal;
   color: var(--violet);
-  background: linear-gradient(var(--violet), var(--violet)) 0 100%/100% 3px no-repeat;
+  background: linear-gradient(var(--heading-underline), var(--heading-underline)) 0 100%/100% 3px no-repeat;
   padding-bottom: 0.08em;
 }
 
