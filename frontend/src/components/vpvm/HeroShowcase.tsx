@@ -5,6 +5,7 @@ import {
   Mail, MessageCircle, Send, UserRound, UserRoundCheck, Volume2, VolumeX,
 } from "lucide-react";
 import "./hero-ecosystem.css";
+import { WebsiteCard } from "./HeroWebsitePreview";
 
 const nodes = [
   { id: "intake", label: "Intake", icon: Mail, desktop: [42, 294], mobile: [42, 203], time: 6.2 },
@@ -32,9 +33,10 @@ const routes = [
 
 const wave = [20, 38, 26, 54, 75, 42, 91, 61, 35, 79, 49, 96, 65, 39, 75, 46, 28, 53, 33, 19];
 const languages = ["hinglish", "en", "hi"] as const;
-const voiceArrival = routes[0].time + routes[0].duration * 0.7;
-const workflowDeparture = routes[1].time;
-const cycleDuration = 19.7;
+const previewDuration = 8;
+const voiceArrival = previewDuration + routes[0].time + routes[0].duration * 0.7;
+const workflowDeparture = previewDuration + routes[1].time;
+const cycleDuration = previewDuration + 19.7;
 type Language = typeof languages[number];
 const languageNames = { en: "English", hi: "Hindi", hinglish: "Hinglish" };
 type Position = { desktop: readonly number[]; mobile: readonly number[] };
@@ -73,21 +75,6 @@ function DataPaths({ layout, id }: { layout: "desktop" | "mobile"; id: string })
         </> : <text x="256" y="279" textAnchor="end">Unqualified</text>}
       </g>
     </svg>
-  );
-}
-
-function WebsiteCard() {
-  return (
-    <div className="eco-window eco-website" data-eco="website" aria-hidden="true">
-      <div className="eco-browser-bar">
-        <span className="eco-browser-dots"><i /><i /><i /></span>
-        <span className="eco-address">Labbdhi’s Academy</span>
-      </div>
-      <div className="eco-web-screen">
-        <img src="/work/labbdhis-academy/01-hero.png" alt="" draggable="false" />
-        <span className="eco-enquiry"><Mail /> New enquiry</span>
-      </div>
-    </div>
   );
 }
 
@@ -265,6 +252,43 @@ export function HeroShowcase() {
 
         const journey = (qualified: boolean) => {
         const timeline = gsap.timeline();
+        const scroll = element.querySelector<HTMLElement>(".eco-mini-scroll");
+        const sections = [...element.querySelectorAll<HTMLElement>(".eco-mini-section")];
+        const fields = [...element.querySelectorAll<HTMLElement>(".eco-mini-field")];
+        const notice = element.querySelector<HTMLElement>(".eco-enquiry");
+        const submit = element.querySelector<HTMLElement>(".eco-mini-submit");
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const preview = { position: 0 };
+        const updatePreview = () => {
+          if (!scroll || sections.length !== 4) return;
+          if (reducedMotion.matches) { scroll.scrollTop = 0; return; }
+          const index = Math.min(2, Math.floor(preview.position));
+          const fraction = preview.position - index;
+          const max = scroll.scrollHeight - scroll.clientHeight;
+          const from = Math.min(max, sections[index].offsetTop);
+          const to = Math.min(max, sections[index + 1].offsetTop);
+          scroll.scrollTop = from + (to - from) * fraction;
+        };
+        timeline.set(preview, { position: 0 }, 0);
+        timeline.set(scroll, { scrollTop: 0 }, 0);
+        timeline.set(fields, { attr: { "data-filled": "false" } }, 0);
+        timeline.set(fields.map((field) => field.querySelector(".eco-mini-value")), { clipPath: "inset(0 100% 0 0)" }, 0);
+        timeline.set(notice, { autoAlpha: 0 }, 0);
+        timeline.set(submit, { scale: 1 }, 0);
+        [1.7, 3.3, 4.9].forEach((time, index) => {
+          timeline.to(preview, {
+            position: index + 1, duration: 1.5, ease: "sine.inOut", onUpdate: updatePreview,
+          }, time);
+        });
+        fields.forEach((field, index) => {
+          const time = 6.5 + index * 0.32;
+          timeline.set(field, { attr: { "data-filled": "true" } }, time);
+          timeline.to(field.querySelector(".eco-mini-value"), {
+            clipPath: "inset(0 0% 0 0)", duration: 0.3, ease: "steps(12)",
+          }, time);
+        });
+        timeline.to(submit, { scale: 0.94, duration: 0.12, yoyo: true, repeat: 1 }, 7.5);
+        timeline.to(notice, { autoAlpha: 1, duration: 0.25 }, 7.75);
         timeline.call(() => {
           const next = preferences.current.selected ?? languages[cycle++ % languages.length];
           preferences.current.language = next;
@@ -281,8 +305,8 @@ export function HeroShowcase() {
         highlight(element.querySelector('[data-eco="voice"]'), voiceArrival);
         timeline.to(element.querySelector('[data-eco="voice"]'), { "--signal": 0, duration: 0.35 }, workflowDeparture);
         nodes.filter((node) => qualified ? node.id !== "follow" : ["intake", "analysis", "qualify", "follow"].includes(node.id))
-          .forEach((node) => highlight(element.querySelector('[data-node="' + node.id + '"]'), node.time));
-        if (qualified) highlight(element.querySelector('[data-eco="crm"]'), 15.4);
+          .forEach((node) => highlight(element.querySelector('[data-node="' + node.id + '"]'), node.time + previewDuration));
+        if (qualified) highlight(element.querySelector('[data-eco="crm"]'), 15.4 + previewDuration);
 
         routes.forEach((route, index) => {
           if (qualified ? index === 4 : index > 4) return;
@@ -311,15 +335,15 @@ export function HeroShowcase() {
                 });
               },
               onComplete: () => dots.forEach((dot) => { dot.style.opacity = "0"; dot.style.visibility = "hidden"; }),
-            }, route.time);
+            }, route.time + previewDuration);
           });
         });
         bars.forEach((bar, index) => {
           timeline.to(bar, { scaleY: 1, duration: 0.26, repeat: 9, yoyo: true, ease: "sine.inOut" }, voiceArrival + index * 0.025);
         });
         if (qualified) {
-          timeline.to(pending, { autoAlpha: 0, duration: 0.25 }, 15.5)
-            .to([confirmed, check], { autoAlpha: 1, duration: 0.4 }, 15.75)
+          timeline.to(pending, { autoAlpha: 0, duration: 0.25 }, 15.5 + previewDuration)
+            .to([confirmed, check], { autoAlpha: 1, duration: 0.4 }, 15.75 + previewDuration)
             .to([confirmed, check], { autoAlpha: 0, duration: 0.5 }, cycleDuration - 0.5)
             .to(pending, { autoAlpha: 1, duration: 0.5 }, cycleDuration - 0.5);
         }

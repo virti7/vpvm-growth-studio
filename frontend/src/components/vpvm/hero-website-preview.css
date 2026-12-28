@@ -1,0 +1,158 @@
+.vpvm .eco-mini-scroll {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+  color: #22212d;
+  font-family: var(--font-sans, sans-serif);
+  font-size: clamp(5px, 1.45cqw, 12px);
+  line-height: 1.3;
+  text-align: left;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.vpvm .eco-mini-scroll * { box-sizing: border-box; }
+.vpvm .eco-mini-section {
+  min-height: 100%;
+  margin: 0;
+  padding: 7% 5%;
+  background: #fff;
+}
+.vpvm .eco-mini-section strong {
+  display: block;
+  font-family: var(--font-display, sans-serif);
+  font-weight: 750;
+  letter-spacing: -.045em;
+  line-height: 1.05;
+}
+.vpvm .eco-mini-home {
+  height: 100%;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.vpvm .eco-mini-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5em;
+  padding: .8em 1em;
+  border-bottom: 1px solid #e9e5ef;
+  font-size: .77em;
+  white-space: nowrap;
+}
+.vpvm .eco-mini-brand, .vpvm .eco-mini-nav-links, .vpvm .eco-mini-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+}
+.vpvm .eco-mini-brand { font-weight: 800; }
+.vpvm .eco-mini-brand > span {
+  display: grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: .4em;
+  background: #7138d9;
+  color: #fff;
+}
+.vpvm .eco-mini-brand svg, .vpvm .eco-mini-cta svg { width: 1em; height: 1em; }
+.vpvm .eco-mini-nav-links { gap: .8em; color: #5a5568; }
+.vpvm .eco-mini-nav-cta, .vpvm .eco-mini-cta {
+  border-radius: .5em;
+  background: #7138d9;
+  color: #fff;
+  font-weight: 700;
+  padding: .5em .75em;
+  white-space: nowrap;
+}
+.vpvm .eco-mini-hero {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  background: #f5f1fc;
+}
+.vpvm .eco-mini-hero-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: .55em;
+  padding: .9em;
+}
+.vpvm .eco-mini-eyebrow {
+  display: block;
+  color: #7138d9;
+  font-size: .65em;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.vpvm .eco-mini-hero-copy strong { font-size: 2em; }
+.vpvm .eco-mini-intro { color: #575266; font-size: .85em; }
+.vpvm .eco-mini-cta { font-size: .8em; }
+.vpvm .eco-mini-scroll .eco-mini-hero img,
+.vpvm .eco-mini-scroll .eco-mini-about img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: center;
+}
+.vpvm .eco-mini-services, .vpvm .eco-mini-form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: .55em;
+}
+.vpvm .eco-mini-services strong, .vpvm .eco-mini-about strong, .vpvm .eco-mini-form strong {
+  font-size: 1.7em;
+}
+.vpvm .eco-mini-service-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45em;
+  margin-top: .2em;
+}
+.vpvm .eco-mini-service-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: .3em;
+  padding: .65em .45em;
+  border: 1px solid #e2dcec;
+  border-radius: .65em;
+  background: #faf8ff;
+}
+.vpvm .eco-mini-service-grid svg { width: 1.4em; height: 1.4em; color: #7138d9; }
+.vpvm .eco-mini-service-grid span { font-size: .75em; color: #625d70; }
+.vpvm .eco-mini-about {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  align-items: center;
+  gap: .8em;
+  background: #f7f4fc;
+}
+.vpvm .eco-mini-about > div { display: flex; flex-direction: column; gap: .55em; }
+.vpvm .eco-mini-about > div > span:last-child { color: #625d70; font-size: .85em; }
+.vpvm .eco-mini-scroll .eco-mini-about img { max-height: 90%; border-radius: .7em; }
+.vpvm .eco-mini-fields { display: grid; gap: .3em; width: 100%; }
+.vpvm .eco-mini-field {
+  display: grid;
+  padding: .35em .65em;
+  border: 1px solid #e0dbea;
+  border-radius: .45em;
+  background: #faf9fc;
+  font-size: .8em;
+}
+.vpvm .eco-mini-field > span { grid-area: 1 / 1; }
+.vpvm .eco-mini-placeholder { color: #777185; }
+.vpvm .eco-mini-value { color: #302541; opacity: 0; }
+.vpvm .eco-mini-field[data-filled="true"] .eco-mini-placeholder { opacity: 0; }
+.vpvm .eco-mini-field[data-filled="true"] .eco-mini-value { opacity: 1; }
+.vpvm .eco-mini-submit { display: inline-flex; transform-origin: center; }
+.vpvm .eco-enquiry { opacity: 0; visibility: hidden; }
