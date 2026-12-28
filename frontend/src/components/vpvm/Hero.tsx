@@ -1,4 +1,3 @@
-import { useEffect, useState, type KeyboardEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { HeroShowcase } from "./HeroShowcase";
@@ -10,33 +9,7 @@ const stats = [
   ["100%", "Project ownership"],
   ["48hr", "Avg. reply time"],
 ] as const;
-const tabs = ["Websites", "AI Agents", "Automation", "Software"] as const;
-const TAB_DURATION = 4000;
-
 export function Hero() {
-  const [selection, setSelection] = useState({ index: 0, revision: 0 });
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setSelection((current) => ({ ...current, index: (current.index + 1) % tabs.length }));
-    }, TAB_DURATION);
-    return () => window.clearInterval(timer);
-  }, [selection.revision]);
-
-  const select = (index: number) => {
-    setSelection((current) => ({ index, revision: current.revision + 1 }));
-  };
-  const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const next = event.key === "ArrowRight" ? (index + 1) % tabs.length
-      : event.key === "ArrowLeft" ? (index + tabs.length - 1) % tabs.length
-      : event.key === "Home" ? 0
-      : event.key === "End" ? tabs.length - 1 : null;
-    if (next === null) return;
-    event.preventDefault();
-    select(next);
-    document.getElementById(`hero-tab-${next}`)?.focus();
-  };
-
   return (
     <section className="home-hero" id="hero">
       <div className="wrap home-hero-grid">
@@ -56,22 +29,7 @@ export function Hero() {
             ))}
           </dl>
         </div>
-        <div className="home-showcase">
-          <div id="hero-showcase-panel" role="tabpanel" aria-labelledby={`hero-tab-${selection.index}`}
-            className="home-showcase-panel" key={selection.index}>
-            <HeroShowcase index={selection.index} />
-          </div>
-          <div className="home-showcase-tabs" role="tablist" aria-label="Explore our services">
-            {tabs.map((label, index) => (
-              <button type="button" key={label} id={`hero-tab-${index}`} role="tab"
-                aria-selected={selection.index === index} aria-controls="hero-showcase-panel"
-                tabIndex={selection.index === index ? 0 : -1}
-                onClick={() => select(index)} onKeyDown={(event) => onTabKeyDown(event, index)}>
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <HeroShowcase />
       </div>
     </section>
   );
