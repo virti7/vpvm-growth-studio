@@ -6,8 +6,8 @@
   --process-border: #29262d;
   --process-track: #dedde3;
   --process-purple: #7138d9;
-  --process-yellow: #ffde36;
-  --process-visual: #fff6cc;
+  --process-lime: var(--lime);
+  --process-visual: color-mix(in srgb, var(--lime) 24%, white);
   background: var(--process-bg);
   color: var(--process-ink);
   padding-block: clamp(48px, 7vw, 88px);
@@ -86,7 +86,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--process-yellow);
+  background: var(--process-lime);
   transform-origin: left;
 }
 .vpvm .process-stage {
@@ -109,7 +109,7 @@
 }
 .vpvm .process-stage:hover { border-color: var(--process-purple); }
 .vpvm .process-stage.is-active {
-  background: var(--process-yellow);
+  background: var(--process-lime);
   color: #242428;
   border-color: #29262d;
 }
@@ -126,7 +126,7 @@
 .vpvm .process-stage-number svg { width: 17px; height: 17px; stroke-width: 2.5; }
 .vpvm .process-stage.is-complete .process-stage-number {
   border-radius: 50%;
-  background: var(--process-yellow);
+  background: var(--process-lime);
   color: #242428;
 }
 
@@ -234,7 +234,7 @@
   transition: border-color 0.2s ease;
 }
 .vpvm .process-controls .process-next {
-  background: var(--process-yellow);
+  background: var(--process-lime);
   color: #242428;
   border-color: #29262d;
 }
@@ -253,7 +253,7 @@
   padding: clamp(10px, 1.4vw, 18px);
   border-radius: 14px;
   background: var(--process-visual);
-  border: 1px solid #e5dca9;
+  border: 1px solid color-mix(in srgb, var(--lime) 35%, #d7d2c9);
 }
 .vpvm .process-illustration {
   grid-area: 1 / 1;
@@ -405,7 +405,7 @@
     background: var(--process-track);
     pointer-events: none;
   }
-  .vpvm .process-stage.is-complete::after { background: var(--process-yellow); }
+  .vpvm .process-stage.is-complete::after { background: var(--process-lime); }
   .vpvm .process-panel { padding: 8px; border-radius: 16px; gap: 10px; }
   .vpvm .process-panel-left { padding: 12px; }
 }

@@ -25,6 +25,7 @@
   top: 0;
   left: 0;
 }
+.vpvm-cursor-dot, .vpvm-cursor-position { will-change: transform; }
 .vpvm-cursor-dot {
   width: 6px;
   height: 6px;
@@ -44,7 +45,7 @@
   border-radius: 50%;
   transform: translate(-50%, -50%);
   color: white;
-  transition: width 180ms ease, height 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  transition: width 110ms ease, height 110ms ease, background-color 110ms ease, border-color 110ms ease;
 }
 .vpvm-cursor-view, .vpvm-cursor-drag, .vpvm-cursor-speaker {
   position: absolute;
@@ -54,7 +55,7 @@
   opacity: 0;
   font: 600 11px/1 system-ui, sans-serif;
   white-space: nowrap;
-  transition: opacity 150ms ease;
+  transition: opacity 90ms ease;
 }
 .vpvm-cursor-ring svg { width: 13px; height: 13px; }
 [data-mode="interactive"] .vpvm-cursor-ring {

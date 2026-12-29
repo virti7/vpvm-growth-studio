@@ -265,25 +265,50 @@ export const projects: Project[] = [
     tags: ["Web app", "No login", "Built in-house"],
     accent: "#22D3EE",
     cover: {
-      src: `${dir}/zipdrop/01-hero.png`,
-      alt: "ZipDrop homepage with share and receive panels and a generated four-digit code",
-      caption: "Share and receive panels side by side",
+      src: `${dir}/zipdrop/homepage.png`,
+      alt: "Updated ZipDrop homepage with free file sharing, online tools, and side-by-side share and receive panels",
+      caption: "ZipDrop homepage with file sharing and online tools",
     },
     shots: [
       {
-        src: `${dir}/zipdrop/02-receive.png`,
-        alt: "Receive panel after entering a code, listing three received files with download, open-and-edit and forward actions",
-        caption: "Retrieved files with per-file actions",
+        src: `${dir}/zipdrop/file-sharing.png`,
+        alt: "ZipDrop share and receive panels with a selected file, upload controls and a generated four-character share code",
+        caption: "File sharing with a four-character code",
       },
       {
-        src: `${dir}/zipdrop/03-editor.png`,
-        alt: "In-browser document editor opened from ZipDrop with a page thumbnail rail and save, download and share controls",
-        caption: "In-browser document editor",
+        src: `${dir}/zipdrop/word-editor.png`,
+        alt: "ZipDrop Word editor with document formatting controls, page thumbnails and a document information sidebar",
+        caption: "Word editor with formatting and document details",
       },
       {
-        src: `${dir}/zipdrop/04-share-copy.png`,
-        alt: "Share Edited Copy dialog generating a new four-digit code",
-        caption: "Share an edited copy without overwriting the original",
+        src: `${dir}/zipdrop/editors.png`,
+        alt: "ZipDrop online editor selection with Word, PDF and image editor cards",
+        caption: "Word, PDF and image editors",
+      },
+      {
+        src: `${dir}/zipdrop/pdf-editor.png`,
+        alt: "ZipDrop PDF editor with page thumbnails, annotation tools and highlighted document text",
+        caption: "PDF editing and annotations",
+      },
+      {
+        src: `${dir}/zipdrop/image-editor.png`,
+        alt: "ZipDrop image editor showing an elephant photograph with watermark controls and image editing tools",
+        caption: "Image editing and watermark controls",
+      },
+      {
+        src: `${dir}/zipdrop/pdf-to-word.png`,
+        alt: "ZipDrop PDF to Word converter with file upload and editable or visual fidelity conversion modes",
+        caption: "PDF to Word conversion",
+      },
+      {
+        src: `${dir}/zipdrop/pdf-tools.png`,
+        alt: "ZipDrop tools navigation expanded to show PDF organization, compression, security and conversion tools",
+        caption: "PDF tools navigation",
+      },
+      {
+        src: `${dir}/zipdrop/compress-png.png`,
+        alt: "ZipDrop PNG compression tool showing lossless settings, a completed compression and a download action",
+        caption: "PNG compression settings and results",
       },
     ],
     overview:

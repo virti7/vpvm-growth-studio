@@ -168,7 +168,7 @@
   gap: .35em;
 }
 .vpvm .eco-submit-sent { visibility: hidden; }
-.vpvm .eco-mini-submit[data-sent="true"] { background: #d0ff38; color: #26330c; }
+.vpvm .eco-mini-submit[data-sent="true"] { background: var(--lime); color: #26330c; }
 .vpvm .eco-mini-submit[data-sent="true"] .eco-submit-ready { visibility: hidden; }
 .vpvm .eco-mini-submit[data-sent="true"] .eco-submit-sent { visibility: visible; }
 .vpvm .eco-mini-submit .eco-mini-cursor {

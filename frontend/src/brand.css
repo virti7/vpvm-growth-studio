@@ -1,7 +1,19 @@
 .vpvm .brand-logo {
+  position: relative;
   display: inline-block;
   width: 112px;
   line-height: 0;
+}
+/* Match the 73px accent square in the 1289px wordmark to the shared brand token. */
+.vpvm .brand-logo::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: calc(100% * 73 / 1289);
+  aspect-ratio: 1;
+  background: var(--lime);
+  pointer-events: none;
 }
 .vpvm .brand-logo img {
   width: 100%;
@@ -88,7 +100,7 @@
   font-size: .9rem;
   font-weight: 600;
   color: var(--foot-accent);
-  border-bottom: 2px solid #f4ce25;
+  border-bottom: 2px solid var(--lime);
   padding-bottom: 2px;
 }
 .vpvm .foot-start svg, .vpvm .foot-top svg { width: 15px; height: 15px; }

@@ -5,12 +5,12 @@
   --contact-text: #fff;
   --contact-muted: #c2c0ca;
   --contact-line: #45434d;
-  --contact-yellow: #ffde36;
+  --contact-lime: var(--lime);
   --contact-purple: #7138d9;
   background: var(--contact-bg);
   color: var(--contact-text);
   color-scheme: dark;
-  padding-block: clamp(24px, 3vw, 56px);
+  padding-block: clamp(56px, 7vw, 112px);
   scroll-margin-top: 69px;
 }
 .vpvm .home-contact > .home-contact-grid {
@@ -38,7 +38,7 @@
   letter-spacing: -.045em;
 }
 .vpvm .home-contact-intro h2 span { display: block; }
-.vpvm .home-contact-intro h2 span:last-child { color: var(--contact-yellow); }
+.vpvm .home-contact-intro h2 span:last-child { color: var(--contact-lime); }
 .vpvm .home-contact-heading > p {
   color: var(--contact-muted);
   font-size: clamp(1rem, 1.15vw, 1.25rem);
@@ -71,8 +71,8 @@
   text-decoration: none;
   transition: color .2s ease;
 }
-.vpvm .home-contact-details a:hover { color: var(--contact-yellow); }
-.vpvm .home-contact-details > div:hover > span { color: var(--contact-yellow); transition: color .2s ease; }
+.vpvm .home-contact-details a:hover { color: var(--contact-lime); }
+.vpvm .home-contact-details > div:hover > span { color: var(--contact-lime); transition: color .2s ease; }
 .vpvm .home-contact-details a.home-contact-whatsapp:hover { color: #bd9cff; }
 .vpvm .home-contact-phones { margin: 0; }
 .vpvm .home-contact-phones > span { white-space: nowrap; }
@@ -165,12 +165,12 @@
   transition: background-color .2s ease, border-color .2s ease;
 }
 .vpvm .home-brief-services button[aria-pressed="true"], .vpvm .home-brief-primary {
-  background: var(--contact-yellow);
+  background: var(--contact-lime);
   color: #141318;
-  border: 1px solid var(--contact-yellow);
+  border: 1px solid var(--contact-lime);
 }
 .vpvm .home-brief-services button:hover { border-color: var(--contact-muted); }
-.vpvm .home-brief-primary:hover { background: #ffe65f; }
+.vpvm .home-brief-primary:hover { background: color-mix(in srgb, var(--lime) 80%, white); }
 .vpvm .home-brief-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -216,7 +216,7 @@
 .vpvm .home-brief-actions { display: flex; flex-wrap: wrap; gap: 9px; }
 .vpvm .home-brief-note { margin: -5px 0 0; font-size: .85rem; color: var(--contact-muted); }
 .vpvm .home-contact :focus-visible {
-  outline: 2px solid var(--contact-yellow);
+  outline: 2px solid var(--contact-lime);
   outline-offset: 3px;
 }
 @media (min-width: 1100px) {
@@ -226,7 +226,6 @@
   }
 }
 @media (min-width: 761px) and (max-height: 850px) {
-  .vpvm .home-contact { padding-block: clamp(14px, 2.5vh, 22px); }
   .vpvm .home-brief { gap: 9px; padding: 16px; }
   .vpvm .home-contact-intro { padding-block: 12px; gap: 12px; }
 }

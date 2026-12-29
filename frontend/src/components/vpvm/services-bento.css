@@ -77,7 +77,7 @@
 .vpvm .bento-card:hover { border-color: #a78add; }
 .vpvm .bento-card:focus-visible { outline: 3px solid #7138d9; outline-offset: 4px; }
 .vpvm .bento-agent { background: #f6f2fd; }
-.vpvm .bento-automation { background: #ffde36; border-color: #ead033; }
+.vpvm .bento-automation { background: var(--lime); border-color: color-mix(in srgb, var(--lime) 85%, black); }
 .vpvm .bento-software { background: #f8f7fb; }
 .vpvm .bento-copy { min-width: 0; }
 .vpvm .bento-copy h3 {
@@ -210,9 +210,9 @@
   animation-delay: calc(var(--step) * 0.85s);
 }
 @keyframes bento-node {
-  0%, 12%, 100% { fill: #fff9d6; stroke: #b49b2e; }
+  0%, 12%, 100% { fill: color-mix(in srgb, var(--lime) 18%, white); stroke: color-mix(in srgb, var(--lime) 60%, black); }
   24%, 80% { fill: #fff; stroke: #27734b; }
-  92% { fill: #fff9d6; stroke: #b49b2e; }
+  92% { fill: color-mix(in srgb, var(--lime) 18%, white); stroke: color-mix(in srgb, var(--lime) 60%, black); }
 }
 .vpvm .bento-flow-check {
   opacity: 0;

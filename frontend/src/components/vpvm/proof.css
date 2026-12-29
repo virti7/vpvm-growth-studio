@@ -1,6 +1,6 @@
 .vpvm .proof-redesign {
   --proof-card: var(--card);
-  --proof-yellow: #ffde36;
+  --proof-lime: var(--lime);
   --proof-purple: #7138d9;
   --proof-border: color-mix(in srgb, var(--ink) 65%, transparent);
   background: var(--proof-card);
@@ -74,8 +74,8 @@
   transition: border-color .2s ease, background-color .2s ease;
 }
 .vpvm .proof-card-wrap:first-child .proof-card {
-  background: var(--proof-yellow);
-  border-color: var(--proof-yellow);
+  background: var(--proof-lime);
+  border-color: var(--proof-lime);
   color: #111116;
 }
 .vpvm .proof-card:hover, .vpvm .proof-card[aria-expanded="true"] {
@@ -170,7 +170,7 @@
   min-width: 0;
   padding: clamp(14px, 1.3vw, 24px) clamp(20px, 2.5vw, 46px) 8px clamp(32px, 3.8vw, 70px);
   color: #111116;
-  background: var(--proof-yellow);
+  background: var(--proof-lime);
 }
 .vpvm .proof-quote-mark {
   position: absolute;

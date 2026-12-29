@@ -4,7 +4,7 @@ const ink = "#29262d";
 const purple = "#7138d9";
 const muted = "#686371";
 const border = "#d7d2c9";
-const yellow = "#ffde36";
+const lime = "var(--lime)";
 const surface = "#fffdf8";
 
 function Frame({ children }: { children: ReactNode }) {
@@ -18,7 +18,7 @@ function Window({ x, y, width, height, title }: {
     <g>
       <rect x={x} y={y} width={width} height={height} rx="11" fill="#fff" stroke={ink} strokeWidth="1.2" />
       <path d={`M${x} ${y + 29}h${width}`} stroke={border} />
-      {[0, 1, 2].map((i) => <circle key={i} cx={x + 13 + i * 9} cy={y + 15} r="2.8" fill={i === 0 ? yellow : "#b5aeb9"} />)}
+      {[0, 1, 2].map((i) => <circle key={i} cx={x + 13 + i * 9} cy={y + 15} r="2.8" fill={i === 0 ? lime : "#b5aeb9"} />)}
       <text x={x + 45} y={y + 19} fontSize="10" fontWeight="600" fill={muted}>{title}</text>
     </g>
   );
@@ -38,7 +38,7 @@ export function DiscoverVisual() {
     <Frame>
       <Window x={10} y={12} width={540} height={346} title="Project workspace / Discovery" />
       <text x="27" y="62" fontSize="19" fontWeight="700" fill={ink}>Project brief</text>
-      <rect x="455" y="43" width="77" height="23" rx="11.5" fill="#fff1a7" stroke="#e6ce55" />
+      <rect x="455" y="43" width="77" height="23" rx="11.5" fill="color-mix(in srgb, var(--lime) 40%, white)" stroke="color-mix(in srgb, var(--lime) 80%, black)" />
       <text x="493" y="58" textAnchor="middle" fontSize="10" fontWeight="700" fill={ink}>Planning</text>
       <g className="process-build-part" style={{ "--step": 0 } as CSSProperties}>
         <rect x="26" y="76" width="247" height="115" rx="8" fill={surface} stroke={border} />
@@ -73,7 +73,7 @@ export function DiscoverVisual() {
           <g key={text}>
             <text x="39" y={248 + i * 31} fontSize="11" fill={ink}>{text}</text>
             <rect x={267 + i * 54} y={235 + i * 31} width={i === 2 ? 145 : 103} height="18" rx="6"
-              fill={i === 1 ? yellow : "#e4d6ff"} stroke={i === 1 ? "#d8bc26" : "#c4a8f2"} />
+              fill={i === 1 ? lime : "#e4d6ff"} stroke={i === 1 ? "color-mix(in srgb, var(--lime) 75%, black)" : "#c4a8f2"} />
           </g>
         ))}
       </g>
@@ -102,7 +102,7 @@ export function DesignVisual() {
         ))}
       </g>
       <g className="process-design-arrow">
-        <circle cx="280" cy="191" r="17" fill={yellow} stroke={ink} />
+        <circle cx="280" cy="191" r="17" fill={lime} stroke={ink} />
         <path d="M272 191h16m-6-6 6 6-6 6" stroke={ink} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </g>
       <g className="process-design-finish">
@@ -147,7 +147,7 @@ export function DevelopVisual() {
       <g className="process-build-part" style={{ "--step": 0 } as CSSProperties}>
         <rect x="10" y="14" width="264" height="251" rx="11" fill="#28252f" stroke={ink} />
         <path d="M10 43h264" stroke="#57515e" />
-        {[0, 1, 2].map((i) => <circle key={i} cx={23 + i * 9} cy="29" r="2.8" fill={i === 0 ? yellow : "#a69eb0"} />)}
+        {[0, 1, 2].map((i) => <circle key={i} cx={23 + i * 9} cy="29" r="2.8" fill={i === 0 ? lime : "#a69eb0"} />)}
         <text x="60" y="33" fontSize="10" fill="#e9e2f2">app.ts</text>
         {code.map(([keyword, rest], i) => (
           <g className="process-code-line" key={i} style={{ "--step": i } as CSSProperties}>
@@ -157,7 +157,7 @@ export function DevelopVisual() {
             </text>
           </g>
         ))}
-        <path className="process-code-cursor" d="M123 200v13" stroke={yellow} strokeWidth="2" />
+        <path className="process-code-cursor" d="M123 200v13" stroke={lime} strokeWidth="2" />
         <path d="M10 235h264" stroke="#57515e" />
         <circle cx="23" cy="249" r="4" fill="#76c997" />
         <text x="32" y="253" fontSize="9" fill="#e9e2f2">Build passing</text>

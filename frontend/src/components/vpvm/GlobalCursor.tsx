@@ -54,7 +54,7 @@ export function GlobalCursor() {
     const magnets = new Map<HTMLElement, Magnet>();
     let active = false;
     let pressed = false;
-    let x = 0, y = 0, ringX = 0, ringY = 0, vx = 0, vy = 0;
+    let x = 0, y = 0;
     let frame = 0, lastTime = 0;
     let currentMagnet: HTMLElement | null = null;
     let clickAnimation: Animation | undefined;
@@ -80,7 +80,6 @@ export function GlobalCursor() {
       cancelAnimationFrame(frame);
       frame = 0;
       lastTime = 0;
-      vx = vy = 0;
       clickAnimation?.cancel();
       rippleAnimation?.cancel();
       clearMagnets();
@@ -90,16 +89,6 @@ export function GlobalCursor() {
       try {
         const dt = lastTime ? Math.min((time - lastTime) / 1000, 0.032) : 1 / 60;
         lastTime = time;
-        if (active) {
-          vx += ((x - ringX) * 260 - vx * 27) * dt;
-          vy += ((y - ringY) * 260 - vy * 27) * dt;
-          ringX += vx * dt;
-          ringY += vy * dt;
-          if (Math.abs(x - ringX) + Math.abs(y - ringY) + Math.abs(vx) + Math.abs(vy) < .1) {
-            ringX = x; ringY = y; vx = vy = 0;
-          }
-          place(ring, ringX, ringY);
-        }
         magnets.forEach((magnet, element) => {
           magnet.x += (magnet.targetX - magnet.x) * Math.min(1, dt * 16);
           magnet.y += (magnet.targetY - magnet.y) * Math.min(1, dt * 16);
@@ -112,9 +101,8 @@ export function GlobalCursor() {
             magnets.delete(element);
           } else element.style.translate = magnet.x + "px " + magnet.y + "px";
         });
-        const moving = active && (ringX !== x || ringY !== y);
         const magnetMoving = [...magnets.values()].some((m) => m.x !== m.targetX || m.y !== m.targetY);
-        if (moving || magnetMoving) frame = requestAnimationFrame(tick);
+        if (magnetMoving) frame = requestAnimationFrame(tick);
         else lastTime = 0;
       } catch {
         // The native cursor remains available if the enhancement fails.
@@ -155,17 +143,14 @@ export function GlobalCursor() {
         hide();
         return;
       }
-      if (!active) {
-        ringX = x; ringY = y; vx = vy = 0;
-        place(ring, x, y);
-      }
       active = true;
       layer.dataset.active = "true";
       layer.dataset.mode = mode;
       place(dot, x, y);
+      place(ring, x, y);
       html.classList.add("vpvm-cursor-active");
       updateMagnet(target);
-      schedule();
+      if (magnets.size) schedule();
     };
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") { hide(); return; }

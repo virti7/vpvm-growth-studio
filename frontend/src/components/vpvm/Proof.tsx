@@ -39,8 +39,8 @@ function PillarArt({ art }: { art: (typeof pillars)[number]["art"] }) {
           <path className="proof-muted-stroke" d="M78 51h43M78 69h66M78 86h55M78 103h44M78 119h30" />
         </g>
         <g className="proof-key">
-          <path d="M174 101a22 22 0 1 1 17 17l-11 11h-10l-6 9h-9l-8 7-10-3-2-8 35-34Z" fill="#ffde36" />
-          <circle cx="192" cy="95" r="6" fill="#ffde36" />
+          <path d="M174 101a22 22 0 1 1 17 17l-11 11h-10l-6 9h-9l-8 7-10-3-2-8 35-34Z" fill="var(--lime)" />
+          <circle cx="192" cy="95" r="6" fill="var(--lime)" />
           <path d="m139 135 31-30" />
         </g>
       </>}
@@ -51,7 +51,7 @@ function PillarArt({ art }: { art: (typeof pillars)[number]["art"] }) {
         </g>
         <g className="proof-sparks" stroke="#7138d9"><path d="m125 65-6-10m19 7V48m13 18 7-10" /></g>
         <g className="proof-laptop"><path d="M102 93h79a5 5 0 0 1 5 7l-15 39H88l10-41a5 5 0 0 1 4-5Z" fill="var(--proof-card)" />
-          <rect x="132" y="110" width="14" height="14" rx="2" fill="#ffde36" stroke="none" /></g>
+          <rect x="132" y="110" width="14" height="14" rx="2" fill="var(--lime)" stroke="none" /></g>
       </>}
       {art === "replies" && <>
         <g className="proof-message-one">
@@ -79,7 +79,7 @@ function PillarArt({ art }: { art: (typeof pillars)[number]["art"] }) {
         </g>
         <g className="proof-gauge">
           <path d="M153 138a52 52 0 0 1 104 0" fill="var(--proof-card)" />
-          <path d="M164 127a42 42 0 0 1 82 0" stroke="#ffcf19" strokeWidth="9" />
+          <path d="M164 127a42 42 0 0 1 82 0" stroke="var(--lime)" strokeWidth="9" />
           <path d="m166 133 5-1m9-23 4 4m27-17v5m27 8-4 4" strokeWidth="3" />
           <g className="proof-needle" stroke="#7138d9" strokeWidth="5"><path d="m205 137 24-23" /><circle cx="205" cy="137" r="5" fill="#7138d9" /></g>
         </g>

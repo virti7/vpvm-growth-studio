@@ -1,8 +1,8 @@
 .vpvm.ambient-site {
   --ambient-base: #faf9f6;
   --ambient-purple-rgb: 113 56 217;
-  --ambient-lime-rgb: 208 255 56;
-  --ambient-gold-rgb: 255 222 54;
+  --ambient-lime-rgb: var(--lime-rgb);
+  --ambient-gold-rgb: var(--lime-rgb);
   --ambient-purple-alpha: .17;
   --ambient-lime-alpha: .22;
   --ambient-gold-alpha: .19;

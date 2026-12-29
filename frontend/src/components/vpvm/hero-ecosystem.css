@@ -3,7 +3,7 @@
   --eco-muted: #625d70;
   --eco-purple: #7138d9;
   --eco-lavender: #d8c9ef;
-  --eco-lime: #d0ff38;
+  --eco-lime: var(--lime);
   container-type: inline-size;
   width: 100%;
   min-width: 0;

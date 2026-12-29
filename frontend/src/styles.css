@@ -97,10 +97,10 @@
 @keyframes pulse-dot {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(212, 255, 79, 0.7);
+    box-shadow: 0 0 0 0 rgb(var(--lime-rgb) / 0.7);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(212, 255, 79, 0);
+    box-shadow: 0 0 0 8px rgb(var(--lime-rgb) / 0);
   }
 }
 @keyframes drift-1 {
@@ -169,10 +169,10 @@
 }
 @keyframes ping {
   70% {
-    box-shadow: 0 0 0 10px rgba(210, 255, 61, 0);
+    box-shadow: 0 0 0 10px rgb(var(--lime-rgb) / 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(210, 255, 61, 0);
+    box-shadow: 0 0 0 0 rgb(var(--lime-rgb) / 0);
   }
 }
 @keyframes blink {
@@ -197,8 +197,9 @@
   --violet: #6b2bd9;
   --violet-fill: #6b2bd9;
   --violet-soft: #ede5fd;
-  --heading-underline: #ffe238;
-  --lime: #d2ff3d;
+  --heading-underline: var(--lime);
+  --lime: #D0FF38;
+  --lime-rgb: 208 255 56;
   --on-lime: #0f0b1a;
   --ink: #0f0b1a;
   --paper: #faf9f6;
@@ -412,7 +413,7 @@
   border-radius: 50%;
   background: var(--lime);
   display: inline-block;
-  box-shadow: 0 0 0 0 rgba(210, 255, 61, 0.7);
+  box-shadow: 0 0 0 0 rgb(var(--lime-rgb) / 0.7);
   animation: ping 2s infinite;
 }
 .vpvm .links {
@@ -619,7 +620,7 @@
   bottom: .04em;
   height: .4em;
   border-radius: 3px;
-  background: #d0ff38;
+  background: var(--lime);
   animation: hero-highlight-in .65s .55s ease both;
   pointer-events: none;
 }
@@ -648,7 +649,7 @@
 .vpvm .b1 {
   width: 440px;
   height: 440px;
-  background: rgba(210, 255, 61, 0.5);
+  background: rgb(var(--lime-rgb) / 0.5);
   right: -90px;
   top: 110px;
   animation: drift 14s ease-in-out infinite;
@@ -991,7 +992,7 @@
   font-size: 1.5em;
   display: grid;
   place-items: center;
-  border: 1.5px solid rgba(210, 255, 61, 0.65);
+  border: 1.5px solid rgb(var(--lime-rgb) / 0.65);
   border-radius: 0.4em;
   color: var(--lime);
   height: 2.1em;
@@ -1077,7 +1078,7 @@
 }
 .vpvm .code-art i:nth-child(2) {
   width: 70%;
-  background: #d2ff3d;
+  background: var(--lime);
 }
 .vpvm .code-art i:nth-child(3) {
   width: 50%;
@@ -1088,7 +1089,7 @@
 }
 .vpvm .code-art i:nth-child(5) {
   width: 38%;
-  background: #d2ff3d;
+  background: var(--lime);
 }
 
 /* marquee */
@@ -1418,7 +1419,7 @@
   inset: 0;
   background: radial-gradient(
     280px circle at var(--sx, 50%) var(--sy, 0%),
-    rgba(210, 255, 61, 0.3),
+    rgb(var(--lime-rgb) / 0.3),
     transparent 70%
   );
   opacity: 0;
@@ -1652,7 +1653,7 @@
 .vpvm .contact .blob.c2 {
   width: 360px;
   height: 360px;
-  background: rgba(210, 255, 61, 0.22);
+  background: rgb(var(--lime-rgb) / 0.22);
   right: -80px;
   bottom: -60px;
 }
@@ -2497,7 +2498,7 @@
   padding-bottom: clamp(32px, 5vw, 56px);
 }
 .vpvm .case-cta .eyebrow {
-  background: rgba(210, 255, 61, 0.16);
+  background: rgb(var(--lime-rgb) / 0.16);
   color: var(--lime);
 }
 .vpvm .next-link {
@@ -2644,14 +2645,14 @@
 .vpvm .svc-hero .blob.s2 {
   width: 380px;
   height: 380px;
-  background: rgba(210, 255, 61, 0.35);
+  background: rgb(var(--lime-rgb) / 0.35);
   left: -120px;
   bottom: -160px;
 }
 .vpvm .proc-hero .blob.p1 {
   width: 420px;
   height: 420px;
-  background: rgba(210, 255, 61, 0.3);
+  background: rgb(var(--lime-rgb) / 0.3);
   right: -100px;
   top: -40px;
 }
@@ -2717,12 +2718,12 @@
     radial-gradient(120% 80% at 100% 100%, rgba(107, 43, 217, 0.12), transparent 60%), var(--card);
 }
 .vpvm .sv6.tone-lime {
-  --accent: #9ecb00;
+  --accent: var(--lime);
   background: linear-gradient(160deg, #f8ffdf, var(--card) 60%);
 }
 :root[data-theme="dark"] .vpvm .sv6.tone-lime,
 :root:not([data-theme="light"]) .vpvm .sv6.tone-lime {
-  background: linear-gradient(160deg, rgba(210, 255, 61, 0.08), var(--card) 55%);
+  background: linear-gradient(160deg, rgb(var(--lime-rgb) / 0.08), var(--card) 55%);
 }
 .vpvm .sv6-top {
   display: flex;
@@ -2896,12 +2897,12 @@
   overflow: hidden;
   border: 1px solid var(--line);
   background:
-    radial-gradient(60% 60% at 20% 15%, rgba(210, 255, 61, 0.18), transparent 60%),
+    radial-gradient(60% 60% at 20% 15%, rgb(var(--lime-rgb) / 0.18), transparent 60%),
     linear-gradient(160deg, var(--violet-soft), var(--bg2) 70%);
 }
 :root[data-theme="dark"] .vpvm .story-media {
   background:
-    radial-gradient(60% 60% at 20% 15%, rgba(210, 255, 61, 0.1), transparent 60%),
+    radial-gradient(60% 60% at 20% 15%, rgb(var(--lime-rgb) / 0.1), transparent 60%),
     linear-gradient(160deg, #261b4b, var(--card) 70%);
 }
 .vpvm .sm-shape {
@@ -3454,7 +3455,7 @@
 }
 .vpvm .tone-lime .pi-dot {
   background: var(--lime);
-  box-shadow: 0 0 0 3px rgba(210, 255, 61, 0.28);
+  box-shadow: 0 0 0 3px rgb(var(--lime-rgb) / 0.28);
 }
 .vpvm .tone-lavender .pi-dot {
   background: var(--violet);
@@ -3531,7 +3532,7 @@
 .vpvm .tone-lime .tl-icon {
   background: var(--lime);
   color: var(--on-lime);
-  box-shadow: 0 8px 24px -12px rgba(210, 255, 61, 0.9);
+  box-shadow: 0 8px 24px -12px rgb(var(--lime-rgb) / 0.9);
 }
 .vpvm .tone-lavender .tl-icon {
   background: var(--violet-soft);
@@ -3625,7 +3626,7 @@
   background: var(--gray-muted);
 }
 .vpvm .tone-lime .tl-deliv li::before {
-  background: #a8c400;
+  background: var(--lime);
 }
 .vpvm .tone-lavender .tl-deliv li::before {
   background: var(--violet);
@@ -4048,7 +4049,7 @@
     font-size: 0.62rem;
   }
   .vpvm .tone-lime .tl-node {
-    border-color: #a8c400;
+    border-color: var(--lime);
     color: var(--ink);
   }
   .vpvm .tone-lavender .tl-node {

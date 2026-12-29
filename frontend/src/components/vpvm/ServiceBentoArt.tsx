@@ -75,7 +75,7 @@ export function AutomationPreview() {
         return (
           <g key={label} style={{ "--step": i } as CSSProperties}>
             <rect className="bento-flow-node" x={x} y="48" width="64" height="64" rx="15"
-              fill="#fff9d6" stroke="#b49b2e" strokeWidth="1.5" />
+              fill="color-mix(in srgb, var(--lime) 18%, white)" stroke="color-mix(in srgb, var(--lime) 60%, black)" strokeWidth="1.5" />
             <g transform={`translate(${x + 20} 66)`} stroke="#3a3030" strokeWidth="2"
               strokeLinecap="round" strokeLinejoin="round">
               {icon === "mail" && <><rect x="1" y="4" width="22" height="16" rx="3" /><path d="m2 6 10 8 10-8" /></>}
@@ -83,7 +83,7 @@ export function AutomationPreview() {
               {icon === "database" && <><ellipse cx="12" cy="5" rx="9" ry="4" /><path d="M3 5v14c0 5 18 5 18 0V5M3 12c0 5 18 5 18 0" /></>}
             </g>
             <g className="bento-flow-check">
-              <circle cx={x + 60} cy="50" r="10" fill="#27734b" stroke="#ffde36" strokeWidth="2" />
+              <circle cx={x + 60} cy="50" r="10" fill="#27734b" stroke="var(--lime)" strokeWidth="2" />
               <path d={`m${x + 55} 50 3 3 6-6`} stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </g>
             <text x={x + 32} y="133" textAnchor="middle" fontSize="11" fontWeight="700" fill="#342b18">{label}</text>
@@ -125,7 +125,7 @@ export function SoftwarePreview() {
         <text x="236.5" y="139" textAnchor="middle" fontSize="7" fill="#246747">Done</text>
       </g>
       <g className="bento-status-b">
-        <rect x="212" y="130" width="49" height="13" rx="6.5" fill="#f5e9bd" />
+        <rect x="212" y="130" width="49" height="13" rx="6.5" fill="color-mix(in srgb, var(--lime) 25%, white)" />
         <text x="236.5" y="139" textAnchor="middle" fontSize="7" fill="#745710">Active</text>
       </g>
       <rect x="212" y="147" width="49" height="13" rx="6.5" fill="#ede5fa" />
