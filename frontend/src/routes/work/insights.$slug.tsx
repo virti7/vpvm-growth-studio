@@ -80,7 +80,7 @@ function Article() {
             ))}
           </div>
         </article>
-        <section className="sec case-cta-band">
+        <section className="sec case-cta-band dark-section">
           <div className="wrap case-cta">
             <div>
               <span className="eyebrow">Next</span>

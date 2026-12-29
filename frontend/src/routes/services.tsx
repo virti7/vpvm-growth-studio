@@ -5,6 +5,7 @@ import { MagneticLink } from "@/components/vpvm/MagneticLink";
 import { useReveal } from "@/hooks/use-reveal";
 import { useSpotlight } from "@/hooks/use-scroll-effects";
 import { services, type Service } from "@/lib/services";
+import { ServiceHero } from "@/components/vpvm/ServiceHero";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
@@ -155,29 +156,9 @@ function ServicesPage() {
   return (
     <div className="vpvm-page" ref={pageRef}>
       <main>
-        <section className="svc-hero">
-          <div className="blob s1" />
-          <div className="blob s2" />
-          <div className="wrap">
-            <span className="eyebrow">What we do</span>
-            <h1 className="h1 svc-h1">
-              <span className="ln">
-                <span>Seven things we do</span>
-              </span>
-              <span className="ln">
-                <span>
-                  <mark>really well.</mark>
-                </span>
-              </span>
-            </h1>
-            <p className="lede">
-              Each service is a deliverable, not a pitch. Pick the one that matches where you are,
-              or tell us the problem and we will point at the right one.
-            </p>
-          </div>
-        </section>
+        <ServiceHero />
 
-        <section className="sec svc-section">
+        <section className="sec svc-section" id="service-details">
           <div className="wrap">
             <div className="sv6-grid">
               {services.map((s, i) => (
@@ -189,11 +170,12 @@ function ServicesPage() {
 
         <section className="sec svc-cta-wrap">
           <div className="wrap">
-            <div className="svc-cta rv">
+            <div className="svc-cta dark-section rv">
               <div>
                 <span className="eyebrow">Not sure where to start?</span>
                 <h2 className="h2">
-                  Tell us the problem. <em>We will name the service.</em>
+                  <span>Tell us the problem.</span>{" "}
+                  <em>We will name the service.</em>
                 </h2>
               </div>
               <div className="svc-cta-actions">

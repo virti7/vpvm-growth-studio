@@ -213,7 +213,7 @@ function CaseStudy() {
           </div>
         </section>
 
-        <section className="sec case-cta-band">
+        <section className="sec case-cta-band dark-section">
           <div className="wrap case-cta">
             <div>
               <span className="eyebrow">Next project</span>

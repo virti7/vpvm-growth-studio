@@ -127,38 +127,6 @@ export function InteractiveBackground() {
   }, [pathname, reduced, purple, lime, gold]);
 
   useEffect(() => {
-    const root = document.querySelector<HTMLElement>(".ambient-site");
-    if (!root) return;
-    let frame = 0;
-    const visible = new Set<Element>();
-    const paint = () => {
-      frame = 0;
-      root.style.setProperty("--ambient-dark-x", `${purple.x.get() / window.innerWidth * 100}%`);
-      root.style.setProperty("--ambient-dark-y", `${purple.y.get() / window.innerHeight * 100}%`);
-      root.style.setProperty("--ambient-dark-alpha", String(Math.min(0.14, purple.opacity.get() * 0.2)));
-    };
-    const schedule = () => {
-      if (visible.size && !frame) frame = window.requestAnimationFrame(paint);
-    };
-    const surfaces = root.querySelectorAll(".home-contact, .contact-page-sec.midnight, .about-cta, .case-cta-band");
-    const observer = typeof IntersectionObserver !== "undefined"
-      ? new IntersectionObserver((entries) => {
-          entries.forEach((entry) => entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target));
-          schedule();
-        })
-      : null;
-    surfaces.forEach((surface) => observer ? observer.observe(surface) : visible.add(surface));
-    schedule();
-    const unsubscribe = [purple.x, purple.y, purple.opacity].map((value) => value.on("change", schedule));
-    return () => {
-      unsubscribe.forEach((stop) => stop());
-      observer?.disconnect();
-      if (frame) window.cancelAnimationFrame(frame);
-      ["--ambient-dark-x", "--ambient-dark-y", "--ambient-dark-alpha"].forEach((key) => root.style.removeProperty(key));
-    };
-  }, [pathname, purple]);
-
-  useEffect(() => {
     if (reduced || navigator.maxTouchPoints > 0) return;
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
     let visible = false;

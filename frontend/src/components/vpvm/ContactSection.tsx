@@ -91,7 +91,7 @@ export function ContactSection({ anchorRef }: { anchorRef?: RefObject<HTMLElemen
   };
 
   return (
-    <section className="sec home-contact" id="contact" ref={anchorRef}>
+    <section className="sec home-contact dark-section" id="contact" ref={anchorRef}>
       <div className="wrap home-contact-grid">
         <div className="home-contact-intro rv">
           <div className="home-contact-heading">

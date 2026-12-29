@@ -235,7 +235,7 @@ function About() {
         </section>
 
         {/* CLOSING CTA */}
-        <section className="about-cta rv">
+        <section className="about-cta dark-section rv">
           <div className="wrap about-cta-in">
             <span className="eyebrow eyebrow-o">Start a project</span>
             <h2 className="h2">Let's build something together.</h2>

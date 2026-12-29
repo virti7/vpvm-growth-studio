@@ -38,7 +38,7 @@ function Contact() {
   return (
     <div className="vpvm-page contact-page" ref={pageRef}>
       <main>
-        <section className="contact-page-sec midnight">
+        <section className="contact-page-sec midnight dark-section">
           <div className="blob a1" />
           <div className="wrap contact-page-grid">
             <div className="contact-page-intro">

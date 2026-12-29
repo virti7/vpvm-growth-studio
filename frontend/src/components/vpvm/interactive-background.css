@@ -100,16 +100,6 @@
   display: none;
 }
 
-/* These sections retain their dark surfaces in either theme. */
-.vpvm.ambient-site :is(.home-contact, .contact-page-sec.midnight, .about-cta, .case-cta-band) {
-  background-color: #151515;
-  background-image: radial-gradient(
-    ellipse at var(--ambient-dark-x, 88%) var(--ambient-dark-y, 20%),
-    rgb(var(--ambient-purple-rgb) / var(--ambient-dark-alpha, .12)), transparent 62%
-  );
-}
-.vpvm.ambient-site .home-contact { background-color: #141318; }
-
 /* The service section's original light surface used fixed dark heading colours. */
 :root[data-theme="dark"] .vpvm.ambient-site .bento-heading .h2 { color: var(--ink); }
 :root[data-theme="dark"] .vpvm.ambient-site .bento-intro p { color: var(--gray-muted); }

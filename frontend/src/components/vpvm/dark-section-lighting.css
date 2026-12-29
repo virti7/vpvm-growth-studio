@@ -1,0 +1,38 @@
+/* Shared navy surfaces stay dark in both website themes. */
+.vpvm.ambient-site .dark-section.dark-section {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: #101b35;
+  color: #f5f7fc;
+  color-scheme: dark;
+}
+.vpvm.ambient-site .dark-section::before,
+.vpvm.ambient-site .dark-section::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: max(95%, 480px);
+  height: max(150%, 320px);
+  pointer-events: none;
+  border-radius: 50%;
+}
+.vpvm.ambient-site .dark-section::before {
+  left: 18%;
+  top: 70%;
+  background: radial-gradient(ellipse at center, rgb(113 52 216 / .19), rgb(113 52 216 / .07) 37%, rgb(113 52 216 / 0) 72%);
+  transform: translate(-50%, -50%) translate3d(var(--navy-purple-x, 0px), var(--navy-purple-y, 0px), 0);
+}
+.vpvm.ambient-site .dark-section::after {
+  left: 83%;
+  top: 25%;
+  background: radial-gradient(ellipse at center, rgb(209 255 50 / .12), rgb(209 255 50 / .035) 38%, rgb(209 255 50 / 0) 72%);
+  transform: translate(-50%, -50%) translate3d(var(--navy-lime-x, 0px), var(--navy-lime-y, 0px), 0);
+}
+.vpvm.ambient-site .dark-section .sub {
+  color: #c5cddd;
+}
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  .vpvm.ambient-site .dark-section::before { transform: translate(-50%, -50%); }
+  .vpvm.ambient-site .dark-section::after { transform: translate(-50%, -50%); }
+}
