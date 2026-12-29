@@ -159,7 +159,7 @@ export function InteractiveBackground() {
   }, [pathname, purple]);
 
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || navigator.maxTouchPoints > 0) return;
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
     let visible = false;
     const move = (event: PointerEvent) => {

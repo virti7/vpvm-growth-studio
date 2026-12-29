@@ -106,12 +106,12 @@ export function DesignVisual() {
         <path d="M272 191h16m-6-6 6 6-6 6" stroke={ink} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </g>
       <g className="process-design-finish">
-        <Window x={308} y={60} width={242} height={264} title="The Ozone Vets" />
-        <text x="320" y="105" fontSize="10" fontWeight="700" fill="#664b33">OZONE VETS</text>
+        <Window x={308} y={60} width={242} height={264} title="Pet Clinic" />
+        <text x="320" y="105" fontSize="10" fontWeight="700" fill="#124e40">PET CLINIC</text>
         <text x="473" y="105" fontSize="8" fill="#725c47">Services   About</text>
         <rect x="320" y="114" width="218" height="111" rx="5" fill="#f3eadc" />
         <clipPath id="process-clinic-photo"><rect x="425" y="114" width="113" height="111" rx="5" /></clipPath>
-        <image href="/process/clinic-hero.webp" x="425" y="114" width="113" height="111"
+        <image href="/process/pet-clinic-hero.webp" x="425" y="114" width="113" height="111"
           preserveAspectRatio="xMidYMid slice" clipPath="url(#process-clinic-photo)" />
         <text x="328" y="143" fontFamily="Georgia, serif" fontSize="15" fontWeight="700" fill="#68492f">Care for your</text>
         <text x="328" y="161" fontFamily="Georgia, serif" fontSize="15" fontWeight="700" fill="#68492f">beloved pets.</text>

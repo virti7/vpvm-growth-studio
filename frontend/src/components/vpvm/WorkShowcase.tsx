@@ -75,9 +75,9 @@ export function WorkShowcase({ anchorRef }: { anchorRef?: RefObject<HTMLElement 
                   className="case-link"
                   to="/work/$slug"
                   params={{ slug: p.slug }}
-                  aria-label={`View the ${p.name} case study`}
+                  aria-label={p.kind === "demo" ? `View ${p.name} demo` : `View the ${p.name} case study`}
                 >
-                  View case study <span className="ar">→</span>
+                  {p.kind === "demo" ? "View Demo" : "View case study"} <span className="ar">→</span>
                 </Link>
               </div>
             </article>

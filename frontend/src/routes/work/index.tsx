@@ -71,7 +71,7 @@ function Work() {
                       ))}
                     </ul>
                     <span className="case-link">
-                      View case study <span className="ar">→</span>
+                      {p.kind === "demo" ? "View Demo" : "View case study"} <span className="ar">→</span>
                     </span>
                   </div>
                 </Link>

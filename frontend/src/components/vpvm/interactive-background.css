@@ -80,7 +80,9 @@
 .ambient-cursor > i {
   width: 360px;
   height: 360px;
-  background: radial-gradient(circle, rgb(var(--ambient-purple-rgb) / .075), transparent 65%);
+  background:
+    radial-gradient(circle, rgb(var(--ambient-purple-rgb) / .045), transparent 65%),
+    radial-gradient(circle at 65% 40%, rgb(var(--ambient-lime-rgb) / .018), transparent 60%);
 }
 
 /* Let the shared lighting show through section surfaces. Cards remain opaque. */

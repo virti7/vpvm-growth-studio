@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 
 const screenshots = [
-  "/bento/ozone-home.webp",
-  "/bento/ozone-services.webp",
+  "/bento/pet-clinic-home.webp",
+  "/bento/pet-clinic-services.webp",
   "/bento/mythos-home.webp",
 ];
 

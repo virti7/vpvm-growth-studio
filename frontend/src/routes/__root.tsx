@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteNav } from "../components/vpvm/SiteNav";
 import { FooterBand } from "../components/vpvm/FooterBand";
 import { InteractiveBackground } from "../components/vpvm/InteractiveBackground";
+import { GlobalCursor } from "../components/vpvm/GlobalCursor";
 import { brand } from "../lib/brand";
 
 function NotFoundComponent() {
@@ -139,6 +140,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <div className="vpvm ambient-site">
         <InteractiveBackground />
+        <GlobalCursor />
         <SiteNav />
         <main>
           <Outlet />

@@ -1,5 +1,5 @@
 import { brand } from "@/lib/brand";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useRef } from "react";
 import { ShotWindow, useShotLightbox } from "@/components/vpvm/ShotWindow";
 import { MagneticLink } from "@/components/vpvm/MagneticLink";
@@ -8,6 +8,9 @@ import { getProject, kindLabel, nextProject, productionHost, projects } from "@/
 
 export const Route = createFileRoute("/work/$slug")({
   loader: ({ params }) => {
+    if (params.slug === "ozone-vets") {
+      throw redirect({ to: "/work/$slug", params: { slug: "pet-clinic" }, replace: true });
+    }
     const project = getProject(params.slug);
     if (!project) throw notFound();
     return { project };
@@ -15,11 +18,12 @@ export const Route = createFileRoute("/work/$slug")({
   head: ({ loaderData }) => {
     const p = loaderData?.project;
     if (!p) return {};
+    const pageType = p.kind === "demo" ? "Website demo" : "Case study";
     return {
       meta: [
-        { title: `${p.name} — Case study — ${brand.name}` },
+        { title: `${p.name} — ${pageType} — ${brand.name}` },
         { name: "description", content: p.summary },
-        { property: "og:title", content: `${p.name} — ${brand.name} case study` },
+        { property: "og:title", content: `${p.name} — ${brand.name} · ${pageType}` },
         { property: "og:description", content: p.summary },
       ],
     };
@@ -80,7 +84,7 @@ function CaseStudy() {
               <dl className="case-facts">
                 <div>
                   <dt>Type</dt>
-                  <dd>{kindLabel[project.kind]}</dd>
+                  <dd>{project.kind === "demo" ? "Veterinary Clinic Website Demo" : kindLabel[project.kind]}</dd>
                 </div>
                 <div>
                   <dt>Sector</dt>
@@ -144,10 +148,10 @@ function CaseStudy() {
                     <li key={t}>{t}</li>
                   ))}
                 </ul>
-                <p className="side-note">
+                {project.kind !== "demo" && <p className="side-note">
                   Referenced from the running product where available; anything unverified is marked
                   as such.
-                </p>
+                </p>}
               </div>
               <div className="side-card rv" style={{ "--i": 1 } as React.CSSProperties}>
                 <h3>Our contribution</h3>
@@ -157,10 +161,10 @@ function CaseStudy() {
                   ))}
                 </ul>
               </div>
-              <div className="side-card rv" style={{ "--i": 2 } as React.CSSProperties}>
+              {project.kind !== "demo" && <div className="side-card rv" style={{ "--i": 2 } as React.CSSProperties}>
                 <h3>Results</h3>
                 <p className="side-note">{project.result}</p>
-              </div>
+              </div>}
               {project.notes.length > 0 && (
                 <div className="side-card rv" style={{ "--i": 3 } as React.CSSProperties}>
                   <h3>Please note</h3>
@@ -180,7 +184,7 @@ function CaseStudy() {
             <div className="rv">
               <span className="eyebrow">Screens</span>
               <h2 className="h2">
-                The product, <em>as built.</em>
+                {project.kind === "demo" ? <>Inside the <em>demo.</em></> : <>The product, <em>as built.</em></>}
               </h2>
               <p className="sub">Select any screen to view it full size.</p>
             </div>

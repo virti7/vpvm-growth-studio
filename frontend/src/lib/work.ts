@@ -1,4 +1,4 @@
-export type ProjectKind = "client" | "product" | "experimental";
+export type ProjectKind = "client" | "product" | "experimental" | "demo";
 
 export type Shot = {
   src: string;
@@ -115,74 +115,64 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "ozone-vets",
-    name: "The Ozone Vets",
-    kind: "client",
-    category: "Healthcare",
-    kicker: "Client website",
-    summary: "A warm, editorial veterinary clinic site with booking, gallery and FAQs.",
+    slug: "pet-clinic",
+    name: "Pet Clinic",
+    kind: "demo",
+    category: "Veterinary Healthcare",
+    kicker: "Website demo",
+    summary:
+      "A modern veterinary clinic website designed to showcase pet care services, introduce veterinary professionals, highlight clinic facilities, and simplify appointment booking for pet owners.",
     description:
-      "A full clinic website for a Mumbai veterinary practice: services, filterable facility gallery, reviews, booking form and FAQs.",
-    tags: ["Website", "Booking form", "Gallery"],
-    accent: "#A07845",
+      "A modern veterinary clinic website designed to showcase pet care services, introduce veterinary professionals, highlight clinic facilities, and simplify appointment booking for pet owners.",
+    tags: ["Website", "Appointment Booking", "Services", "Gallery"],
+    accent: "#124e40",
     cover: {
-      src: `${dir}/ozone-vets/01-hero.png`,
-      alt: "The Ozone Vets homepage hero with a vet and golden retriever, Book Appointment and Call Now buttons",
-      caption: "Homepage hero with booking and call actions",
+      src: "/work/pet-clinic/01-hero.png",
+      alt: "Pet Clinic demo homepage with a veterinarian and golden retriever, compassionate care heading and Book Appointment button",
+      caption: "Pet Clinic homepage and appointment action",
     },
     shots: [
       {
-        src: `${dir}/ozone-vets/03-services.png`,
-        alt: "Comprehensive Veterinary Care section with eight service cards including consultations, blood testing, digital X-rays and ozone therapy",
-        caption: "Eight service cards, each with a learn-more link",
+        src: "/work/pet-clinic/02-services.png",
+        alt: "Pet Clinic demo services for wellness checks, diagnostics and preventive care",
+        caption: "Veterinary services and preventive care",
       },
       {
-        src: `${dir}/ozone-vets/04-gallery.png`,
-        alt: "Premium facilities gallery with All, Clinic, Grooming, Boarding, Therapy and Happy Pets filters",
-        caption: "Filterable facilities gallery",
+        src: "/work/pet-clinic/03-gallery.png",
+        alt: "Pet Clinic demo gallery showing a veterinary care environment",
+        caption: "Clinic facilities gallery",
       },
       {
-        src: `${dir}/ozone-vets/05-reviews.png`,
-        alt: "Testimonials section with an aggregate Google rating card and a carousel of pet parent reviews",
-        caption: "Review carousel with aggregate rating",
+        src: "/work/pet-clinic/04-booking.png",
+        alt: "Pet Clinic demo appointment enquiry form",
+        caption: "Appointment booking and enquiry",
       },
       {
-        src: `${dir}/ozone-vets/06-contact.png`,
-        alt: "Visit Our Clinic section with address, phone, hours, email and an enquiry form",
-        caption: "Contact details beside an enquiry form",
-      },
-      {
-        src: `${dir}/ozone-vets/07-faq.png`,
-        alt: "Frequently asked questions accordion",
-        caption: "FAQ accordion",
+        src: "/work/pet-clinic/05-faq.png",
+        alt: "Pet Clinic demo frequently asked questions",
+        caption: "Frequently asked questions",
       },
     ],
     overview:
-      "The Ozone Vets is a veterinary clinic site for Andheri West. It pairs a soft, editorial serif treatment with practical tools a pet owner needs: how to book, what is treated, where the clinic is and what it looks like inside.",
+      "Pet Clinic is a fictional veterinary website demonstration. It brings care information, a professional introduction and appointment enquiries together in a welcoming, responsive experience.",
     problem:
-      "A clinic site is judged on trust. Pet owners want to know who is treating their animal, what treatments exist, and how the place feels before they arrive. A generic services list does not answer any of that.",
+      "Pet owners need a clear way to explore available care, understand the clinic environment and request an appointment from any device.",
     solution:
-      "The site builds trust in layers: a named lead vet in the about block, a proof strip of reviews and pets treated, service cards written in plain language, and a real photo gallery of the clinic, grooming and boarding areas. A booking/enquiry form and a visible phone number sit beside each other so nobody has to hunt for a way in.",
+      "The demo uses clear navigation, service information, a facilities gallery and a simple enquiry flow. Responsive layouts keep the experience readable on mobile and desktop.",
     features: [
-      "Hero with Book Appointment and Call Now actions and a proof strip",
-      "About block naming the lead vet and listing what the clinic offers",
-      "Eight service cards with learn-more links",
-      "Photo gallery with category filters",
-      "Review carousel with aggregate Google rating",
-      "Enquiry form and map with directions",
-      "FAQ accordion and multi-column footer",
+      "Veterinary services and preventive care information",
+      "Online appointment booking and enquiry form",
+      "Clinic facilities gallery",
+      "Mobile-responsive website layouts",
+      "Frequently asked questions",
+      "Simple contact and enquiry experience",
     ],
-    stack: ["To be confirmed"],
-    contribution: [
-      "Site design and build (screenshots reviewed; scope confirmed with client to be supplied)",
-      "Content structure for services, gallery filters and FAQ",
-    ],
-    status: "Built and captured.",
-    result: "To be confirmed. No verified business metrics were supplied.",
+    stack: ["Responsive web design", "Website demo"],
+    contribution: ["Fictional clinic website concept and interface design"],
+    status: "Demonstration",
+    result: "This is a fictional website demonstration. No real clinic or client results are represented.",
     productionUrl: null,
-    notes: [
-      "Review counts and ratings shown belong to the client's Google listing and were not independently verified.",
-    ],
+    notes: ["Clinic imagery and interface content are illustrative."],
   },
   {
     slug: "labbdhis-academy",
@@ -417,4 +407,5 @@ export const kindLabel: Record<ProjectKind, string> = {
   client: "Client work",
   product: "Our product",
   experimental: "Experimental",
+  demo: "Website Demo",
 };
