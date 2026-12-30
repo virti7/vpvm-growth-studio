@@ -1,163 +1,127 @@
+import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import { z } from "zod";
-import { brand } from "@/lib/brand";
+import { type Enquiry } from "./enquiry";
+import { getPricingOffer } from "./pricing";
 
-export const leadInputSchema = z
-  .object({
-    name: z.string().trim().min(1).max(100),
-    email: z.string().trim().email().max(254),
-    phone: z.string().trim().max(40).optional(),
-    business_name: z.string().trim().max(150).optional(),
-    project_type: z.string().trim().max(100).optional(),
-    budget: z.string().trim().max(100).optional(),
-    timeline: z.string().trim().max(100).optional(),
-    project_description: z.string().trim().max(5000).optional(),
-    // Honeypot: hidden in the UI, must stay empty. Bots tend to fill it in.
-    company_url: z.string().max(0).optional(),
-  })
-  .strict();
+const env = (name: string) => process.env[name]?.trim() || "";
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const hash = (value: string, secret: string) => createHmac("sha256", secret).update(value).digest("hex");
+const WINDOW_MS = 10 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const localReservations = new Map<string, { client: string; time: number }>();
 
-export type LeadInput = z.infer<typeof leadInputSchema>;
-
-export type SubmitLeadResult =
-  | { ok: true; id: string; notified: boolean }
-  | { ok: false; status: 400 | 429 | 500 | 503; message: string };
-
-function serverEnv(name: string): string | undefined {
-  const value = process.env[name];
-  return value && value.trim() ? value.trim() : undefined;
+function database() {
+  const url = env("SUPABASE_URL");
+  const key = env("SUPABASE_SERVICE_ROLE_KEY");
+  return url && key ? createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
 }
 
-function supabaseAdmin() {
-  const url = serverEnv("SUPABASE_URL");
-  const key = serverEnv("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !key) return null;
-  return createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+function localReserve(client: string, key: string) {
+  const now = Date.now();
+  for (const [id, item] of localReservations) {
+    if (now - item.time >= DAY_MS) localReservations.delete(id);
+  }
+  const existing = localReservations.get(key);
+  if (existing) return new Date(existing.time).toISOString();
+  const count = [...localReservations.values()].filter((item) => item.client === client && now - item.time < WINDOW_MS).length;
+  if (count >= 5 || localReservations.size >= 5000) return null;
+  localReservations.set(key, { client, time: now });
+  return new Date(now).toISOString();
 }
 
-const notificationRecipients = () => [brand.email];
-
-function notificationConfigured(): boolean {
-  return Boolean(
-    serverEnv("RESEND_API_KEY") && serverEnv("LEAD_FROM_EMAIL") && notificationRecipients().length,
-  );
+export function clientKey(request: Request) {
+  return request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()
+    || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+    || request.headers.get("x-real-ip") || "unknown";
 }
 
-const esc = (value: string) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-/** Fire-and-forget: an email failure never rolls back a stored lead. */
-async function notifyAgency(lead: LeadInput, id: string): Promise<boolean> {
-  if (!notificationConfigured()) return false;
-
-  const rows: [string, string | undefined][] = [
-    ["Name", lead.name],
-    ["Email", lead.email],
-    ["WhatsApp / phone", lead.phone],
-    ["Business", lead.business_name],
-    ["Project type", lead.project_type],
-    ["Budget", lead.budget],
-    ["Timeline", lead.timeline],
-    ["Lead ID", id],
+export function formatEnquiry(input: Enquiry, submittedAt: string) {
+  const offer = getPricingOffer(input.offer || null);
+  const date = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "long",
+  }).format(new Date(submittedAt)) + " (IST)";
+  const sections: [string, [string, string][]][] = [
+    ["Customer Information", [
+      ["Name", input.name], ["Business", input.business || "Not provided"],
+      ["Email", input.email], ["WhatsApp number", input.phone || "Not provided"],
+    ]],
+    ["Project Information", [
+      ["Selected services", input.services.join(", ")],
+      ["Pricing package", offer ? `${offer.name} · ${offer.price}` : "Not selected"],
+      ["Approximate budget", input.budget || "Prefer not to say"],
+      ["Expected timeline", input.timeline || "Not decided"],
+      ["Project description", input.description],
+    ]],
+    ["Submission Information", [["Source page", input.source], ["Date and time", date]]],
   ];
-  const text = rows
-    .filter(([, v]) => v)
-    .map(([k, v]) => `${k}: ${v}`)
-    .join("\n");
-  const htmlRows = rows
-    .filter(([, v]) => v)
-    .map(
-      ([k, v]) =>
-        `<tr><td style="padding:6px 16px 6px 0;color:#6b6b7b;white-space:nowrap">${k}</td><td style="padding:6px 0">${esc(String(v))}</td></tr>`,
-    )
-    .join("");
-  const message = lead.project_description
-    ? `<p style="white-space:pre-wrap;margin:16px 0 0">${esc(lead.project_description)}</p>`
-    : "";
+  const text = ["New Project Enquiry", "You have received a new enquiry through the VPVM website.",
+    ...sections.map(([title, rows]) => `${title}\n${rows.map(([label, value]) => `${label}: ${value}`).join("\n")}`)].join("\n\n");
+  const htmlSections = sections.map(([title, rows]) =>
+    `<h2 style="font-size:18px;color:#272339;margin:24px 0 8px">${title}</h2><table role="presentation" style="width:100%;border-collapse:collapse">${
+      rows.map(([label, value]) => `<tr><td style="padding:8px 12px 8px 0;border-bottom:1px solid #eee;color:#555;vertical-align:top;width:35%">${label}</td><td style="padding:8px 0;border-bottom:1px solid #eee;white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(value)}</td></tr>`).join("")
+    }</table>`).join("");
+  return {
+    subject: `New Project Enquiry - ${input.business || input.name}`,
+    text,
+    html: `<!doctype html><html><body style="margin:0;background:#f5f4fa;font-family:Arial,sans-serif;color:#191723"><div style="max-width:620px;margin:24px auto;background:#fff;border-radius:12px;overflow:hidden"><div style="background:#171424;color:#fff;padding:16px 24px;font-weight:bold">VPVM Agency</div><div style="padding:24px"><h1 style="font-size:25px;margin:0 0 10px">New Project Enquiry</h1><p style="color:#555">You have received a new enquiry through the VPVM website.</p>${htmlSections}</div></div></body></html>`,
+  };
+}
 
+export async function submitEnquiry(input: Enquiry, request: Request): Promise<"sent" | "limited" | "unavailable" | "invalid"> {
+  const offer = getPricingOffer(input.offer || null);
+  if (offer && !input.services.some((service) => service === offer.service)) return "invalid";
+  const apiKey = env("RESEND_API_KEY");
+  const from = env("LEAD_FROM_EMAIL");
+  const recipient = env("ENQUIRY_RECIPIENT") || "vpvmagency@gmail.com";
+  // The recipient is server-controlled and cannot be supplied by the visitor.
+  if (!apiKey || !from || recipient.toLowerCase() !== "vpvmagency@gmail.com" || /[\r\n]/.test(from)) return "unavailable";
+  const db = database();
+  const secret = env("SUPABASE_SERVICE_ROLE_KEY") || apiKey;
+  const client = hash(clientKey(request), secret);
+  const key = hash(JSON.stringify(input), secret);
+  let submittedAt: string | null;
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    if (db) {
+      const { data, error } = await db.rpc("reserve_enquiry", { p_client_hash: client, p_request_hash: key });
+      if (error || !Array.isArray(data) || !data[0]) return "unavailable";
+      if (!data[0].allowed) return "limited";
+      submittedAt = data[0].submitted_at;
+    } else {
+      // Production requires the shared rate limiter across server instances.
+      if (process.env.NODE_ENV === "production") return "unavailable";
+      submittedAt = localReserve(client, key);
+      if (!submittedAt) return "limited";
+    }
+    if (!submittedAt) return "unavailable";
+    const message = formatEnquiry(input, submittedAt);
+    const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${serverEnv("RESEND_API_KEY")}`,
-        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json",
+        "Idempotency-Key": `enquiry-${key}`,
       },
-      body: JSON.stringify({
-        from: serverEnv("LEAD_FROM_EMAIL"),
-        to: notificationRecipients(),
-        reply_to: lead.email,
-        subject: `New enquiry: ${lead.project_type ?? "project"} from ${lead.name}`,
-        text: `${text}${lead.project_description ? `\n\n${lead.project_description}` : ""}`,
-        html: `<div style="font-family:system-ui,sans-serif;font-size:15px;color:#1c1c28"><h2 style="margin:0 0 16px">New project enquiry</h2><table style="border-collapse:collapse">${htmlRows}</table>${message}</div>`,
-      }),
+      body: JSON.stringify({ from, to: [recipient], reply_to: input.email, ...message }),
+      signal: AbortSignal.timeout(15000),
     });
-    if (!res.ok) {
-      console.error("Lead notification failed", res.status, await res.text());
-      return false;
+    if (!response.ok) return "unavailable";
+    const accepted: unknown = await response.json();
+    if (!accepted || typeof accepted !== "object" || !("id" in accepted) || typeof accepted.id !== "string") return "unavailable";
+    if (db) {
+      // Preserve the existing lead archive. Email acceptance remains the delivery authority.
+      try {
+        await db.from("project_leads").upsert({
+          request_id: input.requestId, name: input.name, email: input.email, phone: input.phone || null,
+          business_name: input.business || null, project_type: input.services.join(", ").slice(0, 100),
+          selected_services: input.services, pricing_package: offer?.name || null, source_page: input.source,
+          budget: input.budget || null, timeline: input.timeline || null,
+          project_description: input.description, submitted_at: submittedAt,
+        }, { onConflict: "request_id", ignoreDuplicates: true });
+      } catch {
+        // Delivery was already accepted. A storage outage must not trigger a second email.
+      }
     }
-    return true;
-  } catch (error) {
-    console.error("Lead notification failed", error);
-    return false;
+    return "sent";
+  } catch {
+    return "unavailable";
   }
-}
-
-export async function submitLead(input: LeadInput): Promise<SubmitLeadResult> {
-  const db = supabaseAdmin();
-  if (!db) {
-    console.error(
-      "Lead storage is not configured: SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY missing",
-    );
-    return { ok: false, status: 503, message: "Online form is temporarily unavailable." };
-  }
-
-  const { data, error } = await db
-    .from("project_leads")
-    .insert({
-      name: input.name,
-      email: input.email,
-      phone: input.phone || null,
-      business_name: input.business_name || null,
-      project_type: input.project_type || null,
-      budget: input.budget || null,
-      timeline: input.timeline || null,
-      project_description: input.project_description || null,
-    })
-    .select("id")
-    .single();
-
-  if (error || !data) {
-    console.error("Lead insert failed", error?.message);
-    return { ok: false, status: 500, message: "Could not save your enquiry." };
-  }
-
-  const notified = await notifyAgency(input, data.id);
-  return { ok: true, id: data.id, notified };
-}
-
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-const recentSubmissions = new Map<string, number[]>();
-
-export function takeRateLimitSlot(key: string): boolean {
-  const now = Date.now();
-  if (recentSubmissions.size > 5000) {
-    for (const [k, times] of recentSubmissions) {
-      if (!times.some((t) => now - t < WINDOW_MS)) recentSubmissions.delete(k);
-    }
-  }
-  const hits = (recentSubmissions.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (hits.length >= MAX_PER_WINDOW) {
-    recentSubmissions.set(key, hits);
-    return false;
-  }
-  hits.push(now);
-  recentSubmissions.set(key, hits);
-  return true;
-}
-
-export function clientKey(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || request.headers.get("x-real-ip") || "unknown";
 }

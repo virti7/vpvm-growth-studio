@@ -1,29 +1,29 @@
-import { useState, type RefObject } from "react";
+import { useState, type FormEvent, type RefObject } from "react";
 import { ArrowRight, ArrowUpRight, Mail, Phone } from "lucide-react";
 import { brand, phoneDigits, whatsappLink } from "@/lib/brand";
-import { enquiryBudgets } from "@/lib/enquiry-options";
+import { enquiryBudgets, enquiryServices, enquiryTimelines } from "@/lib/enquiry-options";
+import { enquiryFields, enquirySuccess } from "@/lib/enquiry";
+import { useEnquirySubmission } from "@/lib/use-enquiry-submission";
 import "./contact-section.css";
-
-const services = [
-  "Web Development",
-  "AI Chatbots",
-  "AI Voice Agents",
-  "Business Automation",
-  "Custom Software",
-  "AI & ML Solutions",
-  "SEO & Search Optimisation",
-  "Not sure yet",
-] as const;
-const timelines = ["ASAP", "Within 1 month", "1–3 months", "3+ months", "Just exploring"];
 
 type Field = "name" | "business" | "email" | "phone" | "description";
 type BriefFields = Record<Field, string>;
+const emptyValues: BriefFields = { name: "", business: "", email: "", phone: "", description: "" };
 
 export function ContactSection({ anchorRef }: { anchorRef?: RefObject<HTMLElement | null> }) {
-  const [values, setValues] = useState<BriefFields>({
-    name: "", business: "", email: "", phone: "", description: "",
-  });
+  const [values, setValues] = useState<BriefFields>(emptyValues);
   const [picks, setPicks] = useState<string[]>(["Web Development"]);
+  const submission = useEnquirySubmission();
+
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (await submission.submit(enquiryFields(form, picks, "", "Home"))) {
+      form.reset();
+      setValues(emptyValues);
+      setPicks(["Web Development"]);
+    }
+  };
 
   const update = (field: Field, value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
@@ -78,7 +78,10 @@ export function ContactSection({ anchorRef }: { anchorRef?: RefObject<HTMLElemen
           </a>
         </div>
 
-        <form className="home-brief rv" onSubmit={(event) => event.preventDefault()}>
+        <form className="home-brief rv" onSubmit={(event) => void onSubmit(event)}>
+          <div className="cb-hp" aria-hidden="true">
+            <label>Website<input name="company_url" tabIndex={-1} autoComplete="off" /></label>
+          </div>
           <div className="home-brief-heading">
             <h3 className="vp-type-card">Start your project.</h3>
             <p>What can we help you with?</p>
@@ -86,7 +89,7 @@ export function ContactSection({ anchorRef }: { anchorRef?: RefObject<HTMLElemen
           <fieldset className="home-brief-services">
             <legend className="sr-only">Services</legend>
             <div>
-              {services.map((service) => (
+              {enquiryServices.map((service) => (
                 <button type="button" key={service} aria-pressed={picks.includes(service)}
                   onClick={() => toggle(service)}>{service}</button>
               ))}
@@ -118,7 +121,7 @@ export function ContactSection({ anchorRef }: { anchorRef?: RefObject<HTMLElemen
             <label>Expected timeline
               <select name="timeline" defaultValue="">
                 <option value="">Not decided</option>
-                {timelines.map((timeline) => <option key={timeline}>{timeline}</option>)}
+                {enquiryTimelines.map((timeline) => <option key={timeline}>{timeline}</option>)}
               </select>
             </label>
             <label className="home-brief-description">Project description
@@ -128,13 +131,15 @@ export function ContactSection({ anchorRef }: { anchorRef?: RefObject<HTMLElemen
             </label>
           </div>
           <div className="home-brief-actions">
-            <button type="button" className="home-brief-primary">
-              Send enquiry <ArrowRight aria-hidden="true" />
+            <button type="submit" className="home-brief-primary" disabled={submission.status === "sending"}>
+              {submission.status === "sending" ? "Sending enquiry..." : "Send enquiry"} <ArrowRight aria-hidden="true" />
             </button>
             <a className="home-contact-outline" href={`tel:+${phoneDigits(brand.phones[0])}`}>
               Call us <ArrowUpRight aria-hidden="true" />
             </a>
           </div>
+          {submission.status === "sent" && <p role="status">{enquirySuccess}</p>}
+          {submission.status === "error" && <p role="alert">{submission.message}</p>}
           <p className="home-brief-privacy">We use these details only to reply to your enquiry. No mailing lists.</p>
         </form>
       </div>
