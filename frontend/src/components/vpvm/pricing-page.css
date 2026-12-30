@@ -1,0 +1,268 @@
+.vpvm .pricing-page { color: var(--ink); padding-bottom: clamp(36px, 5vw, 72px); }
+.vpvm .pricing-page .pricing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+  align-items: end;
+  gap: 10px 32px;
+  padding-top: clamp(24px, 4vh, 48px);
+  padding-bottom: 24px;
+}
+.vpvm .pricing-eyebrow {
+  display: inline-block;
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--lime);
+  color: var(--on-lime);
+  font: 600 .7rem/1.4 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.vpvm .pricing-hero h1 {
+  margin: 12px 0 0;
+  font: 700 clamp(3rem, 5.4vw, 4.8rem)/.98 var(--font-display);
+  letter-spacing: -.06em;
+}
+.vpvm .pricing-page :is(.pricing-hero h1, .pricing-heading) mark {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  background: none;
+  animation: none;
+}
+.vpvm .pricing-page :is(.pricing-hero h1, .pricing-heading) mark::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 .04em;
+  height: .43em;
+  border-radius: 3px;
+  background: var(--lime);
+  animation: pricing-marker .65s .2s ease both;
+}
+:root[data-theme="dark"] .vpvm .pricing-page :is(.pricing-hero h1, .pricing-heading) mark::after {
+  background: rgb(var(--lime-rgb) / .25);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .vpvm .pricing-page :is(.pricing-hero h1, .pricing-heading) mark::after {
+    background: rgb(var(--lime-rgb) / .25);
+  }
+}
+@keyframes pricing-marker {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+.vpvm .pricing-hero > p {
+  max-width: 63ch;
+  margin: 0 0 5px;
+  color: var(--gray-muted);
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  line-height: 1.5;
+}
+.vpvm .pricing-section-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.vpvm .pricing-section-label h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.vpvm .pricing-section-label span { color: var(--gray-muted); font-size: .85rem; }
+.vpvm .pricing-package-grid, .vpvm .pricing-service-grid { display: grid; gap: 16px; }
+.vpvm .pricing-package-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vpvm .pricing-service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vpvm .pricing-card {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 2.1vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  transition: border-color .25s ease, box-shadow .25s ease, translate .25s ease;
+  overflow: hidden;
+}
+.vpvm .pricing-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(300px circle at var(--sx, 50%) var(--sy, 0%), rgb(113 56 217 / .09), transparent 72%);
+  opacity: 0;
+  transition: opacity .25s;
+  pointer-events: none;
+}
+.vpvm .pricing-card:hover { border-color: var(--violet); box-shadow: 0 12px 28px -20px rgb(70 35 130 / .35); translate: 0 -3px; }
+.vpvm .pricing-card:hover::before { opacity: 1; }
+.vpvm .pricing-recommended { border: 2px solid var(--violet); background: var(--card); }
+.vpvm .pricing-card-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+.vpvm .pricing-card h3 {
+  margin: 0;
+  font: 700 clamp(1.3rem, 2vw, 1.7rem)/1.15 var(--font-display);
+  letter-spacing: -.04em;
+}
+.vpvm .pricing-badge {
+  border-radius: 99px;
+  padding: 5px 9px;
+  color: var(--on-lime);
+  background: var(--lime);
+  font-size: .7rem;
+  font-weight: 700;
+}
+.vpvm .pricing-price {
+  margin: 14px 0 2px;
+  font: 700 clamp(2rem, 3.6vw, 3rem)/1.1 var(--font-display);
+  letter-spacing: -.055em;
+}
+.vpvm .pricing-card-description { color: var(--gray-muted); margin: 4px 0 0; font-size: .95rem; }
+.vpvm .pricing-features {
+  display: grid;
+  gap: 9px;
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+}
+.vpvm .pricing-card:not(.pricing-service) .pricing-features { flex: 1; }
+.vpvm .pricing-features li { display: flex; align-items: flex-start; gap: 9px; font-size: .9rem; line-height: 1.4; }
+.vpvm .pricing-features svg, .vpvm .pricing-transparency li svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  color: var(--violet);
+  stroke-width: 2.3;
+}
+.vpvm .pricing-features .pricing-excluded, .vpvm .pricing-features .pricing-excluded svg { color: var(--gray-muted); }
+.vpvm .pricing-action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  font-weight: 700;
+  font-size: .95rem;
+  text-decoration: none;
+  transition: color .25s, background-color .25s, border-color .25s;
+}
+.vpvm .pricing-action svg { width: 17px; height: 17px; transition: transform .25s ease; }
+.vpvm .pricing-action:hover svg { transform: translateX(3px); }
+.vpvm .pricing-action-purple { background: var(--violet-fill); color: white; }
+.vpvm .pricing-action-outline { border-color: var(--violet); color: var(--violet); background: transparent; }
+.vpvm .pricing-action-lime { background: var(--lime); color: var(--on-lime); }
+.vpvm .pricing-action-purple:hover, .vpvm .pricing-action-outline:hover { background: var(--violet-fill); color: white; border-color: var(--violet-fill); }
+.vpvm .pricing-action-lime:hover { background: #e1ff78; color: var(--on-lime); }
+.vpvm .pricing-section { padding-top: clamp(40px, 6vw, 80px); }
+.vpvm .pricing-heading, .vpvm .pricing-transparency h2 {
+  margin: 0 0 22px;
+  font: 700 clamp(2rem, 4.3vw, 3.7rem)/1.05 var(--font-display);
+  letter-spacing: -.05em;
+}
+.vpvm .pricing-service-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+.vpvm .pricing-service-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--violet-soft);
+  color: var(--violet);
+}
+.vpvm .pricing-service-icon svg { width: 22px; height: 22px; }
+.vpvm .pricing-art { width: 130px; height: 48px; color: var(--violet); }
+.vpvm .pricing-art svg { width: 100%; height: 100%; }
+.vpvm .pricing-wave, .vpvm .pricing-flow { display: flex; align-items: center; justify-content: center; gap: 3px; }
+.vpvm .pricing-wave i {
+  width: 3px;
+  height: var(--h);
+  border-radius: 4px;
+  background: currentColor;
+  animation: pricing-wave .9s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -65ms);
+}
+@keyframes pricing-wave { to { transform: scaleY(.55); } }
+.vpvm .pricing-art-grid { stroke: var(--line); fill: none; }
+.vpvm .pricing-chart-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 250;
+  animation: pricing-draw 4s ease-in-out infinite;
+}
+@keyframes pricing-draw { 0%, 100% { stroke-dashoffset: 0; } 50% { stroke-dashoffset: 35; } }
+.vpvm .pricing-flow span { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid currentColor; border-radius: 7px; }
+.vpvm .pricing-flow span svg { width: 15px; height: 15px; }
+.vpvm .pricing-flow i { width: 16px; height: 2px; background: currentColor; animation: pricing-wave 1.2s ease-in-out infinite alternate; }
+.vpvm .pricing-dashboard { border: 1px solid currentColor; border-radius: 7px; padding: 4px 8px; }
+.vpvm .pricing-dashboard > div { display: flex; gap: 3px; }
+.vpvm .pricing-dashboard i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.vpvm .pricing-dashboard svg { height: 29px; }
+.vpvm .pricing-art[data-visible="false"] * { animation-play-state: paused; }
+.vpvm .pricing-service-price { margin: 5px 0 0; color: var(--violet); font-weight: 700; font-size: 1.1rem; }
+.vpvm .pricing-service .pricing-features { grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1; }
+.vpvm .pricing-service-note { font-size: .83rem; line-height: 1.5; color: var(--gray-muted); margin: 0 0 15px; }
+.vpvm .pricing-service .pricing-action { align-self: flex-start; }
+.vpvm .pricing-table-scroll { position: relative; max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.vpvm .pricing-table { width: 100%; min-width: 560px; border-collapse: collapse; text-align: left; font-size: .93rem; }
+.vpvm .pricing-table th, .vpvm .pricing-table td { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.vpvm .pricing-table thead th { background: var(--bg2); font-weight: 700; }
+.vpvm .pricing-table tbody th { font-weight: 600; }
+.vpvm .pricing-table tbody tr:last-child > * { border-bottom: 0; }
+.vpvm .pricing-table tbody tr:hover { background: var(--bg2); }
+.vpvm .pricing-table svg { width: 18px; height: 18px; color: var(--violet); vertical-align: middle; }
+.vpvm .pricing-footnote { margin: 9px 0 0; color: var(--gray-muted); font-size: .82rem; }
+.vpvm .pricing-transparency { padding: clamp(20px, 3vw, 36px); border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.vpvm .pricing-transparency h2 { font-size: clamp(1.5rem, 2.6vw, 2.2rem); margin-bottom: 14px; }
+.vpvm .pricing-transparency ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 22px; list-style: none; padding: 0; margin: 0; }
+.vpvm .pricing-transparency li { display: flex; gap: 9px; font-size: .93rem; line-height: 1.45; }
+.vpvm .pricing-faq { border-top: 1px solid var(--line); }
+.vpvm .pricing-faq-item { border-bottom: 1px solid var(--line); }
+.vpvm .pricing-faq-item h3 { margin: 0; }
+.vpvm .pricing-faq-item button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; padding: 16px 4px; color: var(--ink); font-weight: 650; cursor: pointer; }
+.vpvm .pricing-faq-item button svg { flex: none; width: 19px; height: 19px; color: var(--violet); transition: transform .25s; }
+.vpvm .pricing-faq-item button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.vpvm .pricing-answer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+.vpvm .pricing-answer > div { overflow: hidden; }
+.vpvm .pricing-answer.is-open { grid-template-rows: 1fr; }
+.vpvm .pricing-answer p { margin: 0; padding: 0 4px 16px; color: var(--gray-muted); line-height: 1.5; max-width: 75ch; }
+.vpvm .pricing-final { margin-top: clamp(40px, 6vw, 80px); padding-block: clamp(28px, 4vw, 52px); }
+.vpvm .pricing-final-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.vpvm .pricing-final h2 { margin: 0; font: 700 clamp(1.8rem, 3.5vw, 3rem)/1.1 var(--font-display); letter-spacing: -.045em; color: white; }
+.vpvm .pricing-final p { max-width: 56ch; margin: 10px 0 0; line-height: 1.5; color: #c5cddd; }
+.vpvm .pricing-final-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.vpvm .pricing-action-light { color: white; border-color: #bba6ee; }
+.vpvm .pricing-action-light:hover { border-color: var(--lime); color: var(--lime); }
+.vpvm .pricing-sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+@media (max-width: 900px) {
+  .vpvm .pricing-package-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vpvm .pricing-final-inner { flex-direction: column; align-items: flex-start; }
+}
+@media (min-width: 651px) and (max-width: 900px) {
+  .vpvm .pricing-package-grid > :last-child {
+    grid-column: 1 / -1;
+    width: calc((100% - 16px) / 2);
+    justify-self: center;
+  }
+}
+@media (max-width: 650px) {
+  .vpvm .pricing-page .pricing-hero { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .vpvm .pricing-hero > p { margin-top: 8px; }
+  .vpvm .pricing-package-grid, .vpvm .pricing-service-grid, .vpvm .pricing-transparency ul { grid-template-columns: minmax(0, 1fr); }
+  .vpvm .pricing-service .pricing-features { grid-template-columns: minmax(0, 1fr); }
+  .vpvm .pricing-section-label span { display: none; }
+  .vpvm .pricing-final-actions { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vpvm .pricing-page *, .vpvm .pricing-page *::after, .vpvm .pricing-page *::before { animation: none !important; transition-duration: .01ms !important; }
+  .vpvm .pricing-card:hover { translate: none; }
+}

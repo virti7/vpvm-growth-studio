@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from "react";
+import { useSearch } from "@tanstack/react-router";
+import { getPricingOffer } from "@/lib/pricing";
 import { REPLY_TIME } from "@/lib/site";
 import { mailtoAgency } from "@/lib/brand";
 
 const projectTypes = [
-  "AI Chatbot",
-  "AI Voice Agent",
   "Web Development",
-  "Custom Software Development",
-  "Predictive & ML Models",
+  "AI Chatbots",
+  "AI Voice Agents",
   "Business Automation",
-  "AI Strategy & Consulting",
+  "Custom Software",
+  "AI & ML Solutions",
+  "SEO & Search Optimisation",
   "Not sure yet",
 ];
 
@@ -48,20 +50,50 @@ export function ProjectBriefForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const busyRef = useRef(false);
   const [status, setStatus] = useState<Status>("idle");
+  const [services, setServices] = useState<string[]>(["Web Development"]);
+  const [serviceError, setServiceError] = useState(false);
+  const search = useSearch({ from: "/contact" });
+  const [offerId, setOfferId] = useState<string | null>(null);
+  const offer = getPricingOffer(offerId);
+
+  const toggleService = (service: string) => {
+    setServiceError(false);
+    if (offer && (service === "Not sure yet" || service === offer.service)) {
+      setOfferId(null);
+    }
+    setServices((current) => {
+      if (service === "Not sure yet") return current.includes(service) ? [] : [service];
+      const selected = current.filter((item) => item !== "Not sure yet");
+      return selected.includes(service)
+        ? selected.filter((item) => item !== service)
+        : [...selected, service];
+    });
+  };
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("service") === "custom-software") {
-      const select = formRef.current?.elements.namedItem("projectType");
-      if (select instanceof HTMLSelectElement) select.value = "Custom Software Development";
+    const selected = getPricingOffer(search.offer ?? null);
+    setOfferId(selected ? search.offer! : null);
+    if (selected) {
+      setServices([selected.service]);
+    } else if (search.service === "custom-software") {
+      setServices(["Custom Software"]);
     }
-  }, []);
+  }, [search.offer, search.service]);
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busyRef.current) return;
+    if (!services.length) {
+      setServiceError(true);
+      e.currentTarget.querySelector<HTMLButtonElement>(".cp-service-chip")?.focus();
+      return;
+    }
     busyRef.current = true;
     const form = e.currentTarget;
     const raw = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const serviceList = services.join(", ");
+    // The existing lead endpoint limits project_type to 100 characters.
+    const longServiceList = serviceList.length > 100;
     setStatus("sending");
     try {
       const res = await fetch(LEADS_ENDPOINT, {
@@ -72,10 +104,14 @@ export function ProjectBriefForm() {
           email: raw.email,
           phone: raw.whatsapp || undefined,
           business_name: raw.business || undefined,
-          project_type: raw.projectType || undefined,
+          project_type: longServiceList ? "Multiple services" : serviceList,
           budget: raw.budget || undefined,
           timeline: raw.timeline || undefined,
-          project_description: raw.description || undefined,
+          project_description: [
+            offer ? `Pricing enquiry: ${offer.name} — ${offer.price}` : "",
+            longServiceList ? `Services: ${serviceList}` : "",
+            raw.description,
+          ].filter(Boolean).join("\n\n") || undefined,
           company_url: raw.company_url || undefined,
         }),
       });
@@ -92,6 +128,8 @@ export function ProjectBriefForm() {
         return;
       }
       form.reset();
+      setServices(["Web Development"]);
+      setOfferId(null);
       setStatus("sent");
     } catch {
       setStatus("error");
@@ -107,9 +145,9 @@ export function ProjectBriefForm() {
         .find(([k]) => k === "description")?.[1]
         ?.toString()
         .trim() ?? "";
-    const lines = entries
+    const lines = ["Services: " + services.join(", "), ...(offer ? [`Pricing enquiry: ${offer.name} — ${offer.price}`] : []), ...entries
       .filter(([k]) => k !== "description")
-      .map(([k, v]) => `${fieldLabels[k] ?? k}: ${v}`);
+      .map(([k, v]) => `${fieldLabels[k] ?? k}: ${v}`)];
     lines.push("", description, "", `Submitted ${new Date().toLocaleString()}`);
     window.location.assign(mailtoAgency("New project enquiry", lines.join("\n")));
   };
@@ -129,34 +167,38 @@ export function ProjectBriefForm() {
         </div>
       ) : (
         <form ref={formRef} className="cp-form" onSubmit={(e) => void onSubmit(e)}>
+          <div className="cp-form-heading">
+            <h2>Start your project.</h2>
+            <p>What can we help you with?</p>
+          </div>
+          {offer && (
+            <div className="cp-selected-offer">
+              <span>Pricing enquiry <strong>{offer.name} · {offer.price}</strong></span>
+              <button type="button" onClick={() => setOfferId(null)} aria-label="Remove pricing selection">Remove</button>
+            </div>
+          )}
           <div className="cb-hp" aria-hidden="true">
             <label>
               Website
               <input name="company_url" tabIndex={-1} autoComplete="off" />
             </label>
           </div>
+          <div className="cp-services" role="group" aria-label="Services">
+            {projectTypes.map((service) => (
+              <button key={service} type="button" className="cp-service-chip"
+                aria-pressed={services.includes(service)} onClick={() => toggleService(service)}>
+                {service}
+              </button>
+            ))}
+            {serviceError && <p className="cp-service-error" role="alert">Please select a service.</p>}
+          </div>
           <div className="cp-row">
-            <label>
-              <span className={labelCls}>Project type</span>
-              <select
-                name="projectType"
-                required
-                defaultValue=""
-                className={`${fieldCls} cb-select-ph`}
-              >
-                <option value="" disabled>
-                  Select a type
-                </option>
-                {projectTypes.map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
-              </select>
-            </label>
             <label>
               <span className={labelCls}>Your name</span>
               <input
                 name="name"
                 required
+                maxLength={100}
                 autoComplete="name"
                 placeholder="Full name"
                 className={fieldCls}
@@ -166,17 +208,19 @@ export function ProjectBriefForm() {
               <span className={labelCls}>Business name</span>
               <input
                 name="business"
+                maxLength={150}
                 autoComplete="organization"
                 placeholder="Company or studio"
                 className={fieldCls}
               />
             </label>
             <label>
-              <span className={labelCls}>Email</span>
+              <span className={labelCls}>Email address</span>
               <input
                 name="email"
                 type="email"
                 required
+                maxLength={254}
                 autoComplete="email"
                 placeholder="you@company.com"
                 className={fieldCls}
@@ -187,6 +231,7 @@ export function ProjectBriefForm() {
               <input
                 name="whatsapp"
                 type="tel"
+                maxLength={40}
                 inputMode="tel"
                 autoComplete="tel"
                 placeholder="+91 …"
@@ -194,16 +239,6 @@ export function ProjectBriefForm() {
               />
             </label>
           </div>
-          <label>
-            <span className={labelCls}>Project description</span>
-            <textarea
-              name="description"
-              required
-              rows={6}
-              placeholder="What the business does, what you want to build, and what success looks like."
-              className={`${fieldCls} resize-y`}
-            />
-          </label>
           <div className="cp-row">
             <label>
               <span className={labelCls}>Approximate budget</span>
@@ -224,6 +259,17 @@ export function ProjectBriefForm() {
               </select>
             </label>
           </div>
+          <label>
+            <span className={labelCls}>Project description</span>
+            <textarea
+              name="description"
+              required
+              rows={3}
+              maxLength={4600}
+              placeholder="What the business does, what you want to build, and what success looks like."
+              className={`${fieldCls} resize-y`}
+            />
+          </label>
 
           {status === "unavailable" && (
             <div className="cp-alert" role="status">
@@ -276,7 +322,7 @@ export function focusProjectBrief() {
   form.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   window.setTimeout(
     () =>
-      form.querySelector<HTMLElement>("select, input, textarea")?.focus({ preventScroll: true }),
+      form.querySelector<HTMLElement>(".cp-service-chip, input:not([tabindex='-1'])")?.focus({ preventScroll: true }),
     reduced ? 0 : 600,
   );
 }

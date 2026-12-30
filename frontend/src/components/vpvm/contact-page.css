@@ -1,0 +1,251 @@
+/* Contact page only. The shared ambient lighting remains visible behind the section. */
+.vpvm .contact-page-redesign {
+  background: transparent;
+  color: var(--ink);
+  padding-block: clamp(24px, 3.5vh, 48px) clamp(32px, 5vh, 64px);
+}
+.vpvm .contact-page-redesign .contact-page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: start;
+}
+.vpvm .contact-page-redesign .contact-page-intro,
+.vpvm .contact-page-redesign .contact-page-side { min-width: 0; }
+.vpvm .contact-page-redesign .contact-page-intro { padding-top: clamp(8px, 2vh, 24px); }
+.vpvm .contact-page-tag {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--lime);
+  color: var(--on-lime);
+  font: 600 .7rem/1.4 var(--font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.vpvm .contact-page-redesign .contact-h1 {
+  max-width: none;
+  margin: .22em 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.8rem, min(5.2vw, 9vh), 5rem);
+  line-height: .98;
+  letter-spacing: -.06em;
+  text-wrap: nowrap;
+}
+.vpvm .contact-h1 > span {
+  display: block;
+  animation: contact-line-in .55s ease both;
+}
+@keyframes contact-line-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.vpvm .contact-h1 > span:nth-child(2) { animation-delay: .1s; }
+.vpvm .contact-h1 > span:nth-child(3) { animation-delay: .2s; }
+.vpvm .contact-page-redesign .contact-h1 mark {
+  position: relative;
+  isolation: isolate;
+  color: inherit;
+  background: none;
+  animation: none;
+  margin: 0;
+  padding: 0;
+}
+.vpvm .contact-page-redesign .contact-h1 mark::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  bottom: .04em;
+  height: .45em;
+  border-radius: 3px;
+  background: var(--lime);
+  animation: contact-marker-in .65s .55s ease both;
+  pointer-events: none;
+}
+@keyframes contact-marker-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.vpvm .contact-page-redesign .contact-page-intro .lede,
+.vpvm .contact-page-redesign .contact-page-links,
+.vpvm .contact-page-redesign .contact-page-info {
+  animation: contact-line-in .5s .25s ease both;
+}
+.vpvm .contact-page-redesign .contact-page-links { animation-delay: .35s; }
+.vpvm .contact-page-redesign .contact-page-info { animation-delay: .45s; }
+.vpvm .contact-page-redesign .contact-page-intro .lede {
+  max-width: 42ch;
+  margin: 18px 0 0;
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  line-height: 1.5;
+  color: var(--gray-muted);
+}
+.vpvm .contact-page-links {
+  display: grid;
+  gap: 16px;
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+}
+.vpvm .contact-page-links li,
+.vpvm .contact-page-info > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+.vpvm .contact-page-links svg,
+.vpvm .contact-page-info svg {
+  flex: none;
+  width: 25px;
+  height: 25px;
+  color: var(--violet);
+  transition: transform .2s ease;
+}
+.vpvm .contact-page-links li:hover svg { transform: translateY(-2px); }
+.vpvm .contact-page-links a,
+.vpvm .contact-page-links strong {
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.vpvm .contact-page-links a:hover { color: var(--violet); }
+.vpvm .contact-page-links small,
+.vpvm .contact-page-info small {
+  display: block;
+  color: var(--gray-muted);
+  font-size: .88rem;
+  line-height: 1.45;
+}
+.vpvm .contact-page-links small a { color: inherit; font-weight: 400; }
+.vpvm .contact-page-links small a:hover { color: var(--violet); }
+.vpvm .contact-page-phones { display: flex; flex-wrap: wrap; column-gap: 3px; }
+.vpvm .contact-page-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.vpvm .contact-page-info > div + div { border-left: 1px solid var(--line); padding-left: 14px; }
+.vpvm .contact-page-info svg { width: 21px; height: 21px; }
+.vpvm .contact-page-info p { margin: 0; }
+.vpvm .contact-page-info strong { display: block; font-size: .9rem; line-height: 1.4; }
+.vpvm .contact-page-info small { font-size: .8rem; }
+.vpvm .contact-page-redesign .contact-page-form {
+  padding: clamp(20px, 2vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 12px 30px -22px rgb(30 10 70 / .25);
+  animation: contact-form-in .5s ease both;
+}
+@keyframes contact-form-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.vpvm .contact-page-redesign .cp-form { gap: 10px; }
+.vpvm .cp-form-heading h2 {
+  margin: 0;
+  font: 700 clamp(1.7rem, 2.6vw, 2.15rem)/1.05 var(--font-display);
+  letter-spacing: -.045em;
+  color: var(--ink);
+}
+.vpvm .cp-form-heading p { margin: 8px 0 0; font-weight: 700; color: var(--ink); }
+.vpvm .cp-services { display: flex; flex-wrap: wrap; gap: 7px; }
+.vpvm .cp-service-chip {
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--ink);
+  padding: 7px 10px;
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color .2s, border-color .2s, color .2s;
+}
+.vpvm .cp-service-chip:hover { border-color: var(--violet); }
+.vpvm .cp-service-chip[aria-pressed="true"] {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--on-lime);
+}
+.vpvm .cp-service-error { width: 100%; margin: 0; color: var(--violet); font-size: .85rem; }
+.vpvm .cp-selected-offer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg2);
+  color: var(--ink);
+  font-size: .85rem;
+}
+.vpvm .cp-selected-offer strong { display: block; }
+.vpvm .cp-selected-offer button { color: var(--violet); text-decoration: underline; cursor: pointer; }
+.vpvm .contact-page-redesign .cp-row { gap: 10px 16px; }
+.vpvm .contact-page-redesign .cp-form label { min-width: 0; }
+.vpvm .contact-page-redesign .cb-label {
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-size: .65rem;
+}
+.vpvm .contact-page-redesign .cb-field {
+  min-width: 0;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background-color: var(--bg);
+  font-size: .9rem;
+}
+.vpvm .contact-page-redesign select.cb-field { min-height: 40px; padding-right: 30px; }
+.vpvm .contact-page-redesign textarea.cb-field { min-height: 76px; }
+.vpvm .contact-page-redesign .cp-submit {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 16px;
+  justify-content: center;
+  border-radius: 99px;
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--on-lime);
+  transition: background-color .25s, color .25s, border-color .25s;
+}
+.vpvm .contact-page-redesign .cp-submit:hover:not(:disabled) {
+  background: var(--violet-fill);
+  border-color: var(--violet-fill);
+  color: white;
+}
+.vpvm .contact-page-redesign .copy-note { margin: 0; font-size: .78rem; color: var(--gray-muted); }
+@media (max-width: 850px) {
+  .vpvm .contact-page-redesign .contact-page-grid {
+    grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+    gap: 24px;
+  }
+  .vpvm .contact-page-redesign .contact-h1 { font-size: clamp(2.25rem, 5.2vw, 4rem); }
+  .vpvm .contact-page-info { grid-template-columns: 1fr; }
+  .vpvm .contact-page-info > div + div { border: 0; padding: 0; }
+}
+@media (max-width: 700px) {
+  .vpvm .contact-page-redesign .contact-page-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .vpvm .contact-page-redesign .contact-h1 { font-size: clamp(2.7rem, 10vw, 4rem); }
+  .vpvm .contact-page-info { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vpvm .contact-page-redesign .cp-row { grid-template-columns: minmax(0, 1fr); }
+  .vpvm .contact-page-redesign .cp-service-chip { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vpvm .contact-page-redesign .contact-h1 > span,
+  .vpvm .contact-page-redesign .contact-h1 mark::after,
+  .vpvm .contact-page-redesign .contact-page-intro .lede,
+  .vpvm .contact-page-redesign .contact-page-links,
+  .vpvm .contact-page-redesign .contact-page-info,
+  .vpvm .contact-page-redesign .contact-page-form { animation: none; }
+  .vpvm .contact-page-redesign *,
+  .vpvm .contact-page-redesign *::after { transition-duration: .01ms; }
+}

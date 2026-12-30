@@ -1,236 +1,231 @@
-import { brand } from "@/lib/brand";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, CircleMinus, Code2, GitBranch, PhoneCall, Search, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { brand, whatsappLink } from "@/lib/brand";
+import { pricingOffers, type PricingOfferId } from "@/lib/pricing";
+import { useReveal } from "@/hooks/use-reveal";
+import { useSpotlight } from "@/hooks/use-scroll-effects";
+import "@/components/vpvm/pricing-page.css";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
-      { title: `Pricing — ${brand.name}` },
-      {
-        name: "description",
-        content:
-          "Transparent one-time pricing for premium websites and full AI automation packages.",
-      },
-      { property: "og:title", content: `Pricing — ${brand.name}` },
-      {
-        property: "og:description",
-        content:
-          "Digital Growth Package and Complete AI Automation Package — clear pricing, no surprises.",
-      },
+      { title: "Pricing — " + brand.name },
+      { name: "description", content: "Explore VPVM Agency website packages, AI voice agents, SEO, business automation and custom software pricing." },
+      { property: "og:title", content: "Pricing — " + brand.name },
+      { property: "og:description", content: "Compare website packages and explore transparent pricing for AI and business solutions." },
     ],
   }),
   component: Pricing,
 });
 
-const tier1 = {
-  name: "Digital Growth Package",
-  price: "₹18,999",
-  badge: { label: "Most popular", color: "bg-lime text-ink" },
-  border: "border border-line",
-  includes: [
-    "Premium Custom Website",
-    "SEO-Friendly Structure",
-    "Mobile Responsive Design",
-    "Hosting & Deployment Setup",
-    "WhatsApp Integration",
-    "AI Chatbot Integration",
-    "Lead Capture Forms",
-    "Free Trial Lead Collection",
-    "Google Maps Integration",
-    "Contact Form Notifications",
-  ],
-  maintenance: {
-    price: "₹999/month",
-    items: [
-      "Website Updates",
-      "Content Changes",
-      "Technical Support",
-      "Hosting Monitoring",
-      "AI Chatbot Monitoring",
-      "Security Updates",
-    ],
+const packages = [
+  {
+    id: "essential" as const,
+    description: "For small businesses getting online.",
+    features: ["Professional website design", "Up to 5 pages", "Mobile-responsive layout", "Contact enquiry form", "Basic performance optimisation"],
+    excluded: ["LLM-powered AI chatbot", "WhatsApp lead generation", "Advanced 3D animations"],
   },
-};
-
-const tier2 = {
-  name: "Complete AI Automation Package",
-  price: "₹32,999",
-  badge: { label: "Premium solution", color: "bg-violet text-white" },
-  border: "border-2 border-violet",
-  includes: [
-    "Everything in Digital Growth Package",
-    "AI Voice Calling Agent",
-    "24/7 AI Receptionist",
-    "Automatic Lead Qualification",
-    "Membership Enquiry Handling",
-    "Advanced AI Automation Setup",
-    "Free Trial Booking Assistance",
-    "Gym/Business Timings & FAQ Support",
-    "English, Hindi & Hinglish Support",
-    "Voice Lead Collection",
-    "Call Conversation Logs",
-  ],
-  maintenance: {
-    price: "₹1,999/month",
-    items: [
-      "Website Maintenance",
-      "AI Chatbot Maintenance",
-      "AI Voice Agent Monitoring",
-      "Prompt Updates",
-      "Knowledge Base Updates",
-      "Technical Support",
-      "Performance Monitoring",
-      "Security Updates",
-    ],
+  {
+    id: "growth" as const,
+    description: "For businesses ready to scale.",
+    features: ["Fully customised website", "Unlimited pages within the agreed project scope", "Mobile-responsive layout", "LLM-powered AI chatbot", "WhatsApp lead generation", "Advanced enquiry forms", "Custom UI design and animations", "Performance optimisation"],
+    excluded: [],
   },
-};
-
-const comparison: { feature: string; t1: boolean; t2: boolean }[] = [
-  { feature: "Website", t1: true, t2: true },
-  { feature: "AI Chatbot", t1: true, t2: true },
-  { feature: "WhatsApp Integration", t1: true, t2: true },
-  { feature: "Maps Integration", t1: true, t2: true },
-  { feature: "Lead Forms", t1: true, t2: true },
-  { feature: "AI Voice Agent", t1: false, t2: true },
-  { feature: "24/7 AI Receptionist", t1: false, t2: true },
-  { feature: "Lead Qualification", t1: false, t2: true },
-  { feature: "Call Handling", t1: false, t2: true },
-  { feature: "Voice Automation", t1: false, t2: true },
-  { feature: "Multi-language Support", t1: false, t2: true },
+  {
+    id: "signature" as const,
+    description: "For brands that want to stand out.",
+    features: ["Everything included in the Growth package", "Fully custom premium website", "Interactive 3D elements", "Advanced scroll-based animations", "Immersive user experience", "Custom micro-interactions", "Premium visual design", "Advanced performance optimisation"],
+    excluded: [],
+  },
 ];
 
-function Pricing() {
+const services = [
+  { id: "voice" as const, icon: PhoneCall, features: ["AI-powered calling assistant", "Inbound call answering", "Lead qualification", "Appointment booking", "Multilingual conversations", "English, Hindi and Hinglish support", "Custom conversation flows", "Call summaries"], note: "AI API usage, telephony charges and phone number costs are billed separately.", action: "Enquire now" },
+  { id: "seo" as const, icon: Search, features: ["Keyword research", "Technical SEO", "On-page optimisation", "Search visibility improvements", "Website performance review", "Analytics and search tracking"], note: "Dedicated SEO is a separate paid service.", action: "Enquire now" },
+  { id: "automation" as const, icon: GitBranch, features: ["CRM integrations", "WhatsApp automation", "Automated lead notifications", "Email workflows", "Business process automation", "Third-party software integrations"], note: "", action: "Get a quote" },
+  { id: "software" as const, icon: Code2, features: ["Tailored business applications", "Custom dashboards", "Internal management systems", "Database and API integrations", "AI and machine learning solutions", "Personalised software development"], note: "", action: "Discuss your project" },
+];
+
+const comparison = [
+  ["Price", "₹4,999", "₹8,999", "₹14,999"],
+  ["Website pages", "Up to 5", "Unlimited*", "Unlimited*"],
+  ["Mobile responsiveness", "Yes", "Yes", "Yes"],
+  ["Custom website design", "Standard", "Advanced", "Premium"],
+  ["Contact enquiry form", "Yes", "Yes", "Yes"],
+  ["LLM-powered chatbot", "No", "Yes", "Yes"],
+  ["WhatsApp lead generation", "No", "Yes", "Yes"],
+  ["Custom animations", "Basic", "Advanced", "Premium"],
+  ["Interactive 3D elements", "No", "No", "Yes"],
+  ["Dedicated SEO services", "Add-on", "Add-on", "Add-on"],
+];
+
+const pricingNotes = [
+  "Domain and hosting costs are separate.",
+  "Third-party APIs and AI usage charges are separate.",
+  "Voice calling and phone number charges are separate.",
+  "Dedicated SEO services are quoted separately.",
+  "Maintenance and ongoing support can be quoted according to requirements.",
+  "Final scope and deliverables will be confirmed before work begins.",
+];
+
+const faqs = [
+  ["Are website development charges one-time?", "The package prices cover the agreed website project scope. Payment terms and any ongoing costs are confirmed in your quotation."],
+  ["Are domain and hosting included?", "Domain and hosting costs are separate. We can discuss the requirements when defining your project scope."],
+  ["What does unlimited pages mean?", "Growth and Signature have no fixed page count in the package. The pages and deliverables are agreed in the project scope before work begins."],
+  ["Are AI chatbot API charges included?", "Third-party API and AI usage charges are separate from the website package price."],
+  ["How much does the AI Voice Calling Agent cost?", "It starts at ₹3,999. AI API usage, telephony charges and phone number costs are billed separately."],
+  ["Is SEO included in the website packages?", "Dedicated SEO is a separate paid service starting at ₹8,000. It can be included in your quotation as an add-on."],
+  ["Can I upgrade my website package later?", "You can discuss an upgrade with us. We will confirm the additional scope and quotation before work begins."],
+  ["Can you build custom software for my business?", "Yes. We scope custom applications, dashboards, integrations and AI solutions around your requirements and provide a custom quotation."],
+  ["Do you provide ongoing maintenance?", "Maintenance and ongoing support can be quoted according to your requirements."],
+];
+
+function OfferLink({ id, children, variant = "purple" }: {
+  id: PricingOfferId;
+  children: React.ReactNode;
+  variant?: "purple" | "outline" | "lime";
+}) {
   return (
-    <>
-      <section className="mx-auto max-w-7xl px-6 py-20 text-center">
-        <span className="inline-flex items-center rounded-full bg-lime text-ink px-3 py-1 text-xs font-bold uppercase tracking-wider">
-          Pricing
-        </span>
-        <h1 className="mt-4 font-display text-4xl sm:text-6xl font-bold tracking-tight max-w-3xl mx-auto">
-          Clear, one-time pricing. <span className="text-violet">Built to scale with you.</span>
-        </h1>
-        <p className="mt-5 max-w-xl mx-auto text-muted-foreground">
-          Two focused packages. Pick the one that matches where your business is right now.
-        </p>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-6 pb-8 grid lg:grid-cols-2 gap-6">
-        <PricingCard tier={tier1} />
-        <PricingCard tier={tier2} />
-      </section>
-
-      <p className="mx-auto max-w-3xl px-6 mt-6 text-center text-xs text-muted-foreground">
-        AI API usage charges (OpenAI, ElevenLabs, Vapi, Sarvam, Twilio, Exotel, etc.) are billed
-        separately based on actual usage.
-      </p>
-
-      <section className="mx-auto max-w-5xl px-6 py-24">
-        <h2 className="font-display text-3xl sm:text-4xl font-bold text-center">
-          Compare packages
-        </h2>
-        <div className="mt-10 overflow-hidden rounded-3xl border border-line bg-card">
-          <table className="w-full text-left">
-            <thead className="bg-ink text-white">
-              <tr>
-                <th className="px-6 py-4 font-semibold text-sm">Feature</th>
-                <th className="px-6 py-4 font-semibold text-sm text-center">Digital Growth</th>
-                <th className="px-6 py-4 font-semibold text-sm text-center">Complete AI</th>
-              </tr>
-            </thead>
-            <tbody>
-              {comparison.map((row, i) => (
-                <tr key={row.feature} className={i % 2 === 1 ? "bg-paper" : ""}>
-                  <td className="px-6 py-4 font-medium text-sm">{row.feature}</td>
-                  <td className="px-6 py-4 text-center">
-                    <Check on={row.t1} />
-                  </td>
-                  <td className="px-6 py-4 text-center">
-                    <Check on={row.t2} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-6 pb-24">
-        <div className="relative overflow-hidden rounded-[36px] bg-violet text-white px-8 sm:px-16 py-16 text-center">
-          <div className="absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-lime/40 blur-3xl" />
-          <div className="relative">
-            <h2 className="font-display text-3xl sm:text-5xl font-bold">Ready to start?</h2>
-            <p className="mt-4 text-white/80">
-              Free 30-min consultation to scope the right package for you.
-            </p>
-            <Link
-              to="/contact"
-              className="mt-8 inline-flex items-center gap-2 rounded-full bg-lime text-ink px-7 py-3.5 text-sm font-bold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-soft"
-            >
-              Book a free call →
-            </Link>
-          </div>
-        </div>
-      </section>
-    </>
+    <Link to="/contact" search={{ offer: id }} hash="project-brief" className={"pricing-action pricing-action-" + variant}>
+      {children} <ArrowRight aria-hidden="true" />
+    </Link>
   );
 }
 
-function PricingCard({ tier }: { tier: typeof tier1 }) {
+function PackageCard({ item, index }: { item: (typeof packages)[number]; index: number }) {
+  const ref = useSpotlight<HTMLElement>();
+  const offer = pricingOffers[item.id];
   return (
-    <div
-      className={`relative rounded-[28px] bg-card ${tier.border} p-8 sm:p-10 transition-all duration-500 hover:-translate-y-1 hover:shadow-card`}
-    >
-      <span
-        className={`absolute -top-3 left-8 inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${tier.badge.color}`}
-      >
-        {tier.badge.label}
-      </span>
-      <h3 className="font-display text-2xl sm:text-3xl font-bold">{tier.name}</h3>
-      <div className="mt-4 flex items-baseline gap-2">
-        <span className="font-display text-5xl font-bold text-violet">{tier.price}</span>
-        <span className="text-sm text-muted-foreground">one-time</span>
+    <article ref={ref} className={"pricing-card rv" + (item.id === "growth" ? " pricing-recommended" : "")} style={{ "--i": index } as React.CSSProperties}>
+      <div className="pricing-card-top">
+        <h3>{offer.name}</h3>
+        {item.id === "growth" && <span className="pricing-badge">Recommended</span>}
       </div>
-
-      <ul className="mt-8 space-y-3">
-        {tier.includes.map((it) => (
-          <li key={it} className="flex items-start gap-3 text-sm">
-            <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-lime text-ink font-bold text-xs">
-              ✓
-            </span>
-            {it}
-          </li>
-        ))}
+      <p className="pricing-price">{offer.price}</p>
+      <p className="pricing-card-description">{item.description}</p>
+      <ul className="pricing-features">
+        {item.features.map((feature) => <li key={feature}><Check aria-hidden="true" />{feature}</li>)}
+        {item.excluded.map((feature) => <li key={feature} className="pricing-excluded"><CircleMinus aria-hidden="true" /><span>{feature}<span className="pricing-sr"> — not included</span></span></li>)}
       </ul>
+      <OfferLink id={item.id} variant={item.id === "essential" ? "outline" : item.id === "signature" ? "lime" : "purple"}>Get started</OfferLink>
+    </article>
+  );
+}
 
-      <div className="mt-8 rounded-2xl bg-paper border border-line p-5">
-        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          Optional maintenance
-        </p>
-        <p className="mt-1 font-display text-2xl font-bold text-ink">{tier.maintenance.price}</p>
-        <ul className="mt-3 grid sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
-          {tier.maintenance.items.map((it) => (
-            <li key={it} className="flex items-start gap-2">
-              <span className="text-violet font-bold">·</span> {it}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <Link
-        to="/contact"
-        className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-violet text-white px-6 py-3.5 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card"
-      >
-        Get started →
-      </Link>
+function ServiceArt({ id }: { id: (typeof services)[number]["id"] }) {
+  const waveHeights = [12, 24, 17, 36, 23, 42, 29, 18, 39, 25, 43, 31, 19, 38, 26, 40, 21, 34, 15, 32, 20, 29, 16, 12];
+  if (id === "voice") return (
+    <div className="pricing-art pricing-wave" aria-hidden="true">
+      {waveHeights.map((height, i) => <i key={i} style={{ "--i": i, "--h": height + "px" } as React.CSSProperties} />)}
+    </div>
+  );
+  if (id === "seo") return (
+    <div className="pricing-art" aria-hidden="true">
+      <svg viewBox="0 0 160 62"><path className="pricing-art-grid" d="M4 14H156M4 32H156M4 50H156" /><path className="pricing-chart-line" d="M5 51L32 43L53 46L78 29L100 33L126 15L154 6" /></svg>
+    </div>
+  );
+  if (id === "automation") return (
+    <div className="pricing-art pricing-flow" aria-hidden="true"><span><Check /></span><i /><span><GitBranch /></span><i /><span><Check /></span></div>
+  );
+  return (
+    <div className="pricing-art pricing-dashboard" aria-hidden="true">
+      <div><i /><i /><i /></div><svg viewBox="0 0 130 34"><path className="pricing-chart-line" d="M2 28L22 21L39 24L57 13L76 18L98 8L126 4" /></svg>
     </div>
   );
 }
 
-function Check({ on }: { on: boolean }) {
-  return on ? (
-    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-lime text-ink font-bold text-xs">
-      ✓
-    </span>
-  ) : (
-    <span className="inline-block text-line text-lg">—</span>
+function ServiceCard({ item, index }: { item: (typeof services)[number]; index: number }) {
+  const ref = useSpotlight<HTMLElement>();
+  const offer = pricingOffers[item.id];
+  const Icon = item.icon;
+  return (
+    <article ref={ref} className="pricing-card pricing-service rv" style={{ "--i": index } as React.CSSProperties}>
+      <div className="pricing-service-head"><span className="pricing-service-icon"><Icon aria-hidden="true" /></span><ServiceArt id={item.id} /></div>
+      <h3>{offer.name}</h3>
+      <p className="pricing-service-price">{offer.price}</p>
+      <ul className="pricing-features">{item.features.map((feature) => <li key={feature}><Check aria-hidden="true" />{feature}</li>)}</ul>
+      {item.note && <p className="pricing-service-note">{item.note}</p>}
+      <OfferLink id={item.id} variant="outline">{item.action}</OfferLink>
+    </article>
+  );
+}
+
+function Pricing() {
+  const pageRef = useRef<HTMLElement>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  useReveal(pageRef);
+  useEffect(() => {
+    const art = pageRef.current?.querySelectorAll<HTMLElement>(".pricing-art");
+    if (!art || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        (entry.target as HTMLElement).dataset.visible = String(entry.isIntersecting);
+      }
+    });
+    art.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <main ref={pageRef} className="pricing-page">
+      <section className="wrap pricing-hero">
+        <span className="pricing-eyebrow">Pricing</span>
+        <h1>Big ideas.<br /><mark>Clear pricing.</mark></h1>
+        <p>From your first website to advanced AI-powered business solutions. Choose what fits your goals, and we'll build it around your business.</p>
+      </section>
+      <section className="wrap pricing-packages" aria-labelledby="website-packages">
+        <div className="pricing-section-label"><h2 id="website-packages">Website development</h2><span>Choose your package</span></div>
+        <div className="pricing-package-grid">{packages.map((item, index) => <PackageCard key={item.id} item={item} index={index} />)}</div>
+      </section>
+      <section className="wrap pricing-section">
+        <h2 className="pricing-heading">More than <mark>just websites.</mark></h2>
+        <div className="pricing-service-grid">{services.map((item, index) => <ServiceCard key={item.id} item={item} index={index} />)}</div>
+      </section>
+      <section className="wrap pricing-section">
+        <h2 className="pricing-heading">Find the right fit.</h2>
+        <div className="pricing-table-scroll" tabIndex={0} role="region" aria-label="Website package comparison">
+          <table className="pricing-table">
+            <thead><tr>{["Feature", "Essential", "Growth", "Signature"].map((name) => <th key={name} scope="col">{name}</th>)}</tr></thead>
+            <tbody>{comparison.map(([feature, ...values]) => <tr key={feature}>
+              <th scope="row">{feature}</th>
+              {values.map((value, index) => <td key={index}>{value === "Yes" ? <><Check aria-hidden="true" /><span className="pricing-sr">Yes</span></> : value === "No" ? <><X aria-hidden="true" /><span className="pricing-sr">No</span></> : value}</td>)}
+            </tr>)}</tbody>
+          </table>
+        </div>
+        <p className="pricing-footnote">*Unlimited pages are subject to the agreed project scope.</p>
+      </section>
+      <section className="wrap pricing-section">
+        <div className="pricing-transparency">
+          <h2>Transparent pricing</h2>
+          <ul>{pricingNotes.map((note) => <li key={note}><Check aria-hidden="true" />{note}</li>)}</ul>
+        </div>
+      </section>
+      <section className="wrap pricing-section">
+        <h2 className="pricing-heading">Frequently asked questions.</h2>
+        <div className="pricing-faq">{faqs.map(([question, answer], index) => (
+          <div className="pricing-faq-item" key={question}>
+            <h3><button type="button" aria-expanded={openFaq === index} aria-controls={"pricing-answer-" + index}
+              onClick={() => setOpenFaq(openFaq === index ? null : index)}>
+              {question}<ChevronDown aria-hidden="true" />
+            </button></h3>
+            <div id={"pricing-answer-" + index} className={"pricing-answer" + (openFaq === index ? " is-open" : "")} inert={openFaq !== index}>
+              <div><p>{answer}</p></div>
+            </div>
+          </div>
+        ))}</div>
+      </section>
+      <section className="pricing-final dark-section">
+        <div className="wrap pricing-final-inner">
+          <div>
+            <h2>Need something built just for you?</h2>
+            <p>Tell us what your business needs. We'll recommend the right solution, define the scope and provide a clear quotation.</p>
+          </div>
+          <div className="pricing-final-actions">
+            <Link to="/contact" className="pricing-action pricing-action-lime">Start a project <ArrowRight aria-hidden="true" /></Link>
+            <a href={whatsappLink()} target="_blank" rel="noreferrer" className="pricing-action pricing-action-light">Chat on WhatsApp <ArrowUpRight aria-hidden="true" /></a>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }

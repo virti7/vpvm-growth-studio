@@ -1,9 +1,14 @@
 import { brand } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef } from "react";
+import { ArrowRight, CalendarDays, ClipboardCheck, Tag } from "lucide-react";
 import { MagneticLink } from "@/components/vpvm/MagneticLink";
+import { ProcessProjectUpdate } from "@/components/vpvm/ProcessProjectUpdate";
 import { useRailProgress } from "@/hooks/use-scroll-effects";
+import { useReveal } from "@/hooks/use-reveal";
 import { usePrefersReducedMotion } from "@/hooks/use-viewport";
+import "@/components/vpvm/process-cta.css";
+import "@/components/vpvm/process-hero.css";
 
 export const Route = createFileRoute("/process")({
   head: () => ({
@@ -131,43 +136,38 @@ function StageIcon({ name }: { name: IconName }) {
 
 function Process() {
   const timelineRef = useRef<HTMLDivElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
   useRailProgress(timelineRef, reduced);
+  useReveal(ctaRef);
 
   return (
     <div className="vpvm-page process">
       <main>
-        <section className="proc-hero">
-          <div className="blob p1" />
-          <div className="blob p2" />
+        <section className="proc-hero proc-hero-showcase">
           <div className="wrap proc-hero-in">
-            <div>
+            <div className="proc-hero-copy">
               <span className="eyebrow">How we work</span>
               <h1 className="h1 proc-h1">
-                A clear path from <mark>idea to impact.</mark>
+                <span>A clear path from</span> <mark>idea to impact.</mark>
               </h1>
-            </div>
-            <div className="proc-hero-side">
               <p className="lede">
                 Four stages, no mystery. You always know what is happening this week, what is
                 waiting on you, and what comes next.
               </p>
-              <ol className="proc-index" aria-label="Stages at a glance">
-                {stages.map((s, i) => (
-                  <li key={s.num} className={`tone-${i % 2 === 0 ? "lime" : "lavender"}`}>
-                    <a href={`#stage-${s.num}`}>
-                      <span className="pi-dot" aria-hidden="true" />
-                      <span className="pi-num">{s.num}</span>
-                      {s.title}
-                    </a>
-                  </li>
-                ))}
-              </ol>
+              <div className="proc-hero-actions">
+                <a className="btn btn-p" href="#process-stages" onClick={(event) => {
+                  event.preventDefault();
+                  document.getElementById("process-stages")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+                }}>Explore our process <ArrowRight className="ar" aria-hidden="true" /></a>
+                <MagneticLink to="/contact" variant="g">Start a project <ArrowRight className="ar" aria-hidden="true" /></MagneticLink>
+              </div>
             </div>
+            <ProcessProjectUpdate />
           </div>
         </section>
 
-        <section className="sec proc-sec" aria-label="The four stages">
+        <section className="sec proc-sec" id="process-stages" aria-label="The four stages">
           <div className="wrap">
             <div className="timeline" ref={timelineRef}>
               <div className="tl-rail" aria-hidden="true">
@@ -205,24 +205,44 @@ function Process() {
               ))}
             </div>
 
-            <div className="proc-cta">
+          </div>
+        </section>
+
+        <section className="proc-closing" aria-labelledby="process-cta-heading">
+          <div className="wrap">
+            <div className="proc-cta dark-section" ref={ctaRef}>
               <div>
                 <span className="eyebrow">Ready when you are</span>
-                <h2 className="h2">
-                  Step one is a <em>conversation.</em>
+                <h2 className="h2" id="process-cta-heading">
+                  <span>Step one is</span> a <em>conversation.</em>
                 </h2>
                 <p className="sub">
                   Tell us what you are trying to build. We will come back with scope, timeline and a
                   fixed quote.
                 </p>
+                <div className="proc-actions">
+                  <MagneticLink to="/contact" variant="l">
+                    Start a project <ArrowRight className="ar" aria-hidden="true" />
+                  </MagneticLink>
+                  <MagneticLink to="/services" variant="o">
+                    See our services <ArrowRight className="ar" aria-hidden="true" />
+                  </MagneticLink>
+                </div>
               </div>
-              <div className="proc-actions">
-                <MagneticLink to="/contact" variant="k">
-                  Start a project
-                </MagneticLink>
-                <MagneticLink to="/services" variant="g">
-                  See our services <span className="ar">→</span>
-                </MagneticLink>
+              <div className="proc-receive">
+                <h3>What you’ll receive</h3>
+                <ul>
+                  {[
+                    { title: "Project scope", text: "A clear plan for your requirements.", Icon: ClipboardCheck },
+                    { title: "Timeline", text: "A realistic delivery schedule.", Icon: CalendarDays },
+                    { title: "Fixed quote", text: "Transparent pricing before we start.", Icon: Tag },
+                  ].map(({ title, text, Icon }, index) => (
+                    <li className="proc-receive-row rv" key={title} style={{ "--i": index } as React.CSSProperties}>
+                      <span className="proc-receive-icon"><Icon aria-hidden="true" /></span>
+                      <div><h4>{title}</h4><p>{text}</p></div>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>

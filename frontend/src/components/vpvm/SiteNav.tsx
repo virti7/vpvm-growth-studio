@@ -9,6 +9,7 @@ export const navLinks = [
   { to: "/", label: "Home" },
   { to: "/work", label: "Work" },
   { to: "/services", label: "Services" },
+  { to: "/pricing", label: "Pricing" },
   { to: "/about", label: "About" },
   { to: "/process", label: "Process" },
   { to: "/contact", label: "Contact" },

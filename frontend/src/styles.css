@@ -3659,23 +3659,6 @@
 .vpvm .tone-lavender .tl-deliv li::before {
   background: var(--violet);
 }
-.vpvm .proc-cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  align-items: end;
-  justify-content: space-between;
-  margin-top: clamp(56px, 8vw, 104px);
-  padding-top: 36px;
-  border-top: 1px solid var(--line);
-}
-.vpvm .proc-cta .h2 {
-  margin: 0.5em 0 0;
-}
-.vpvm .proc-cta .sub {
-  margin-top: 0.8em;
-  max-width: 46ch;
-}
 .vpvm .proc-actions {
   display: flex;
   flex-wrap: wrap;
@@ -4292,8 +4275,7 @@
     grid-template-columns: 1fr;
     gap: 4px;
   }
-  .vpvm .svc-cta,
-  .vpvm .proc-cta {
+  .vpvm .svc-cta {
     flex-direction: column;
     align-items: flex-start;
   }
