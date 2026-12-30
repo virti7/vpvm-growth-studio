@@ -34,7 +34,7 @@
   contain: strict;
   background: var(--ambient-base);
 }
-.ambient-light, .ambient-cursor {
+.ambient-light {
   position: absolute;
   left: 0;
   top: 0;
@@ -42,7 +42,7 @@
   height: 0;
   pointer-events: none;
 }
-.ambient-light > i, .ambient-cursor > i {
+.ambient-light > i {
   display: block;
   position: absolute;
   left: 0;
@@ -77,32 +77,6 @@
   from { transform: translate(-2%, 1%); opacity: .84; }
   to { transform: translate(3%, -3%); opacity: 1; }
 }
-.ambient-cursor > i {
-  width: clamp(310px, 35vw, 530px);
-  height: clamp(310px, 35vw, 530px);
-}
-.ambient-cursor > i::before, .ambient-cursor > i::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  pointer-events: none;
-  transition: opacity 400ms ease;
-}
-.ambient-cursor > i::before {
-  background: radial-gradient(ellipse, rgb(var(--ambient-purple-rgb) / .19), rgb(var(--ambient-purple-rgb) / .065) 38%, transparent 70%);
-  opacity: 1;
-}
-.ambient-cursor > i::after {
-  background: radial-gradient(ellipse, rgb(var(--lime-rgb) / .12), rgb(var(--lime-rgb) / .04) 38%, transparent 70%);
-  opacity: 0;
-}
-:root[data-theme="dark"] .ambient-cursor > i::before { opacity: 0; }
-:root[data-theme="dark"] .ambient-cursor > i::after { opacity: 1; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .ambient-cursor > i::before { opacity: 0; }
-  :root:not([data-theme="light"]) .ambient-cursor > i::after { opacity: 1; }
-}
 
 /* Let the shared lighting show through section surfaces. Cards remain opaque. */
 .vpvm.ambient-site :is(
@@ -135,10 +109,6 @@
   .ambient-light > i { width: 115vw; height: 75vh; }
   .ambient-light > i::before { animation-duration: 25s; }
   .ambient-gold { display: none; }
-  .ambient-cursor { display: none; }
-}
-@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
-  .ambient-cursor { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ambient-light > i::before { animation: none; }

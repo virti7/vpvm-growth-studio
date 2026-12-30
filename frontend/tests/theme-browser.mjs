@@ -85,10 +85,10 @@ try {
         await until(async () => {
           await command("Input.dispatchMouseEvent", { type: "mouseMoved", x: moveX++, y: 410 });
           await sleep(300);
-          return evaluate('Number(getComputedStyle(document.querySelector(".ambient-cursor")).opacity) > 0.5');
+          return evaluate('Number(getComputedStyle(document.querySelector(".vpvm-cursor-glow")).opacity) > 0.5');
         }, "cursor glow activation");
         const glow = await evaluate(`(() => {
-          const element = document.querySelector(".ambient-cursor > i");
+          const element = document.querySelector(".vpvm-cursor-glow > i");
           return { purple: getComputedStyle(element, "::before").opacity,
             lime: getComputedStyle(element, "::after").opacity,
             position: element.parentElement.style.transform,
@@ -100,7 +100,7 @@ try {
         assert.equal(glow.lime, theme === "dark" ? "1" : "0");
         assert.ok(glow.position && Number(glow.opacity) > 0, "cursor glow follows the pointer: " + JSON.stringify(glow));
         await command("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-        assert.equal(await evaluate('getComputedStyle(document.querySelector(".ambient-cursor")).display'), "none");
+        assert.equal(await evaluate('getComputedStyle(document.querySelector(".vpvm-cursor-glow")).display'), "none");
         await command("Emulation.setEmulatedMedia", { features: [] });
       }
       if (theme === "dark") {

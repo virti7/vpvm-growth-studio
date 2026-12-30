@@ -48,9 +48,6 @@ export function InteractiveBackground() {
   const purple = useAmbientLight();
   const lime = useAmbientLight();
   const gold = useAmbientLight();
-  const cursorX = useSpring(0, { stiffness: 55, damping: 25, mass: 1 });
-  const cursorY = useSpring(0, { stiffness: 55, damping: 25, mass: 1 });
-  const cursorOpacity = useSpring(0, { stiffness: 45, damping: 22 });
 
   useEffect(() => {
     let frame = 0;
@@ -126,45 +123,11 @@ export function InteractiveBackground() {
     };
   }, [pathname, reduced, purple, lime, gold]);
 
-  useEffect(() => {
-    if (reduced || navigator.maxTouchPoints > 0) return;
-    const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
-    let visible = false;
-    const move = (event: PointerEvent) => {
-      if (!fine.matches || event.pointerType !== "mouse") return;
-      if (visible) {
-        cursorX.set(event.clientX);
-        cursorY.set(event.clientY);
-      } else {
-        cursorX.jump(event.clientX);
-        cursorY.jump(event.clientY);
-        visible = true;
-      }
-      cursorOpacity.set(1);
-    };
-    const leave = () => { visible = false; cursorOpacity.set(0); };
-    const visibility = () => { if (document.hidden) leave(); };
-    window.addEventListener("pointermove", move, { passive: true });
-    document.documentElement.addEventListener("pointerleave", leave);
-    document.addEventListener("visibilitychange", visibility);
-    window.addEventListener("blur", leave);
-    fine.addEventListener("change", leave);
-    return () => {
-      window.removeEventListener("pointermove", move);
-      document.documentElement.removeEventListener("pointerleave", leave);
-      document.removeEventListener("visibilitychange", visibility);
-      window.removeEventListener("blur", leave);
-      fine.removeEventListener("change", leave);
-      cursorOpacity.jump(0);
-    };
-  }, [reduced, cursorX, cursorY, cursorOpacity]);
-
   return (
     <div className="interactive-background" aria-hidden="true">
       <motion.div className="ambient-light ambient-purple" style={{ x: purple.x, y: purple.y, opacity: purple.opacity }}><i /></motion.div>
       <motion.div className="ambient-light ambient-lime" style={{ x: lime.x, y: lime.y, opacity: lime.opacity }}><i /></motion.div>
       <motion.div className="ambient-light ambient-gold" style={{ x: gold.x, y: gold.y, opacity: gold.opacity }}><i /></motion.div>
-      <motion.div className="ambient-cursor" style={{ x: cursorX, y: cursorY, opacity: cursorOpacity }}><i /></motion.div>
     </div>
   );
 }
