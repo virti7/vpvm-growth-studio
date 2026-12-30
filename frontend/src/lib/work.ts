@@ -17,6 +17,8 @@ export type Project = {
   kind: ProjectKind;
   category: string;
   kicker: string;
+  demoType?: string;
+  demoUrl?: string;
   summary: string;
   /** Long-form description for the showcase card. */
   description: string;
@@ -51,68 +53,60 @@ const dir = "/work";
  */
 export const projects: Project[] = [
   {
-    slug: "mythos-fitness",
-    name: "Mythos Fitness",
-    kind: "client",
-    category: "Fitness",
-    kicker: "Client website",
-    summary: "A dark, high-energy gym site that turns visitors into trial bookings.",
-    description:
-      "A membership-driven gym website with a built-in AI Coach, facility tour, tiered plans and real client transformations.",
-    tags: ["Website", "AI chat", "Membership pricing"],
-    accent: "#E5433B",
+    slug: "gym-fitness",
+    name: "Gym & Fitness",
+    kind: "demo",
+    category: "Fitness & Wellness",
+    demoType: "Fitness Website Demo",
+    demoUrl: "/demos/fitness-studio/index.html",
+    kicker: "Website demo",
+    summary: "A modern fitness website designed to showcase gym facilities, training programmes, membership plans and an AI-powered fitness assistant, with a streamlined trial booking experience.",
+    description: "A modern fitness website designed to showcase gym facilities, training programmes, membership plans and an AI-powered fitness assistant, with a streamlined trial booking experience.",
+    tags: ["Website", "AI Chatbot", "Membership Plans", "Trial Booking"],
+    accent: "#3379ff",
     cover: {
-      src: `${dir}/mythos-fitness/01-hero.png`,
-      alt: "Mythos Fitness homepage hero with dumbbell rack background, Free Trial and WhatsApp buttons",
-      caption: "Homepage hero with dual calls to action",
+      src: `${dir}/gym-fitness/01-hero.png`,
+      alt: "Fitness Studio demo homepage with a strength training photograph and Book a Free Trial button",
+      caption: "Fitness Studio homepage and trial booking",
     },
     shots: [
       {
-        src: `${dir}/mythos-fitness/02-ai-coach.png`,
-        alt: "AI Coach chat panel open over the hero, with suggested questions about memberships and timings",
-        caption: "AI Coach panel with suggested questions and quick actions",
+        src: `${dir}/gym-fitness/02-training.png`,
+        alt: "Fitness Studio training programmes for strength, conditioning and personal coaching",
+        caption: "Training programmes",
       },
       {
-        src: `${dir}/mythos-fitness/03-facilities.png`,
-        alt: "Facilities carousel showing five zones: strength training, CrossFit arena, cardio zone, personal training, recovery and mobility",
-        caption: "Facilities carousel covering five training zones",
+        src: `${dir}/gym-fitness/03-facilities.png`,
+        alt: "Fitness Studio facilities page with a modern gym interior",
+        caption: "Studio facilities",
       },
       {
-        src: `${dir}/mythos-fitness/04-plans.png`,
-        alt: "Membership plans with monthly, quarterly and yearly toggle and Starter, Pro and Elite tiers",
-        caption: "Three membership tiers with billing-period toggle",
+        src: `${dir}/gym-fitness/04-membership.png`,
+        alt: "Fitness Studio membership options and trial enquiry action",
+        caption: "Membership and trial booking",
       },
       {
-        src: `${dir}/mythos-fitness/05-transformations.png`,
-        alt: "Before and after transformation cards for four members",
-        caption: "Before/after transformation slider cards",
+        src: `${dir}/gym-fitness/05-assistant.png`,
+        alt: "Fitness Studio AI assistant answering a sample trial booking question",
+        caption: "AI fitness assistant",
       },
     ],
-    overview:
-      "Mythos Fitness is a gym site built around one action: booking a free trial. The page opens on a full-bleed training shot, states the location, and offers a Free Trial button next to a WhatsApp shortcut.",
-    problem:
-      "A gym's homepage has to answer three questions fast and then get out of the way: what is this place, what does it cost, and how do I try it. The screenshots show the site answering all three above the fold, including a proof strip of reviews, rating, transformations and years of experience.",
-    solution:
-      "The site leads with the offer, then layers depth below it: a facility carousel for the five training zones, a plan comparison with a billing toggle, and before/after slider cards that do the social proof. An AI Coach panel sits on every page and answers questions about plans, timings and location.",
+    overview: "Fitness Studio is a fictional fitness website demonstration, bringing training information, facilities and trial enquiries into one responsive experience.",
+    problem: "Visitors need a clear way to explore training options, understand membership choices and request a trial.",
+    solution: "The demo pairs a photography-led homepage with training and facilities pages, membership information and an illustrative AI assistant conversation.",
     features: [
-      "Hero with Free Trial and WhatsApp calls to action",
-      "AI Coach chat panel with suggested questions and quick actions to plans and Google Maps",
-      "Five-zone facilities carousel with previous/next controls",
-      "Membership tiers (Starter, Pro, Elite) with Monthly / Quarterly / Yearly toggle",
-      "Before/after transformation cards",
-      "Floating WhatsApp button",
+      "Fitness studio homepage with a trial booking action",
+      "Training programme and facilities pages",
+      "Membership plan information",
+      "AI fitness assistant conversation",
+      "Responsive trial enquiry experience",
     ],
-    stack: ["To be confirmed"],
-    contribution: [
-      "Site design and build (screenshots reviewed; scope confirmed with client to be supplied)",
-      "AI Coach panel: suggested questions, quick actions, plan and location answers",
-    ],
-    status: "Built and captured.",
-    result: "To be confirmed. No verified business metrics were supplied.",
+    stack: ["Responsive web design", "Website demo"],
+    contribution: ["Fictional fitness website concept and interface design"],
+    status: "Demonstration",
+    result: "This is a fictional website demonstration. No client results or partnerships are represented.",
     productionUrl: null,
-    notes: [
-      "Reviews count, rating and transformation figures shown in the screenshots belong to the client and were not independently verified.",
-    ],
+    notes: ["Fitness Studio is an illustrative brand. The imagery and interface content are original demo assets."],
   },
   {
     slug: "pet-clinic",

@@ -81,11 +81,12 @@ function CaseStudy() {
                 </span>
                 <h1 className="vp-type-hero">{project.name}</h1>
                 <p className="case-summary">{project.summary}</p>
+                {project.demoUrl && <a className="btn btn-p" href={project.demoUrl}>Open website demo <span className="ar">→</span></a>}
               </div>
               <dl className="case-facts">
                 <div>
                   <dt>Type</dt>
-                  <dd>{project.kind === "demo" ? "Veterinary Clinic Website Demo" : kindLabel[project.kind]}</dd>
+                  <dd>{project.demoType ?? kindLabel[project.kind]}</dd>
                 </div>
                 <div>
                   <dt>Sector</dt>

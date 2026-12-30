@@ -51,7 +51,7 @@ export function WorkShowcase({ anchorRef, pageHero = false }: {
           <Heading className={pageHero ? "vp-type-hero" : "vp-type-section h2"}>
             Things we have <mark className="vp-type-marker">built and shipped.</mark>
           </Heading>
-          <p className="sub">Client websites and our own products. Scroll and the cards stack.</p>
+          <p className="sub">Client websites, products and website demos. Scroll and the cards stack.</p>
         </div>
         <MobileCarousel className="stack" label="Projects" projectAutoplay>
           {projects.map((p, n) => (

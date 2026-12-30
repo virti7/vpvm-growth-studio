@@ -26,7 +26,7 @@ try {
   server = await createServer({ server: { host: "127.0.0.1", port: 54881 }, logLevel: "error" });
   await server.listen();
   const base = `http://127.0.0.1:${server.httpServer.address().port}`;
-  browser = spawn(chrome, ["--headless=new", "--disable-gpu", "--no-first-run",
+  browser = spawn(chrome, ["--headless=new", "--disable-gpu", "--no-first-run", "--disable-breakpad", "--disable-crash-reporter",
     "--disable-background-networking", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"],
   { windowsHide: true, stdio: "ignore" });
   const port = await until(async () => Number((await readFile(path.join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0]), "browser");
@@ -55,8 +55,8 @@ try {
   await command("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await command("Page.navigate", { url: base });
   await until(() => evaluate('!!document.querySelector(".nav")'), "home");
-  const routes = ["/", "/services", "/work", "/process", "/pricing", "/about", "/contact",
-    "/work/mythos-fitness", "/work/pet-clinic", "/work/labbdhis-academy", "/work/zipdrop", "/work/skilllab"];
+  const routes = process.env.FITNESS_ONLY ? ["/work/gym-fitness"] : ["/", "/services", "/work", "/process", "/pricing", "/about", "/contact",
+    "/work/gym-fitness", "/work/pet-clinic", "/work/labbdhis-academy", "/work/zipdrop", "/work/skilllab"];
   for (const theme of ["light", "dark"]) {
     await evaluate(`localStorage.setItem("vpvm-theme", "${theme}")`);
     for (const route of routes) {
@@ -80,6 +80,11 @@ try {
       })()`);
       assert.ok(result.width <= 1440, `${route} ${theme} overflows: ${result.width}`);
       assert.ok(result.headings.length, `${route} missing headings`);
+      if (route === "/work/gym-fitness") {
+        assert.equal(await evaluate('document.querySelector("main h1").textContent'), "Gym & Fitness");
+        assert.equal(await evaluate('document.querySelector("a[href*=fitness-studio]")?.getAttribute("href")'),
+          "/demos/fitness-studio/index.html");
+      }
       assert.equal(await evaluate('!!document.querySelector(".vpvm-cursor-glow, .ambient-light")'), false,
         "Ambient splashes and cursor glow are absent");
       if (route === "/") {
@@ -104,18 +109,24 @@ try {
       }
     }
   }
+  await until(() => evaluate('document.querySelector(".nav .tgl")?.getAttribute("aria-pressed") === "true"'), "theme hydration");
   await evaluate('document.querySelector(".nav .tgl").click()');
   await until(() => evaluate('document.documentElement.dataset.theme === "light" && localStorage.getItem("vpvm-theme") === "light"'), "theme toggle");
   await command("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
   for (const theme of ["light", "dark"]) {
     await evaluate(`localStorage.setItem("vpvm-theme", "${theme}")`);
-    for (const route of ["/", "/services", "/process", "/pricing", "/about", "/contact"]) {
+    const mobileRoutes = process.env.FITNESS_ONLY ? ["/work/gym-fitness"] : ["/", "/services", "/process", "/pricing", "/about", "/contact"];
+    for (const route of mobileRoutes) {
       const url = base + route;
       await command("Page.navigate", { url });
       await until(() => evaluate(`location.href === ${JSON.stringify(url)} && document.documentElement.dataset.theme === "${theme}" && !!document.querySelector("main h1")`), `mobile ${route}`);
       assert.ok(await evaluate("document.documentElement.scrollWidth <= 390"), `${theme} ${route} mobile overflow`);
     }
   }
+  await command("Page.navigate", { url: base + "/demos/fitness-studio/index.html#trial" });
+  await until(() => evaluate('!!document.querySelector(".trial-form")'), "fitness demo trial form");
+  await evaluate(`document.querySelector('.trial-form input').value = 'Demo visitor'; document.querySelector('.trial-form').requestSubmit()`);
+  assert.ok((await evaluate('document.querySelector("#trial-status").textContent')).includes("No information was sent"));
 } finally {
   socket?.close();
   if (browser && browser.exitCode === null) {
@@ -125,6 +136,7 @@ try {
   await server?.close();
   const resolved = await realpath(profile);
   if (path.dirname(resolved) === await realpath(tmpdir()) && path.basename(resolved).startsWith("vpvm-theme-browser-")) {
-    await rm(resolved, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    try { await rm(resolved, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+    catch (error) { if (error.code !== "EBUSY" && error.code !== "EPERM") throw error; }
   }
 }

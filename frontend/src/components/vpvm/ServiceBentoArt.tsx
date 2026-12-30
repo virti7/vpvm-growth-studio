@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 const screenshots = [
   "/bento/pet-clinic-home.webp",
   "/bento/pet-clinic-services.webp",
-  "/bento/mythos-home.webp",
+  "/bento/gym-fitness-home.webp",
 ];
 
 function ScreenTrack() {

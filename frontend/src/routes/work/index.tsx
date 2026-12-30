@@ -14,7 +14,7 @@ export const Route = createFileRoute("/work/")({
       {
         name: "description",
         content:
-          "Client websites, our own products and the AI features behind them. Case studies from VPVM.",
+          "Client websites, products and original website demos from VPVM Agency.",
       },
       { property: "og:title", content: `Work - ${brand.name}` },
       {
@@ -43,7 +43,7 @@ function Work() {
                 {projects.length} projects, <mark className="vp-type-marker">published in detail.</mark>
               </h2>
               <p className="sub">
-                Each one has a full case study: the problem, what we built and what we could verify.
+                Explore project details, product features and original website demonstrations.
               </p>
             </div>
 
