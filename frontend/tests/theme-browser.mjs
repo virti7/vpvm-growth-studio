@@ -80,29 +80,11 @@ try {
       })()`);
       assert.ok(result.width <= 1440, `${route} ${theme} overflows: ${result.width}`);
       assert.ok(result.headings.length, `${route} missing headings`);
-      if (route === "/" && theme === "dark") {
-        assert.equal(await evaluate('getComputedStyle(document.querySelector(".vpvm-cursor-glow")).display'), "none", "dark cursor colour glow disabled");
-      }
-      if (route === "/" && theme === "light") {
-        let moveX = 520;
-        await until(async () => {
-          await command("Input.dispatchMouseEvent", { type: "mouseMoved", x: moveX++, y: 410 });
-          await sleep(300);
-          return evaluate('Number(getComputedStyle(document.querySelector(".vpvm-cursor-glow")).opacity) > 0.5');
-        }, "cursor glow activation");
-        const glow = await evaluate(`(() => {
-          const element = document.querySelector(".vpvm-cursor-glow > i");
-          return { purple: getComputedStyle(element, "::before").opacity,
-            position: element.parentElement.style.transform,
-            opacity: getComputedStyle(element.parentElement).opacity,
-            fine: matchMedia("(hover: hover) and (pointer: fine)").matches,
-            touchPoints: navigator.maxTouchPoints, reduced: matchMedia("(prefers-reduced-motion: reduce)").matches };
-        })()`);
-        assert.equal(glow.purple, theme === "light" ? "1" : "0");
-        assert.ok(glow.position && Number(glow.opacity) > 0, "cursor glow follows the pointer: " + JSON.stringify(glow));
-        await command("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
-        assert.equal(await evaluate('getComputedStyle(document.querySelector(".vpvm-cursor-glow")).display'), "none");
-        await command("Emulation.setEmulatedMedia", { features: [] });
+      assert.equal(await evaluate('!!document.querySelector(".vpvm-cursor-glow, .ambient-light")'), false,
+        "Ambient splashes and cursor glow are absent");
+      if (route === "/") {
+        const baseColour = await evaluate('getComputedStyle(document.querySelector(".midnight-atmosphere")).backgroundColor');
+        assert.equal(baseColour, theme === "dark" ? "rgb(5, 6, 13)" : "rgb(250, 249, 246)");
       }
       if (theme === "dark") {
         assert.equal(result.ambient, "#05060d", `${route} dark ambient background`);

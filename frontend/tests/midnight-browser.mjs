@@ -105,12 +105,12 @@ try {
       await evaluate(`localStorage.setItem('vpvm-theme','dark'); document.documentElement.dataset.theme = 'dark'`);
       await until(`(() => { const c = document.querySelector('.midnight-network'); return c.width >= c.clientWidth && c.clientWidth > 300 && c.height >= c.clientHeight; })()`);
       const dark = await evaluate(`(() => { const css = s => getComputedStyle(document.querySelector(s)); return {
-        base: css('.midnight-atmosphere').backgroundColor, glow: css('.vpvm-cursor-glow').display,
+        base: css('.midnight-atmosphere').backgroundColor, glow: !!document.querySelector('.vpvm-cursor-glow'),
         atmosphereImage: css('.midnight-atmosphere').backgroundImage,
         card: getComputedStyle(document.documentElement).getPropertyValue('--vp-dark-card').trim() }; })()`);
       assert.equal(dark.base, "rgb(5, 6, 13)");
       assert.equal(dark.atmosphereImage, "none");
-      assert.equal(dark.glow, "none");
+      assert.equal(dark.glow, false);
       assert.equal(dark.card, "#121625");
       const chrome = await evaluate(`(() => { const nav = getComputedStyle(document.querySelector('.nav'));
         const foot = getComputedStyle(document.querySelector('.foot'));
@@ -156,7 +156,16 @@ try {
         await writeFile(`${process.env.MIDNIGHT_SCREENSHOT}-${name.startsWith("Vercel") ? "production" : "dev"}.png`, Buffer.from(shot.data, "base64"));
       }
       await evaluate(`localStorage.setItem('vpvm-theme', 'light'); document.documentElement.dataset.theme = 'light'`);
-      await until(`getComputedStyle(document.querySelector('.midnight-atmosphere')).display === 'none'`);
+      await until(`getComputedStyle(document.querySelector('.midnight-atmosphere')).backgroundColor === 'rgb(250, 249, 246)'`);
+      assert.equal(await evaluate(`!!document.querySelector('.vpvm-cursor-glow, .ambient-light')`), false);
+      if (route === "/") {
+        await command("Input.dispatchMouseEvent", { type: "mouseMoved", x: 710, y: 420 });
+        await until(`(() => { const c = document.querySelector('.midnight-network');
+          const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+          for (let i=0;i<d.length;i+=4) if (d[i+3]>25 && d[i+2]>d[i]*1.4 && d[i+2]>d[i+1]*1.4) return true;
+          return false; })()`);
+        await evaluate(`window.dispatchEvent(new Event('blur'))`);
+      }
     }
     await command("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
     await evaluate(`localStorage.setItem('vpvm-theme', 'dark'); document.documentElement.dataset.theme = 'dark'`);
@@ -176,6 +185,12 @@ try {
     const mobileFirst = await evaluate(staticSample);
     await sleep(700);
     assert.notEqual(await evaluate(staticSample), mobileFirst, "Touch network animates without interaction");
+    await evaluate(`document.documentElement.dataset.theme = 'light'`);
+    await until(`(() => { const c = document.querySelector('.midnight-network');
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      for (let i=0;i<d.length;i+=4) if (d[i+3]>25 && d[i+2]>d[i]*1.4 && d[i+2]>d[i+1]*1.4) return true;
+      return false; })()`);
+    await evaluate(`document.documentElement.dataset.theme = 'dark'`);
     await command("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
     await sleep(250);
     assert.equal(await evaluate(staticSample), 0, "Reduced motion removes mobile animation");

@@ -15,7 +15,7 @@ type MobileCluster = {
   vertices: { angle: number; reach: number; phase: number }[];
 };
 
-const spacing = 36; // Matches the disconnected CSS dot texture.
+const spacing = 36; // Invisible anchor spacing for the cursor network.
 const radius = 115;
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 const keyFor = (col: number, row: number) => `${col},${row}`;
@@ -42,8 +42,8 @@ export function MidnightNetwork() {
     let motionX = 0, motionY = 0;
     let bounds: Bounds | null = null;
     let frame = 0, lastTime = 0, width = 0, height = 0, needsConnection = false;
-    const enabled = () => document.documentElement.dataset.theme === "dark"
-      && !document.hidden && !reduced.matches && !coarse.matches;
+    let lightMode = true;
+    const enabled = () => !document.hidden && !reduced.matches && !coarse.matches;
 
     const clear = () => {
       if (bounds) ctx.clearRect(bounds.x, bounds.y, bounds.w, bounds.h);
@@ -179,7 +179,7 @@ export function MidnightNetwork() {
         if (target === 0 && edge.opacity < .008) { edges.delete(id); continue; }
         if (Math.abs(target - edge.opacity) > .008) settling = true;
         const end = edge.b || edge.end;
-        ctx.strokeStyle = `rgba(208,255,53,${edge.opacity * .65})`;
+        ctx.strokeStyle = `rgba(${lightMode ? "112,53,212" : "208,255,53"},${edge.opacity * (lightMode ? .45 : .65)})`;
         ctx.beginPath(); ctx.moveTo(edge.a.x, edge.a.y); ctx.lineTo(end.x, end.y); ctx.stroke();
         include(edge.a); include(end);
       }
@@ -213,7 +213,7 @@ export function MidnightNetwork() {
     };
     const mobileTick = (now: number) => {
       frame = 0;
-      if (document.hidden || document.documentElement.dataset.theme !== "dark" || reduced.matches || !coarse.matches) {
+      if (document.hidden || reduced.matches || !coarse.matches) {
         reset(); return;
       }
       const dt = lastTime ? Math.min(.12, (now - lastTime) / 1000) : 0;
@@ -227,7 +227,7 @@ export function MidnightNetwork() {
           cluster = spawnMobile(); mobileClusters[i] = cluster;
         }
         const fade = Math.min(1, cluster.age / 4, (cluster.life - cluster.age) / 4);
-        const opacity = fade * fade * (3 - 2 * fade) * .65 * .3625;
+        const opacity = fade * fade * (3 - 2 * fade) * .65 * .3625 * (lightMode ? 1.35 : 1);
         const t = cluster.age;
         const points = cluster.vertices.map(v => {
           const angle = v.angle + Math.sin(t * .22 + v.phase) * .15;
@@ -236,7 +236,7 @@ export function MidnightNetwork() {
             y: cluster.y + Math.cos(t * .19 + cluster.phase) * 5 + Math.sin(angle) * reach };
         });
         ctx.lineWidth = .85; ctx.lineCap = "round";
-        ctx.strokeStyle = `rgba(208,255,53,${opacity})`;
+        ctx.strokeStyle = `rgba(${lightMode ? "112,53,212" : "208,255,53"},${opacity})`;
         ctx.beginPath();
         points.forEach((p, index) => {
           const next = points[(index + 1) % points.length];
@@ -246,7 +246,7 @@ export function MidnightNetwork() {
           ctx.moveTo(points[0].x, points[0].y); ctx.lineTo(points[2].x, points[2].y);
         }
         ctx.stroke();
-        ctx.fillStyle = `rgba(208,255,53,${opacity * 1.18})`;
+        ctx.fillStyle = `rgba(${lightMode ? "112,53,212" : "208,255,53"},${opacity * 1.18})`;
         ctx.beginPath();
         for (const p of points) { ctx.moveTo(p.x + .9, p.y); ctx.arc(p.x, p.y, .9, 0, Math.PI * 2); }
         ctx.fill();
@@ -269,7 +269,8 @@ export function MidnightNetwork() {
     const sync = () => {
       reset();
       wanted.clear();
-      if (document.hidden || document.documentElement.dataset.theme !== "dark" || reduced.matches) return;
+      lightMode = document.documentElement.dataset.theme !== "dark";
+      if (document.hidden || reduced.matches) return;
       size();
       if (coarse.matches && width > 0 && height > 0) {
         const count = width >= 600 ? 3 : 4;

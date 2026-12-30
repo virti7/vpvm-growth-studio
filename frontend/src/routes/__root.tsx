@@ -19,8 +19,6 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteNav } from "../components/vpvm/SiteNav";
 import { FooterBand } from "../components/vpvm/FooterBand";
 import { InteractiveBackground } from "../components/vpvm/InteractiveBackground";
-import { CursorGlow } from "../components/vpvm/CursorGlow";
-import { DarkSectionLighting } from "../components/vpvm/DarkSectionLighting";
 import { GlobalCursor } from "../components/vpvm/GlobalCursor";
 import { brand } from "../lib/brand";
 
@@ -151,14 +149,12 @@ function RootComponent() {
       <GlobalCursor />
       <div className="vpvm ambient-site">
         <InteractiveBackground />
-        <DarkSectionLighting />
         <SiteNav />
         <main>
           <Outlet />
         </main>
         <FooterBand />
       </div>
-      <CursorGlow />
     </QueryClientProvider>
   );
 }

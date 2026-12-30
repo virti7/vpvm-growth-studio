@@ -1,28 +1,14 @@
 .vpvm.ambient-site {
   --ambient-base: #faf9f6;
-  --ambient-purple-rgb: 113 56 217;
-  --ambient-lime-rgb: var(--lime-rgb);
-  --ambient-gold-rgb: var(--lime-rgb);
-  --ambient-purple-alpha: .17;
-  --ambient-lime-alpha: .22;
-  --ambient-gold-alpha: .19;
   isolation: isolate;
   background: var(--ambient-base);
 }
 
 :root[data-theme="dark"] .vpvm.ambient-site {
-  --ambient-base: #151515;
-  --ambient-purple-alpha: .15;
-  --ambient-lime-alpha: .065;
-  --ambient-gold-alpha: .07;
+  --ambient-base: #05060d;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .vpvm.ambient-site {
-    --ambient-base: #151515;
-    --ambient-purple-alpha: .15;
-    --ambient-lime-alpha: .065;
-    --ambient-gold-alpha: .07;
-  }
+  :root:not([data-theme="light"]) .vpvm.ambient-site { --ambient-base: #05060d; }
 }
 
 .interactive-background {
@@ -34,51 +20,8 @@
   contain: strict;
   background: var(--ambient-base);
 }
-.ambient-light {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-.ambient-light > i {
-  display: block;
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-.ambient-light > i {
-  width: min(90vw, 1100px);
-  height: min(105vh, 900px);
-}
-.ambient-light > i::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  animation: ambient-drift 20s ease-in-out infinite alternate;
-}
-.ambient-purple > i::before {
-  background: radial-gradient(ellipse, rgb(var(--ambient-purple-rgb) / var(--ambient-purple-alpha)), transparent 68%);
-}
-.ambient-lime > i::before {
-  background: radial-gradient(ellipse, rgb(var(--ambient-lime-rgb) / var(--ambient-lime-alpha)), transparent 68%);
-  animation-duration: 24s;
-  animation-direction: alternate-reverse;
-}
-.ambient-gold > i::before {
-  background: radial-gradient(ellipse, rgb(var(--ambient-gold-rgb) / var(--ambient-gold-alpha)), transparent 67%);
-  animation-duration: 22s;
-  animation-delay: -8s;
-}
-@keyframes ambient-drift {
-  from { transform: translate(-2%, 1%); opacity: .84; }
-  to { transform: translate(3%, -3%); opacity: 1; }
-}
 
-/* Let the shared lighting show through section surfaces. Cards remain opaque. */
+/* Keep the shared canvas visible behind regular page sections. */
 .vpvm.ambient-site :is(
   section.home-hero, section.demo, section.bento-services, section.process-showcase,
   section.proof-redesign, section.story, section.why, section.about-hero,
@@ -89,8 +32,19 @@
   background: transparent;
 }
 .vpvm.ambient-site :is(.svc-hero, .proc-hero, .about-hero, .contact-page-sec) > .blob,
-.vpvm.ambient-site .case-glow {
-  display: none;
+.vpvm.ambient-site .case-glow { display: none; }
+
+/* Solid navigation keeps the network behind the page content. */
+:root:not([data-theme="dark"]) .vpvm.ambient-site .nav,
+:root:not([data-theme="dark"]) .vpvm.ambient-site .mobile-links {
+  background: #faf9f6;
+}
+:root:not([data-theme="dark"]) .vpvm.ambient-site .proc-hero.proc-hero-showcase {
+  background: transparent;
+}
+:root:not([data-theme="dark"]) .vpvm.ambient-site .dark-section::before,
+:root:not([data-theme="dark"]) .vpvm.ambient-site .dark-section::after {
+  content: none;
 }
 
 /* The service section's original light surface used fixed dark heading colours. */
@@ -103,13 +57,4 @@
   :root:not([data-theme="light"]) .vpvm.ambient-site .bento-intro p { color: var(--gray-muted); }
   :root:not([data-theme="light"]) .vpvm.ambient-site .bento-intro a,
   :root:not([data-theme="light"]) .vpvm.ambient-site .bento-heading .h2 em { color: #bd9cff; }
-}
-
-@media (max-width: 760px) {
-  .ambient-light > i { width: 115vw; height: 75vh; }
-  .ambient-light > i::before { animation-duration: 25s; }
-  .ambient-gold { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ambient-light > i::before { animation: none; }
 }

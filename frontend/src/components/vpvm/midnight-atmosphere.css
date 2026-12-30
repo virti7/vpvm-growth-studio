@@ -1,14 +1,11 @@
-.midnight-atmosphere { display: none; }
-
-:root[data-theme="dark"] .midnight-atmosphere {
-  display: block;
+.midnight-atmosphere {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #05060d;
+  background: #faf9f6;
   pointer-events: none;
 }
-:root[data-theme="dark"] .interactive-background .ambient-light { display: none; }
+:root[data-theme="dark"] .midnight-atmosphere { background: #05060d; }
 .midnight-network {
   position: absolute;
   inset: 0;
