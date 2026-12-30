@@ -9,14 +9,6 @@
   pointer-events: none;
 }
 :root[data-theme="dark"] .interactive-background .ambient-light { display: none; }
-.midnight-atmosphere::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle, rgb(167 139 250 / .12) .8px, transparent 1.2px);
-  background-size: 36px 36px;
-  pointer-events: none;
-}
 .midnight-network {
   position: absolute;
   inset: 0;
