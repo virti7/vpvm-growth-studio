@@ -2,6 +2,7 @@
    The repeated .vpvm scope wins over route styles loaded after the root stylesheet. */
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --vp-dark-page: #101b35;
   --vp-dark-base: #0d1020;
   --vp-dark-section: #13182b;
   --vp-dark-card: #1a2035;
@@ -50,7 +51,7 @@
 }
 
 :root[data-theme="dark"] .vpvm.vpvm.ambient-site {
-  --ambient-base: var(--vp-dark-base);
+  --ambient-base: var(--vp-dark-page);
   --ambient-purple-rgb: 112 65 207;
   --ambient-purple-alpha: .14;
   --ambient-lime-alpha: .055;
@@ -58,7 +59,7 @@
   background:
     radial-gradient(ellipse at 16% 76%, rgb(112 65 207 / .09), transparent 57%),
     radial-gradient(ellipse at 83% 24%, rgb(208 255 53 / .035), transparent 48%),
-    var(--vp-dark-base);
+    var(--vp-dark-page);
   background-attachment: fixed;
 }
 :root[data-theme="dark"] .vpvm.vpvm .interactive-background { background: transparent; }
@@ -79,7 +80,7 @@
 }
 
 :root[data-theme="dark"] .vpvm.vpvm .nav {
-  background: var(--vp-dark-base);
+  background: var(--vp-dark-page);
   border-color: var(--line);
   color: var(--ink);
 }
@@ -330,3 +331,15 @@
   --focus-stroke: var(--lime);
   --focus-dot: var(--ink);
 }
+
+/* Page sections share the fixed ambient canvas; nested UI retains its own surfaces. */
+:root[data-theme="dark"] .vpvm.vpvm.ambient-site main section:not(section section),
+:root[data-theme="dark"] .vpvm.vpvm.ambient-site main .dark-section {
+  background: transparent !important;
+}
+:root[data-theme="dark"] .vpvm.vpvm.ambient-site .dark-section::before,
+:root[data-theme="dark"] .vpvm.vpvm.ambient-site .dark-section::after {
+  /* The shared canvas supplies the ambient lights in dark mode. */
+  opacity: 0;
+}
+:root[data-theme="dark"] .vpvm.vpvm .foot { --foot-bg: transparent; }

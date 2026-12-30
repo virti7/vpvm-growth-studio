@@ -74,7 +74,9 @@ try {
           .filter(e => { const c = css(e).backgroundColor.match(/[\\d.]+/g); return c && c.length >= 3 && +c[0] > 210 && +c[1] > 210 && +c[2] > 210; })
           .map(e => e.className);
         const ambient = css(document.querySelector(".ambient-site")).getPropertyValue("--ambient-base").trim();
-        return { width: document.documentElement.scrollWidth, headings, lightSurfaces, ambient };
+        const sectionSurfaces = [...document.querySelectorAll("main section:not(section section), main .dark-section")]
+          .map(e => ({ name: e.className, color: css(e).backgroundColor, image: css(e).backgroundImage }));
+        return { width: document.documentElement.scrollWidth, headings, lightSurfaces, ambient, sectionSurfaces };
       })()`);
       assert.ok(result.width <= 1440, `${route} ${theme} overflows: ${result.width}`);
       assert.ok(result.headings.length, `${route} missing headings`);
@@ -102,7 +104,11 @@ try {
         await command("Emulation.setEmulatedMedia", { features: [] });
       }
       if (theme === "dark") {
-        assert.equal(result.ambient, "#0d1020", `${route} dark ambient background`);
+        assert.equal(result.ambient, "#101b35", `${route} dark ambient background`);
+        for (const surface of result.sectionSurfaces) {
+          assert.equal(surface.color, "rgba(0, 0, 0, 0)", `${route} ${surface.name} section colour`);
+          assert.equal(surface.image, "none", `${route} ${surface.name} section image`);
+        }
         assert.deepEqual(result.lightSurfaces, [], `${route} bright surfaces`);
         for (const heading of result.headings) {
           if (heading.marker) assert.equal(heading.marker, "rgb(208, 255, 53)", `${route} marker`);
