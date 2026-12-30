@@ -1,0 +1,332 @@
+/* Dark surfaces share one palette. Light-mode component styles remain unchanged.
+   The repeated .vpvm scope wins over route styles loaded after the root stylesheet. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --vp-dark-base: #0d1020;
+  --vp-dark-section: #13182b;
+  --vp-dark-card: #1a2035;
+  --vp-dark-elevated: #22283d;
+  --vp-dark-line: #30374d;
+  --vp-dark-ink: #e9eaf2;
+  --vp-dark-muted: #b4b8ca;
+  --vp-dark-lavender: #ac91ff;
+  --vp-dark-purple: #7041cf;
+  --vp-dark-lime: #d0ff35;
+  --vp-dark-purple-surface: #302448;
+  --bg: var(--vp-dark-base);
+  --bg2: var(--vp-dark-section);
+  --paper: var(--vp-dark-base);
+  --card: var(--vp-dark-card);
+  --ink: var(--vp-dark-ink);
+  --gray-muted: var(--vp-dark-muted);
+  --line: var(--vp-dark-line);
+  --violet: var(--vp-dark-lavender);
+  --violet-fill: var(--vp-dark-purple);
+  --violet-soft: var(--vp-dark-purple-surface);
+  --lime: var(--vp-dark-lime);
+  --lime-rgb: 208 255 53;
+  --on-lime: var(--vp-dark-base);
+  --night: var(--vp-dark-section);
+  --on-night: var(--vp-dark-ink);
+  --night-muted: var(--vp-dark-muted);
+  --night-line: var(--vp-dark-line);
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --popover: var(--vp-dark-elevated);
+  --popover-foreground: var(--ink);
+  --primary: var(--violet-fill);
+  --primary-foreground: white;
+  --secondary: var(--bg2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--bg2);
+  --muted-foreground: var(--gray-muted);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--violet);
+  --vp-type-heading-ink: var(--vp-dark-ink);
+  --vp-type-copy-ink: var(--vp-dark-muted);
+  --vp-type-marker: transparent;
+}
+
+:root[data-theme="dark"] .vpvm.vpvm.ambient-site {
+  --ambient-base: var(--vp-dark-base);
+  --ambient-purple-rgb: 112 65 207;
+  --ambient-purple-alpha: .14;
+  --ambient-lime-alpha: .055;
+  --ambient-gold-alpha: .045;
+  background:
+    radial-gradient(ellipse at 16% 76%, rgb(112 65 207 / .09), transparent 57%),
+    radial-gradient(ellipse at 83% 24%, rgb(208 255 53 / .035), transparent 48%),
+    var(--vp-dark-base);
+  background-attachment: fixed;
+}
+:root[data-theme="dark"] .vpvm.vpvm .interactive-background { background: transparent; }
+
+/* The marker is a light-surface treatment. In dark mode emphasis is text. */
+:root[data-theme="dark"] .vpvm.vpvm :is(h1, h2, h3, .h1, .h2) :is(.vp-type-marker, em, .violet),
+:root[data-theme="dark"] .vpvm.vpvm .bento-heading .h2 em {
+  color: var(--lime) !important;
+  background: none !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  animation: none !important;
+}
+:root[data-theme="dark"] .vpvm.vpvm :is(h1, h2, h3, .h1, .h2) :is(.vp-type-marker, em, .violet)::before,
+:root[data-theme="dark"] .vpvm.vpvm :is(h1, h2, h3, .h1, .h2) :is(.vp-type-marker, em, .violet)::after {
+  content: none !important;
+  animation: none !important;
+}
+
+:root[data-theme="dark"] .vpvm.vpvm .nav {
+  background: var(--vp-dark-base);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .vpvm.vpvm .nav :is(.links a, .mobile-links a) { color: var(--gray-muted); }
+:root[data-theme="dark"] .vpvm.vpvm .nav :is(.links a.act, .mobile-links a.act, .links a:hover, .mobile-links a:hover) { color: var(--ink); }
+:root[data-theme="dark"] .vpvm.vpvm .mobile-links { background: var(--card); border-color: var(--line); }
+:root[data-theme="dark"] .vpvm.vpvm .foot {
+  --foot-bg: var(--vp-dark-section);
+  --foot-text: var(--ink);
+  --foot-muted: var(--gray-muted);
+  --foot-line: var(--line);
+  --foot-accent: var(--violet);
+}
+
+:root[data-theme="dark"] .vpvm.vpvm .home-hero {
+  --hero-ink: var(--ink);
+  --hero-muted: var(--gray-muted);
+  --hero-line: var(--line);
+  --hero-purple: var(--vp-dark-purple);
+}
+:root[data-theme="dark"] .vpvm.vpvm .home-hero-availability {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .vpvm.vpvm .home-hero-stats dd { color: var(--violet); }
+
+/* Keep the showcase's geometry and animation intact; recolor its UI chrome. */
+:root[data-theme="dark"] .vpvm.vpvm .eco {
+  --eco-ink: var(--ink);
+  --eco-muted: var(--gray-muted);
+  --eco-purple: var(--violet);
+  --eco-lavender: #625889;
+}
+:root[data-theme="dark"] .vpvm.vpvm .eco-window {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: 0 8px 22px rgb(0 0 0 / .18);
+}
+:root[data-theme="dark"] .vpvm.vpvm :is(.eco-browser-bar, .eco-web-screen, .eco-mini-scroll, .eco-mini-section) {
+  background: var(--card);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .vpvm.vpvm :is(.eco-address, .eco-mini-hero, .eco-mini-about, .eco-mini-service-grid > div, .eco-mini-field) {
+  background: var(--vp-dark-elevated);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .vpvm.vpvm .eco-mini-nav { border-color: var(--line); }
+:root[data-theme="dark"] .vpvm.vpvm :is(.eco-mini-nav-links, .eco-mini-intro, .eco-mini-service-grid span, .eco-mini-about > div > span:last-child, .eco-mini-placeholder) {
+  color: var(--gray-muted);
+}
+:root[data-theme="dark"] .vpvm.vpvm .eco-mini-value { color: var(--ink); }
+:root[data-theme="dark"] .vpvm.vpvm :is(.eco-mini-eyebrow, .eco-mini-service-grid svg) { color: var(--violet); }
+:root[data-theme="dark"] .vpvm.vpvm :is(.eco-mini-brand > span, .eco-mini-nav-cta, .eco-mini-cta) { background: var(--violet-fill); color: white; }
+:root[data-theme="dark"] .vpvm.vpvm .eco-mini-submit[data-sent="true"] { background: var(--lime); color: var(--on-lime); }
+:root[data-theme="dark"] .vpvm.vpvm .eco-voice { background: var(--vp-dark-section); }
+:root[data-theme="dark"] .vpvm.vpvm .eco-tile {
+  background: color-mix(in srgb, var(--lime) calc(var(--done) * 100%), var(--card));
+  color: color-mix(in srgb, var(--on-lime) calc(var(--done) * 100%), var(--violet));
+  border-color: var(--line);
+}
+
+/* Page-specific demonstrations use the same surfaces as the shared cards. */
+:root[data-theme="dark"] .vpvm.vpvm .process-showcase {
+  --process-bg: var(--vp-dark-section);
+  --process-ink: var(--ink);
+  --process-muted: var(--gray-muted);
+  --process-border: var(--line);
+  --process-track: var(--line);
+  --process-purple: var(--violet);
+  --process-visual: var(--vp-dark-elevated);
+  --process-art-ink: var(--ink);
+  --process-art-muted: var(--gray-muted);
+  --process-art-purple: var(--violet);
+  --process-art-border: var(--line);
+  --process-art-surface: var(--card);
+}
+:root[data-theme="dark"] .vpvm.vpvm .process-visual svg rect[fill="#fff"],
+:root[data-theme="dark"] .vpvm.vpvm .process-visual svg rect[fill="#f6f4f8"] {
+  fill: var(--card);
+}
+:root[data-theme="dark"] .vpvm.vpvm .process-visual svg rect[fill="#e9e3f3"],
+:root[data-theme="dark"] .vpvm.vpvm .process-visual svg rect[fill="#eee6fc"],
+:root[data-theme="dark"] .vpvm.vpvm .process-visual svg rect[fill="#e9e3db"] {
+  fill: var(--vp-dark-purple-surface);
+}
+:root[data-theme="dark"] .vpvm.vpvm .process-visual svg circle[fill="#e0f2e6"] { fill: var(--vp-dark-purple-surface); }
+:root[data-theme="dark"] .vpvm.vpvm .process-visual svg :is(text[fill="#267047"], text[fill="#124e40"]) { fill: var(--lime); }
+:root[data-theme="dark"] .vpvm.vpvm .process-visual svg path[stroke="#267047"] { stroke: var(--lime); }
+:root[data-theme="dark"] .vpvm.vpvm .process-visual .process-design-arrow :is(circle, path) { stroke: var(--on-lime); }
+:root[data-theme="dark"] .vpvm.vpvm .proc-update {
+  --update-surface: var(--card);
+  --update-text: var(--ink);
+  --update-muted: var(--gray-muted);
+  --update-line: var(--line);
+  --update-soft: var(--vp-dark-elevated);
+  --update-purple: var(--violet);
+}
+:root[data-theme="dark"] .vpvm.vpvm :is(.proc-browser, .proc-mini-site, .proc-browser-bar) {
+  background: var(--vp-dark-elevated);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .vpvm.vpvm :is(.proc-browser-bar span, .proc-mini-nav span) { color: var(--gray-muted); }
+:root[data-theme="dark"] .vpvm.vpvm .proc-mini-hero > div { color: #191527; }
+:root[data-theme="dark"] .vpvm.vpvm .proc-mini-projects { background: var(--card); color: var(--ink); }
+:root[data-theme="dark"] .vpvm.vpvm .proc-mini-projects i { background: var(--vp-dark-purple-surface); }
+:root[data-theme="dark"] .vpvm.vpvm .service-explorer {
+  --sp-surface: var(--card);
+  --sp-ink: var(--ink);
+  --sp-muted: var(--gray-muted);
+  --sp-line: var(--line);
+  --sp-soft: var(--vp-dark-purple-surface);
+  --sp-purple: var(--violet);
+  --vp-type-heading-ink: var(--ink);
+}
+:root[data-theme="dark"] .vpvm.vpvm :is(.sp-ui, .sp-browser, .sp-phone) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .vpvm.vpvm :is(.sp-browser-bar, .sp-browser-bar span, .sp-web-hero, .sp-web-services span, .sp-icon, .sp-bubble, .sp-road-step, .sp-dash-nav, .sp-dash-stats span) {
+  background: var(--vp-dark-elevated);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .vpvm.vpvm .sp-customer { background: var(--violet-fill); color: white; }
+:root[data-theme="dark"] .vpvm.vpvm :is(.sp-icon, .sp-web-hero small, .sp-web-services svg, .sp-road-step svg, .sp-road-step small, .sp-dash-nav svg) { color: var(--violet); }
+:root[data-theme="dark"] .vpvm.vpvm .story-workspace {
+  --story-surface: var(--card);
+  --story-ink: var(--ink);
+  --story-muted: var(--gray-muted);
+  --story-line: var(--line);
+  --story-soft: var(--vp-dark-elevated);
+  --story-purple: var(--violet);
+}
+:root[data-theme="dark"] .vpvm.vpvm :is(.story-browser, .story-browser-bar, .story-browser-scroll, .story-mini-about, .story-mini-contact) {
+  background: var(--vp-dark-elevated);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .vpvm.vpvm :is(.story-browser-bar span, .story-mini-site small, .story-mini-hero-copy span, .story-mini-site p, .story-mini-projects span) {
+  color: var(--gray-muted);
+}
+:root[data-theme="dark"] .vpvm.vpvm .story-mini-nav { border-color: var(--line); }
+:root[data-theme="dark"] .vpvm.vpvm .story-mini-contact span { border-color: var(--line); }
+
+:root[data-theme="dark"] .vpvm.vpvm.ambient-site .dark-section.dark-section {
+  background: var(--vp-dark-section);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .vpvm.vpvm .home-contact.dark-section { background: var(--contact-bg); }
+:root[data-theme="dark"] .vpvm.vpvm .dark-section .sub { color: var(--gray-muted); }
+
+:root[data-theme="dark"] .vpvm.vpvm :is(.bento-services, .bento-card) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .vpvm.vpvm .bento-card:hover { border-color: var(--violet); }
+:root[data-theme="dark"] .vpvm.vpvm :is(.bento-copy h3, .bento-heading .h2) { color: var(--ink); }
+:root[data-theme="dark"] .vpvm.vpvm :is(.bento-copy p, .bento-automation .bento-copy p, .bento-intro p) { color: var(--gray-muted); }
+:root[data-theme="dark"] .vpvm.vpvm :is(.bento-arrow, .bento-intro a) { color: var(--violet); }
+:root[data-theme="dark"] .vpvm.vpvm :is(.sv6, .sv6.tone-lime, .sv6.tone-lavender, .why-card, .why-tile) {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .vpvm.vpvm :is(.sv6, .why-tile):hover { border-color: var(--violet); }
+:root[data-theme="dark"] .vpvm.vpvm :is(.sv6-title, .sv6-outcome, .why-tile h3) { color: var(--ink) !important; }
+:root[data-theme="dark"] .vpvm.vpvm :is(.sv6-desc, .sv6-deliv, .why-tile p) { color: var(--gray-muted); }
+:root[data-theme="dark"] .vpvm.vpvm :is(.sv6-art, .why-icon) { background: var(--vp-dark-purple-surface); color: var(--violet); }
+:root[data-theme="dark"] .vpvm.vpvm .proof-redesign {
+  --proof-card: var(--vp-dark-section);
+  --proof-purple: var(--violet);
+  --proof-border: var(--line);
+}
+:root[data-theme="dark"] .vpvm.vpvm .proof-card,
+:root[data-theme="dark"] .vpvm.vpvm .proof-card-wrap:first-child .proof-card {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .vpvm.vpvm .proof-card:hover,
+:root[data-theme="dark"] .vpvm.vpvm .proof-card[aria-expanded="true"] { border-color: var(--violet); }
+:root[data-theme="dark"] .vpvm.vpvm .proof-client { background: var(--vp-dark-elevated); color: var(--ink); }
+
+/* Chat bubbles and confirmation states remain distinct on dark surfaces. */
+:root[data-theme="dark"] .vpvm.vpvm .phone { background: var(--card); border-color: var(--line); }
+:root[data-theme="dark"] .vpvm.vpvm :is(.demo .m.in, .typing) { background: var(--vp-dark-purple-surface); color: var(--ink); }
+:root[data-theme="dark"] .vpvm.vpvm .m.out { background: var(--violet-fill); color: white; }
+:root[data-theme="dark"] .vpvm.vpvm .lead { background: var(--vp-dark-elevated); border-color: var(--line); }
+
+:root[data-theme="dark"] .vpvm.vpvm .home-contact {
+  --contact-bg: var(--vp-dark-section);
+  --contact-card: var(--card);
+  --contact-field: var(--vp-dark-base);
+  --contact-text: var(--ink);
+  --contact-muted: var(--gray-muted);
+  --contact-line: var(--line);
+  --contact-purple: var(--violet);
+}
+:root[data-theme="dark"] .vpvm.vpvm .contact-page-sec {
+  --contact-text: var(--ink);
+}
+:root[data-theme="dark"] .vpvm.vpvm :is(.cb-field, .contact-page-redesign .cb-field, .home-brief-fields input, .home-brief-fields textarea, .home-brief-fields select) {
+  background: var(--vp-dark-base);
+  border-color: var(--line);
+  color: var(--ink);
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .vpvm.vpvm :is(.cb-field, .home-brief-fields input, .home-brief-fields textarea, .home-brief-fields select):focus {
+  border-color: var(--violet);
+}
+:root[data-theme="dark"] .vpvm.vpvm :is(.cb-field, .home-brief-fields input, .home-brief-fields textarea)::placeholder { color: var(--gray-muted); }
+:root[data-theme="dark"] .vpvm.vpvm :is(.cp-service-chip[aria-pressed="true"], .home-brief-services button[aria-pressed="true"]) {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--on-lime);
+}
+:root[data-theme="dark"] .vpvm.vpvm .home-brief-services button[aria-pressed="true"] { color: var(--on-lime); }
+:root[data-theme="dark"] .vpvm.vpvm .contact-page-redesign .contact-page-form { background: var(--card); }
+
+/* Shared action and focus treatments retain the existing interaction geometry. */
+:root[data-theme="dark"] .vpvm.vpvm :is(.btn-l, .btn-k, .btn-p, .home-hero-primary, .service-hero-primary, .home-brief-primary, .cp-submit, .pricing-action-lime) {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--on-lime);
+  box-shadow: none;
+}
+:root[data-theme="dark"] .vpvm.vpvm :is(.btn-l, .btn-k, .btn-p, .home-hero-primary, .service-hero-primary, .home-brief-primary, .cp-submit, .pricing-action-lime):hover {
+  background: var(--violet-fill);
+  border-color: var(--violet-fill);
+  color: white;
+}
+:root[data-theme="dark"] .vpvm.vpvm :is(.btn-o, .btn-g, .home-hero-secondary, .service-hero-secondary, .home-contact-outline) {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .vpvm.vpvm :is(.btn-o, .btn-g, .home-hero-secondary, .service-hero-secondary, .home-contact-outline):hover {
+  border-color: var(--violet);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .vpvm.vpvm :focus-visible { outline-color: var(--violet); }
+:root[data-theme="dark"] .vpvm-global-cursor[data-tone="dark"] {
+  --focus-stroke: var(--lime);
+  --focus-dot: var(--ink);
+}

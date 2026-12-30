@@ -1,11 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
 
-const ink = "#29262d";
-const purple = "#7138d9";
-const muted = "#686371";
-const border = "#d7d2c9";
+const ink = "var(--process-art-ink, #29262d)";
+const purple = "var(--process-art-purple, #7138d9)";
+const muted = "var(--process-art-muted, #686371)";
+const border = "var(--process-art-border, #d7d2c9)";
 const lime = "var(--lime)";
-const surface = "#fffdf8";
+const surface = "var(--process-art-surface, #fffdf8)";
 
 function Frame({ children }: { children: ReactNode }) {
   return <svg viewBox="0 0 560 370" fill="none" focusable="false">{children}</svg>;

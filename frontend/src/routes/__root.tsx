@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import brandCss from "../brand.css?url";
 import typographyCss from "../typography.css?url";
 import pageHeroSizingCss from "../page-hero-sizing.css?url";
+import darkThemeCss from "../dark-theme.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteNav } from "../components/vpvm/SiteNav";
 import { FooterBand } from "../components/vpvm/FooterBand";
@@ -111,7 +112,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       { rel: "stylesheet", href: brandCss },
       { rel: "stylesheet", href: typographyCss },
-        { rel: "stylesheet", href: pageHeroSizingCss },
+      { rel: "stylesheet", href: pageHeroSizingCss },
+      { rel: "stylesheet", href: darkThemeCss },
     ],
   }),
   shellComponent: RootShell,
@@ -124,10 +126,12 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: `try {
-          var theme = localStorage.getItem("vpvm-theme");
+        <script dangerouslySetInnerHTML={{ __html: `(function () {
+          var theme;
+          try { theme = localStorage.getItem("vpvm-theme"); } catch (_) {}
           if (theme === "light" || theme === "dark") document.documentElement.setAttribute("data-theme", theme);
-        } catch (_) {}` }} />
+          else if (window.matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme", "dark");
+        })();` }} />
         <HeadContent />
       </head>
       <body>

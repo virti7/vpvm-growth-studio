@@ -15,7 +15,21 @@ export function useTheme() {
   const [theme, setTheme] = useState<ThemeChoice | null>(null);
 
   useEffect(() => {
-    setTheme(storedTheme());
+    const preference = window.matchMedia("(prefers-color-scheme: dark)");
+    const syncTheme = () => {
+      const choice = storedTheme();
+      const root = document.documentElement;
+      if (choice || preference.matches) root.setAttribute("data-theme", choice ?? "dark");
+      else root.removeAttribute("data-theme");
+      setTheme(choice);
+    };
+    syncTheme();
+    preference.addEventListener("change", syncTheme);
+    window.addEventListener("storage", syncTheme);
+    return () => {
+      preference.removeEventListener("change", syncTheme);
+      window.removeEventListener("storage", syncTheme);
+    };
   }, []);
 
   const toggle = () =>
