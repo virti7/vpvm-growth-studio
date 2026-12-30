@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { gsap } from "gsap";
 import {
   AudioLines, CalendarCheck, Check, Database, Mail, Send, UserRoundCheck, Volume2, VolumeX,
@@ -16,6 +16,7 @@ const voiceFiles: Record<Language, string> = {
   hi: "/audio/voice-demo-hi.mp3",
   hinglish: "/audio/voice-demo-hinglish.mp3",
 };
+const mutedPreferenceKey = "vpvm-voice-muted";
 const nodes = [
   { id: "enquiry", label: "Enquiry", icon: Mail },
   { id: "qualify", label: "Qualify", icon: UserRoundCheck },
@@ -100,26 +101,18 @@ function CrmCard() {
 
 export function HeroShowcase() {
   const root = useRef<HTMLDivElement>(null);
-  const [sound, setSound] = useState(false);
+  const [sound, setSound] = useState(true);
   const [language, setLanguage] = useState<Language>("hinglish");
   const [status, setStatus] = useState<VoiceState>("ready");
   const [caption, setCaption] = useState("Waiting for an enquiry");
   const preferences = useRef<{ sound: boolean; language: Language }>({
-    sound: false, language: "hinglish",
+    sound: true, language: "hinglish",
   });
   const audio = useRef<HTMLAudioElement | null>(null);
   const audioContext = useRef<AudioContext | null>(null);
   const analyser = useRef<AnalyserNode | null>(null);
 
-  const toggleSound = () => {
-    const enabled = !preferences.current.sound;
-    preferences.current.sound = enabled;
-    setSound(enabled);
-    if (!enabled) {
-      audio.current?.pause();
-      root.current?.dispatchEvent(new Event("eco-mute"));
-      return;
-    }
+  const prepareAudio = useCallback(() => {
     if (!audio.current) return;
     try {
       if (!audioContext.current && typeof AudioContext !== "undefined") {
@@ -133,6 +126,20 @@ export function HeroShowcase() {
       }
       void audioContext.current?.resume().catch(() => {});
     } catch { /* Native audio is still available without Web Audio. */ }
+  }, []);
+
+  const toggleSound = () => {
+    const enabled = !preferences.current.sound;
+    preferences.current.sound = enabled;
+    setSound(enabled);
+    try { localStorage.setItem(mutedPreferenceKey, String(!enabled)); } catch { /* Storage may be unavailable. */ }
+    if (audio.current) audio.current.muted = !enabled;
+    if (!enabled) {
+      audio.current?.pause();
+      root.current?.dispatchEvent(new Event("eco-mute"));
+      return;
+    }
+    prepareAudio();
     root.current?.dispatchEvent(new Event("eco-unmute"));
   };
   const selectLanguage = (value: Language) => {
@@ -147,6 +154,11 @@ export function HeroShowcase() {
     if (!element) return;
     const player = element.querySelector("audio")!;
     audio.current = player;
+    try {
+      preferences.current.sound = localStorage.getItem(mutedPreferenceKey) !== "true";
+    } catch { /* Default to unmuted when storage is unavailable. */ }
+    player.muted = !preferences.current.sound;
+    setSound(preferences.current.sound);
     const bars = [...element.querySelectorAll<HTMLElement>(".eco-wave i")];
     const fields = [...element.querySelectorAll<HTMLElement>(".eco-mini-field")];
     const sections = [...element.querySelectorAll<HTMLElement>(".eco-mini-section")];
@@ -161,6 +173,7 @@ export function HeroShowcase() {
     let voiceLive = false;
     let frame = 0;
     let playbackGeneration = 0;
+    let playbackBlocked = false;
     let lastCaption = "";
     const unavailable = new Set<Language>();
     const frequency = new Uint8Array(32);
@@ -225,12 +238,13 @@ export function HeroShowcase() {
         const generation = ++playbackGeneration;
         void player.play().then(() => {
           if (disposed || generation !== playbackGeneration || !waiting || !visible()) return;
+          playbackBlocked = false;
           cancelAnimationFrame(frame);
           drawAudio();
         }).catch((error: unknown) => {
           if (disposed || generation !== playbackGeneration || !waiting || !visible()) return;
           if (error instanceof DOMException && error.name === "NotAllowedError") {
-            console.warn("Playback was blocked for " + voiceFiles[preferences.current.language]);
+            playbackBlocked = true;
           } else reportFailure();
           finishAudio(false);
         });
@@ -273,6 +287,21 @@ export function HeroShowcase() {
       const unmuted = () => {
         if (voiceLive && !waiting && !unavailable.has(preferences.current.language)) restartVoice();
       };
+      // Browsers may block audible autoplay until a trusted user activation.
+      // Retry the current voice phase when possible, or play on the next cycle.
+      const activateSound = (event: Event) => {
+        if (!event.isTrusted || !preferences.current.sound) return;
+        if (event instanceof KeyboardEvent &&
+          (event.altKey || event.ctrlKey || event.metaKey || event.key === "Escape" || event.key === "Shift")) return;
+        if (event instanceof PointerEvent &&
+          (event.button !== 0 || (event.type === "pointerdown" && event.pointerType !== "mouse") ||
+            (event.type === "pointerup" && event.pointerType === "mouse"))) return;
+        prepareAudio();
+        if (playbackBlocked) {
+          playbackBlocked = false;
+          if (voiceLive && !waiting && !unavailable.has(preferences.current.language)) restartVoice();
+        }
+      };
       const syncVisibility = () => {
         if (!visible()) {
           master.pause();
@@ -283,6 +312,9 @@ export function HeroShowcase() {
       const observer = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; syncVisibility(); });
       observer.observe(element);
       document.addEventListener("visibilitychange", syncVisibility);
+      document.addEventListener("pointerdown", activateSound);
+      document.addEventListener("pointerup", activateSound);
+      document.addEventListener("keydown", activateSound);
       element.addEventListener("eco-mute", muted);
       element.addEventListener("eco-unmute", unmuted);
       element.addEventListener("eco-language", restartVoice);
@@ -382,6 +414,9 @@ export function HeroShowcase() {
       return () => {
         observer.disconnect();
         document.removeEventListener("visibilitychange", syncVisibility);
+        document.removeEventListener("pointerdown", activateSound);
+        document.removeEventListener("pointerup", activateSound);
+        document.removeEventListener("keydown", activateSound);
         element.removeEventListener("eco-mute", muted);
         element.removeEventListener("eco-unmute", unmuted);
         element.removeEventListener("eco-language", restartVoice);
@@ -402,7 +437,7 @@ export function HeroShowcase() {
       audioContext.current = null;
       analyser.current = null;
     };
-  }, []);
+  }, [prepareAudio]);
 
   return (
     <div ref={root} className="home-showcase eco">
