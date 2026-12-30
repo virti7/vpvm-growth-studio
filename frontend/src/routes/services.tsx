@@ -6,6 +6,7 @@ import { useReveal } from "@/hooks/use-reveal";
 import { useSpotlight } from "@/hooks/use-scroll-effects";
 import { services, type Service } from "@/lib/services";
 import { ServiceHero } from "@/components/vpvm/ServiceHero";
+import { MobileDisclosure } from "@/components/vpvm/MobileInteractions";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
@@ -121,6 +122,7 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
       </header>
       <h2 className="vp-type-card sv6-title">{service.title}</h2>
       <p className="sv6-outcome">{service.outcome}</p>
+      <MobileDisclosure label={service.title}>
       <p className="sv6-desc">{service.description}</p>
       <ul className="sv6-deliv">
         {service.deliverables.map((d) => (
@@ -130,6 +132,7 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
           </li>
         ))}
       </ul>
+      </MobileDisclosure>
       <Link to="/contact" className="sv6-arrow" aria-label={`Start a project for ${service.title}`}>
         <svg
           viewBox="0 0 24 24"

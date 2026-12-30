@@ -3,8 +3,9 @@ import { useEffect, useRef, type RefObject } from "react";
 import { useFinePointer, usePrefersReducedMotion } from "@/hooks/use-viewport";
 import { kindLabel, projects, type Project } from "@/lib/work";
 import { ShotWindow } from "./ShotWindow";
+import { MobileCarousel } from "./MobileInteractions";
 
-function TiltWindow({ project }: { project: Project }) {
+function TiltWindow({ project, priority }: { project: Project; priority: boolean }) {
   const visRef = useRef<HTMLDivElement>(null);
   const fine = useFinePointer();
   const reduced = usePrefersReducedMotion();
@@ -32,7 +33,7 @@ function TiltWindow({ project }: { project: Project }) {
 
   return (
     <div className="vis shot-vis" ref={visRef}>
-      <ShotWindow src={project.cover.src} alt={project.cover.alt} priority />
+      <ShotWindow src={project.cover.src} alt={project.cover.alt} priority={priority} />
     </div>
   );
 }
@@ -52,14 +53,14 @@ export function WorkShowcase({ anchorRef, pageHero = false }: {
           </Heading>
           <p className="sub">Client websites and our own products. Scroll and the cards stack.</p>
         </div>
-        <div className="stack">
+        <MobileCarousel className="stack" label="Projects" projectAutoplay>
           {projects.map((p, n) => (
             <article
               className="proj linked"
               key={p.slug}
               style={{ "--n": n, "--accent": p.accent } as React.CSSProperties}
             >
-              <TiltWindow project={p} />
+              <TiltWindow project={p} priority={pageHero && n === 0} />
               <div className="txt">
                 <span className={`k kind-${p.kind}`}>
                   {kindLabel[p.kind]} · {p.category}
@@ -86,7 +87,7 @@ export function WorkShowcase({ anchorRef, pageHero = false }: {
               </div>
             </article>
           ))}
-        </div>
+        </MobileCarousel>
       </div>
     </section>
   );

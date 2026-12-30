@@ -40,7 +40,7 @@ const stageNumber = (index: number) => String(index + 1).padStart(2, "0");
 
 export function ProcessRail({ anchorRef }: { anchorRef?: RefObject<HTMLElement | null> }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const { stage, progress, selectStage } = useProcessAutoplay();
+  const { stage, progress, selectStage } = useProcessAutoplay(sectionRef);
   const setSectionRef = useCallback((element: HTMLElement | null) => {
     sectionRef.current = element;
     if (anchorRef) anchorRef.current = element;
@@ -50,6 +50,7 @@ export function ProcessRail({ anchorRef }: { anchorRef?: RefObject<HTMLElement |
   const panels = useRef<(HTMLDivElement | null)[]>([]);
   const focusPanel = useRef(false);
   const visualRef = useRef<HTMLDivElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (!focusPanel.current) return;
@@ -128,7 +129,17 @@ export function ProcessRail({ anchorRef }: { anchorRef?: RefObject<HTMLElement |
           ))}
         </div>
 
-        <div className="process-panel">
+        <div className="process-panel"
+          onTouchStart={(event) => { touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; }}
+          onTouchCancel={() => { touchStart.current = null; }}
+          onTouchEnd={(event) => {
+            const start = touchStart.current;
+            touchStart.current = null;
+            if (!start || !window.matchMedia("(max-width: 760px)").matches) return;
+            const dx = event.changedTouches[0].clientX - start.x;
+            const dy = event.changedTouches[0].clientY - start.y;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) moveStage(dx < 0 ? 1 : -1);
+          }}>
           <div className="process-panel-left">
             <div className="process-copy-stack">
               {stages.map((stage, index) => (

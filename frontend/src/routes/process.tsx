@@ -1,6 +1,6 @@
 import { brand } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { ArrowRight, CalendarDays, ClipboardCheck, Tag } from "lucide-react";
 import { MagneticLink } from "@/components/vpvm/MagneticLink";
 import { ProcessProjectUpdate } from "@/components/vpvm/ProcessProjectUpdate";
@@ -134,6 +134,44 @@ function StageIcon({ name }: { name: IconName }) {
   }
 }
 
+function MobileStages() {
+  const [active, setActive] = useState(0);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const stage = stages[active];
+  return (
+    <div className="mobile-process">
+      <div className="mobile-process-tabs" aria-label="Process stages">
+        {stages.map((item, index) => (
+          <button type="button" key={item.num} aria-pressed={index === active} onClick={() => setActive(index)}>
+            {item.num} {item.title}
+          </button>
+        ))}
+      </div>
+      <article className={`tl-stage tone-${active % 2 === 0 ? "lime" : "lavender"}`}
+        onTouchStart={(event) => { touch.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; }}
+        onTouchCancel={() => { touch.current = null; }}
+        onTouchEnd={(event) => {
+          const start = touch.current;
+          touch.current = null;
+          if (!start) return;
+          const dx = event.changedTouches[0].clientX - start.x;
+          const dy = event.changedTouches[0].clientY - start.y;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5)
+            setActive(Math.max(0, Math.min(stages.length - 1, active + (dx < 0 ? 1 : -1))));
+        }}>
+        <div className="tl-top"><span className="tl-icon"><StageIcon name={stage.icon} /></span></div>
+        <div className="tl-body">
+          <span className="tl-dur">{stage.duration}</span>
+          <h2 className="vp-type-card tl-title">{stage.title}</h2>
+          <p className="tl-text">{stage.text}</p>
+          <h3 className="vp-type-card tl-deliv-title">Deliverables</h3>
+          <ul className="tl-deliv">{stage.deliverables.map(item => <li key={item}>{item}</li>)}</ul>
+        </div>
+      </article>
+    </div>
+  );
+}
+
 function Process() {
   const timelineRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
@@ -169,6 +207,7 @@ function Process() {
 
         <section className="sec proc-sec" id="process-stages" aria-label="The four stages">
           <div className="wrap">
+            <MobileStages />
             <div className="timeline" ref={timelineRef}>
               <div className="tl-rail" aria-hidden="true">
                 <i />

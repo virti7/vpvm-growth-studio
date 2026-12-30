@@ -5,6 +5,7 @@ import { brand, whatsappLink } from "@/lib/brand";
 import { pricingOffers, type PricingOfferId } from "@/lib/pricing";
 import { useReveal } from "@/hooks/use-reveal";
 import { useSpotlight } from "@/hooks/use-scroll-effects";
+import { MobileCarousel, MobileDisclosure } from "@/components/vpvm/MobileInteractions";
 import "@/components/vpvm/pricing-page.css";
 
 export const Route = createFileRoute("/pricing")({
@@ -144,8 +145,10 @@ function ServiceCard({ item, index }: { item: (typeof services)[number]; index: 
       <div className="pricing-service-head"><span className="pricing-service-icon"><Icon aria-hidden="true" /></span><ServiceArt id={item.id} /></div>
       <h3 className="vp-type-card">{offer.name}</h3>
       <p className="pricing-service-price">{offer.price}</p>
-      <ul className="pricing-features">{item.features.map((feature) => <li key={feature}><Check aria-hidden="true" />{feature}</li>)}</ul>
-      {item.note && <p className="pricing-service-note">{item.note}</p>}
+      <MobileDisclosure label={offer.name}>
+        <ul className="pricing-features">{item.features.map((feature) => <li key={feature}><Check aria-hidden="true" />{feature}</li>)}</ul>
+        {item.note && <p className="pricing-service-note">{item.note}</p>}
+      </MobileDisclosure>
       <OfferLink id={item.id} variant="outline">{item.action}</OfferLink>
     </article>
   );
@@ -175,7 +178,7 @@ function Pricing() {
       </section>
       <section className="wrap pricing-packages" aria-labelledby="website-packages">
         <div className="pricing-section-label"><h2 className="vp-type-card" id="website-packages">Website development</h2><span>Choose your package</span></div>
-        <div className="pricing-package-grid">{packages.map((item, index) => <PackageCard key={item.id} item={item} index={index} />)}</div>
+        <MobileCarousel className="pricing-package-grid" label="Website packages">{packages.map((item, index) => <PackageCard key={item.id} item={item} index={index} />)}</MobileCarousel>
       </section>
       <section className="wrap pricing-section">
         <h2 className="vp-type-section pricing-heading">More than <mark className="vp-type-marker">just websites.</mark></h2>

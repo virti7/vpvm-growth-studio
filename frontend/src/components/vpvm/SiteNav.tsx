@@ -1,9 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useScrollProgress, useScrolled, useTheme } from "@/hooks/use-scroll-effects";
 import { MagneticLink } from "./MagneticLink";
 import { BrandLogo } from "./BrandLogo";
 import { brand } from "@/lib/brand";
+import "./mobile-ux.css";
 
 export const navLinks = [
   { to: "/", label: "Home" },
@@ -73,6 +74,25 @@ export function SiteNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { theme, toggle } = useTheme();
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const mobile = window.matchMedia("(max-width: 860px)");
+    const resize = () => { if (!mobile.matches) setOpen(false); };
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setOpen(false); menuButton.current?.focus(); }
+    };
+    mobile.addEventListener("change", resize);
+    window.addEventListener("keydown", key);
+    return () => {
+      document.body.style.overflow = previous;
+      mobile.removeEventListener("change", resize);
+      window.removeEventListener("keydown", key);
+    };
+  }, [open]);
 
   // Case studies and insights highlight their parent item.
   const isActive = (to: string) =>
@@ -117,10 +137,12 @@ export function SiteNav() {
               Start a project <span className="ar">→</span>
             </MagneticLink>
             <button
+              ref={menuButton}
               className="tgl burger"
               type="button"
               aria-label="Toggle menu"
               aria-expanded={open}
+              aria-controls="mobile-navigation"
               onClick={() => setOpen((v) => !v)}
             >
               <svg
@@ -138,8 +160,7 @@ export function SiteNav() {
             </button>
           </div>
         </div>
-        {open && (
-          <nav className="mobile-links" aria-label="Main">
+          <nav id="mobile-navigation" className="mobile-links" data-open={open} inert={!open} aria-label="Mobile main">
             {navLinks.map((l) => (
               <Link
                 key={l.to}
@@ -150,8 +171,8 @@ export function SiteNav() {
                 {l.label}
               </Link>
             ))}
+            <Link to="/contact" className="mobile-nav-cta" onClick={() => setOpen(false)}>Start a project →</Link>
           </nav>
-        )}
       </header>
     </>
   );

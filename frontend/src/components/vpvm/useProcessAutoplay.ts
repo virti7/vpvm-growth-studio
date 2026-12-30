@@ -1,11 +1,11 @@
 import { animate, useMotionValue } from "framer-motion";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { usePrefersReducedMotion } from "@/hooks/use-viewport";
 
 const STAGE_COUNT = 4;
 const AUTOPLAY_DELAY = 5000;
 
-export function useProcessAutoplay() {
+export function useProcessAutoplay(section: RefObject<HTMLElement | null>) {
   const reduced = usePrefersReducedMotion();
   const [stage, setStage] = useState({ index: 0, direction: "forward" as "forward" | "backward" });
   const [interaction, setInteraction] = useState(0);
@@ -20,11 +20,31 @@ export function useProcessAutoplay() {
   }, []);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      changeStage((indexRef.current + 1) % STAGE_COUNT, true);
-    }, AUTOPLAY_DELAY);
-    return () => window.clearInterval(timer);
-  }, [changeStage, interaction]);
+    const element = section.current;
+    if (!element || reduced) return;
+    let timer: number | undefined;
+    let inView = !("IntersectionObserver" in window);
+    const sync = () => {
+      if (inView && !document.hidden && timer === undefined) {
+        timer = window.setInterval(() => changeStage((indexRef.current + 1) % STAGE_COUNT, true), AUTOPLAY_DELAY);
+      } else if ((!inView || document.hidden) && timer !== undefined) {
+        window.clearInterval(timer);
+        timer = undefined;
+      }
+    };
+    const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      sync();
+    });
+    observer?.observe(element);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      if (timer !== undefined) window.clearInterval(timer);
+    };
+  }, [changeStage, interaction, reduced, section]);
 
   useEffect(() => {
     const target = stage.index / (STAGE_COUNT - 1);
