@@ -222,7 +222,7 @@ export function MidnightNetwork() {
       mobileBounds = [];
       for (let i = 0; i < mobileClusters.length; i++) {
         let cluster = mobileClusters[i];
-        cluster.age += dt;
+        cluster.age += dt * (width < 600 ? 1.6 : 1);
         if (cluster.age >= cluster.life) {
           cluster = spawnMobile(); mobileClusters[i] = cluster;
         }
@@ -272,7 +272,7 @@ export function MidnightNetwork() {
       if (document.hidden || document.documentElement.dataset.theme !== "dark" || reduced.matches) return;
       size();
       if (coarse.matches && width > 0 && height > 0) {
-        const count = width >= 600 ? 3 : 2;
+        const count = width >= 600 ? 3 : 4;
         for (let i = 0; i < count; i++) {
           const cluster = spawnMobile();
           cluster.age = 4 + i * 3;
