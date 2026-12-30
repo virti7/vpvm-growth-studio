@@ -9,34 +9,32 @@ let base;
 const sent = [];
 const originalFetch = globalThis.fetch;
 const originalEnv = { ...process.env };
+const scriptUrl = "https://script.google.com/macros/s/test-deployment/exec";
 
 before(async () => {
-  delete process.env.SUPABASE_URL;
-  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
-  process.env.RESEND_API_KEY = "test-key";
-  process.env.LEAD_FROM_EMAIL = "VPVM Agency <test@example.com>";
-  process.env.ENQUIRY_RECIPIENT = "vpvmagency@gmail.com";
+  process.env.GOOGLE_APPS_SCRIPT_URL = scriptUrl;
+  process.env.ENQUIRY_SECRET = "test-secret";
   globalThis.fetch = async (url, options) => {
-    if (url === "https://api.resend.com/emails") {
-      sent.push(JSON.parse(options.body));
-      return Response.json({ id: "test-accepted" });
+    if (String(url) === scriptUrl) {
+      const payload = JSON.parse(options.body);
+      sent.push(payload);
+      return Response.json({ success: true, enquiryId: payload.id, emailSent: false });
     }
     return originalFetch(url, options);
   };
-  const portProbe = createNetServer();
-  await new Promise((resolve) => portProbe.listen(0, "127.0.0.1", resolve));
-  const port = portProbe.address().port;
-  await new Promise((resolve) => portProbe.close(resolve));
+  const probe = createNetServer();
+  await new Promise((resolve) => probe.listen(0, "127.0.0.1", resolve));
+  const port = probe.address().port;
+  await new Promise((resolve) => probe.close(resolve));
   server = await createServer({ server: { host: "127.0.0.1", port, strictPort: true }, logLevel: "error" });
   await server.listen();
-  const address = server.httpServer.address();
-  base = `http://127.0.0.1:${address.port}`;
+  base = `http://127.0.0.1:${server.httpServer.address().port}`;
 });
 
 after(async () => {
   await server?.close();
   globalThis.fetch = originalFetch;
-  for (const key of ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "RESEND_API_KEY", "LEAD_FROM_EMAIL", "ENQUIRY_RECIPIENT"]) {
+  for (const key of ["GOOGLE_APPS_SCRIPT_URL", "ENQUIRY_SECRET"]) {
     if (originalEnv[key] === undefined) delete process.env[key];
     else process.env[key] = originalEnv[key];
   }
@@ -53,22 +51,23 @@ const post = (body, headers = {}) => originalFetch(`${base}/api/leads`, {
   method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body),
 });
 
-test("renders both forms and accepts Home and pricing Contact enquiries", async () => {
+test("renders both forms and sends Home and pricing Contact enquiries", async () => {
   for (const path of ["/", "/contact?offer=growth"]) {
     const page = await originalFetch(base + path);
     assert.equal(page.status, 200);
-    assert.match(await page.text(), /Start your project/);
+    const html = await page.text();
+    assert.match(html, /Start your project/);
+    assert.doesNotMatch(html, /test-secret|test-deployment/);
   }
   for (const [source, offer] of [["Home", ""], ["Contact", "growth"]]) {
     const response = await post(payload(source, offer));
     assert.equal(response.status, 201);
     assert.deepEqual(await response.json(), { success: true });
-    const email = sent.at(-1);
-    assert.deepEqual(email.to, ["vpvmagency@gmail.com"]);
-    assert.equal(email.reply_to, "customer@example.com");
-    assert.match(email.text, new RegExp(`Source page: ${source}`));
-    assert.match(email.text, /Web Development, AI Chatbots/);
-    if (offer) assert.match(email.text, /Growth/);
+    const enquiry = sent.at(-1);
+    assert.equal(enquiry.sourcePage, source);
+    assert.equal(enquiry.secret, "test-secret");
+    assert.deepEqual(enquiry.services, ["Web Development", "AI Chatbots"]);
+    assert.equal(enquiry.pricingPackage, offer ? "Growth · ₹8,999" : "");
   }
 });
 
@@ -77,4 +76,15 @@ test("rejects invalid, spam, cross-origin and oversized requests", async () => {
   assert.equal((await post({ ...payload("Home"), company_url: "spam" })).status, 400);
   assert.equal((await post(payload("Home"), { Origin: "https://attacker.example" })).status, 403);
   assert.equal((await post({ ...payload("Home"), description: "a".repeat(40000) })).status, 413);
+});
+
+test("returns a rate limit or failure without leaking upstream details", async () => {
+  globalThis.fetch = async (url, options) => String(url) === scriptUrl
+    ? Response.json({ success: false, error: "Hourly limit exceeded" }) : originalFetch(url, options);
+  const limited = await post(payload("Home"));
+  assert.equal(limited.status, 429);
+  assert.deepEqual(await limited.json(), { success: false });
+  globalThis.fetch = async (url, options) => String(url) === scriptUrl
+    ? new Response("invalid response") : originalFetch(url, options);
+  assert.equal((await post(payload("Home"))).status, 503);
 });

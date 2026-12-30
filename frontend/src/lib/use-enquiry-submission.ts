@@ -27,7 +27,13 @@ export function useEnquirySubmission() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(parsed.data),
+        signal: AbortSignal.timeout(30000),
       });
+      if (response.status === 429) {
+        setValidation("Too many enquiries have been submitted. Please try again later.");
+        setStatus("error");
+        return false;
+      }
       const result: unknown = await response.json();
       if (!response.ok || !result || typeof result !== "object" || !("success" in result) || result.success !== true) {
         setStatus("error");

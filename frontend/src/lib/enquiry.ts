@@ -38,7 +38,7 @@ export type EnquiryFields = Omit<Enquiry, "requestId" | "services" | "offer" | "
   timeline: string;
 };
 
-export const enquirySuccess = "Thank you! Your enquiry has been submitted. We'll get back to you within 48 hours on business days.";
+export const enquirySuccess = "Thank you! Your enquiry has been received. We'll get back to you within 48 hours on business days.";
 export const enquiryFailure = "We couldn't send your enquiry. Please try again or contact us directly.";
 
 export function enquiryFields(form: HTMLFormElement, services: string[], offer: string, source: Enquiry["source"]): EnquiryFields {

@@ -1,22 +1,28 @@
-# Enquiry delivery
+# Google Apps Script enquiry delivery
 
-Both forms post to the same server route, `/api/leads`. The existing Resend integration sends the email to the agency's Gmail inbox. Gmail mailbox credentials and app passwords are not needed or stored. The sender must be a domain verified in Resend, and cannot be an unverified Gmail address.
+The homepage and Contact page submit to `/api/leads`. This server endpoint validates the form, then POSTs the mapped enquiry to the configured Google Apps Script web app. The script owns Google Sheets storage, email delivery, duplicate detection and hourly/daily limits. No other enquiry provider or database is configured by the website.
 
-## Production on Vercel
+## Production setup
 
-1. Create or open the Resend account, verify the sending domain using its DNS instructions, and create an API key with sending access.
-2. In the Vercel project, open **Settings → Environment Variables**. Add `RESEND_API_KEY` and `LEAD_FROM_EMAIL` (for example, `VPVM Agency <enquiries@your-verified-domain.com>`). Add `ENQUIRY_RECIPIENT` with the value `vpvmagency@gmail.com`. Set these for the intended deployment environments.
-3. In the existing Supabase project, apply the SQL migrations in `supabase/migrations` in order, including `20261227000000_enquiry_delivery.sql`. The new migration adds the shared rate-limit ledger and updates the existing lead archive. Use the Supabase CLI migration workflow or run the migration in the SQL editor after the original project-leads migration.
-4. Add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Vercel as server-only variables. Use the project URL and service-role key from the Supabase project settings. Never put these secrets in a `VITE_` variable, source file or commit.
-5. Redeploy. Keep the Vercel/Nitro server deployment enabled. A static-only deployment cannot serve the endpoint. Production fails closed if email or shared rate limiting is not configured.
-6. Submit an explicitly labelled test enquiry from each form, including a pricing-page link. Check Resend's delivery activity and the `vpvmagency@gmail.com` inbox (and spam folder). Reply to the message to verify the customer Reply-To address. Provider acceptance alone does not prove inbox delivery.
+1. In Google Apps Script, open the existing deployment under **Deploy → Manage deployments**. Copy its web app URL ending in `/exec`. Ensure the deployed version can be called by the website server and executes with the permissions required to write the sheet and send email. Review its access settings with the script owner.
+2. In Vercel → Project → Settings → Environment Variables, set `GOOGLE_APPS_SCRIPT_URL` to that URL and `ENQUIRY_SECRET` to the shared secret expected by the script. Set both as server-only variables for the intended environments. Never prefix either with `VITE_`.
+3. Redeploy the Nitro server application. A static-only deployment cannot serve `/api/leads`.
+4. Submit a labelled test from each form and a pricing link. Confirm the rows in the sheet and check the agency inbox. A successful response confirms storage even when the script reports `emailSent: false`. Check the script's execution history if email delivery needs investigation.
+
+## Contract and retries
+
+The server sends `secret`, `id`, `fullName`, `businessName`, `email`, `whatsappNumber`, `services` (an array of labels), `pricingPackage` (the selected name and price or an empty string), `budget`, `timeline`, `projectDescription` and `sourcePage` (Home or Contact). The script should return JSON with `success`, `enquiryId` and `emailSent`, plus `duplicate` or `error` where applicable.
+
+Only a successful JSON response with an enquiry ID confirms receipt. A failed email after a successful save does not trigger a second submission. Failed or timed-out attempts retain the same ID while the form is unchanged, allowing the script's duplicate protection to handle uncertain delivery. Changing the form creates a new ID. Upstream rate limits are surfaced as a retry-later message.
+
+The server accepts only HTTPS Google Apps Script `/exec` URLs. It follows ContentService redirects to Googleusercontent using GET without the secret or enquiry body. Requests time out after 25 seconds. Secrets and customer data are not logged.
+
+## Optional Vercel firewall protection
+
+The Apps Script's existing limits remain authoritative. For an additional edge limit, an administrator can review Vercel WAF pricing and configure a rule under **Firewall → Configure → New Rule** for POST requests to `/api/leads`, using a fixed window and IP counting. A starting limit is 5 requests per 10 minutes per IP. Review usage pricing and the project's plan before enabling it. No paid rule is activated automatically. See [Vercel rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) and [pricing](https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing).
 
 ## Local verification
 
-Copy `.env.example` to `.env.local` and replace the placeholders with server credentials. The local development server can use an in-memory rate limiter when Supabase is absent. Production requires the shared Supabase limiter. Do not commit the local file.
+Copy `.env.example` to `.env.local` and provide the deployment URL and shared secret for a real test. Do not commit credentials.
 
-Run `npm run test:enquiry` for automated tests using a mocked email provider. These tests never send real email. Run `npm exec tsc -- --noEmit`, `npm run lint` and `npm run build` for the application checks.
-
-Run `npm run test:enquiry:browser` for the optional headless Chrome or Edge smoke test. Set `CHROME_PATH` if the browser is installed elsewhere. It uses a mocked provider and checks validation, loading, success, failure, retry and pricing selection.
-
-The endpoint limits new attempts per connection and globally, rejects oversized or cross-origin requests, and uses the provider's idempotency key for retries of the same submission. The private reservation ledger removes hashes older than 24 hours on subsequent requests. Accepted enquiries are also saved to the existing private lead archive. A failure to archive an already accepted message does not cause a second email.
+Run `npm run test:enquiry` for backend tests and `npm run test:enquiry:browser` for the headless Chrome or Edge smoke test. These tests mock the script and do not write to a real sheet or send email. Set `CHROME_PATH` if needed. Also run `npm exec tsc -- --noEmit`, `npm run lint` and `npm run build`.

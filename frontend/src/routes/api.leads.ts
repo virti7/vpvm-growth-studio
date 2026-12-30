@@ -55,8 +55,8 @@ export const Route = createFileRoute("/api/leads")({
         }
         const parsed = enquirySchema.safeParse(payload);
         if (!parsed.success) return json({ success: false }, 400);
-        const result = await submitEnquiry(parsed.data, request);
-        if (result === "sent") return json({ success: true }, 201);
+        const result = await submitEnquiry(parsed.data);
+        if (result === "received") return json({ success: true }, 201);
         return json({ success: false }, result === "limited" ? 429 : result === "invalid" ? 400 : 503);
       },
     },

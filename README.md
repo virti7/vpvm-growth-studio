@@ -1,58 +1,27 @@
-# VPVM Growth Studio — website
+# VPVM Agency website
 
-One deployable app: TanStack Start (React + Vite, Nitro server) on Vercel, with
-Supabase for project enquiries. No separate backend to run or host.
-
-```
-class/  gym/  pet clinic/  zipdrop/  *.html   # unrelated samples, not part of the deploy
-frontend/                                      # the website (Vercel Root Directory)
-  src/routes/                                  # 6 pages + /api/leads
-  src/lib/leads.server.ts                      # validation, Supabase insert, email notify
-  supabase/migrations/                    
-  vercel.json
-```
+The website is a TanStack Start and Nitro application deployed on Vercel. The `frontend` directory is the deployment root. The other top-level directories contain unrelated samples.
 
 ## Local development
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env    # fill in Supabase values (see below)
-npm run dev             # http://localhost:8080
+cp .env.example .env.local
+npm run dev
 ```
 
-`npm run build` produces the Vercel Build Output API in `frontend/.vercel/output`.
-Preview the built server with `npx srvx --static .vercel/output/static .vercel/output/functions/__server.func/index.mjs`.
+Configure the Google Apps Script deployment and shared secret as described in the [enquiry setup guide](frontend/ENQUIRY_SETUP.md). The enquiry endpoint forwards submissions to the script for storage and email delivery.
 
-## Supabase setup
+## Checks and deployment
 
-1. Create a project at supabase.com (Mumbai region pairs well with `bom1`).
-2. In the SQL editor, run `frontend/supabase/migrations/20261108000000_project_leads.sql`.
-   It creates `public.project_leads` and enables Row Level Security with **no**
-   policies, so only the service role (server) can read or write leads.
-3. Project Settings → API: copy the Project URL and the `service_role` key.
+```bash
+npm exec tsc -- --noEmit
+npm run lint
+npm run test:enquiry
+npm run build
+```
 
-## Environment variables (Vercel → Settings → Environment Variables)
+The Vercel build output is generated in `frontend/.vercel/output`. Set the Vercel root directory to `frontend` and configure the environment variables before deploying. The setup guide covers production delivery and optional firewall rate limiting.
 
-| Name | Required | Notes |
-| --- | --- | --- |
-| `SUPABASE_URL` | yes | Project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | yes | Server-only. Never prefix with `VITE_` |
-| `RESEND_API_KEY` | optional | Email notifications |
-| `LEAD_FROM_EMAIL` | optional | Verified Resend sender, e.g. `VPVM <enquiries@yourdomain.com>` |
-| `VITE_SITE_URL` | recommended | Public site origin for absolute social sharing image URLs |
-
-Public agency details and contact links are configured in `frontend/src/lib/brand.ts`.
-Enquiry notifications are sent to the agency email in that file.
-
-Without the Resend variables the form still stores every enquiry and the UI
-shows the success message; only the email notification is skipped (a warning is
-logged server-side).
-
-## Deploying to Vercel
-
-1. Import the repository, set **Root Directory** to `frontend` (framework
-   preset: "Other"; `vercel.json` sets the build command and `bom1` region).
-2. Add the environment variables above (Production + Preview).
-3. Deploy. Visit `/contact`, submit the form, and confirm the row appears in
-   **Supabase → Table Editor → project_leads**.
+Public agency contact details are configured in `frontend/src/lib/brand.ts`.

@@ -23,20 +23,19 @@ async function until(check, label, timeout = 45000) {
   throw new Error(`Timed out: ${label}`);
 }
 
-delete process.env.SUPABASE_URL;
-delete process.env.SUPABASE_SERVICE_ROLE_KEY;
-process.env.RESEND_API_KEY = "test-key";
-process.env.LEAD_FROM_EMAIL = "VPVM Agency <test@example.com>";
-process.env.ENQUIRY_RECIPIENT = "vpvmagency@gmail.com";
+process.env.GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/test-deployment/exec";
+process.env.ENQUIRY_SECRET = "test-secret";
 const nativeFetch = globalThis.fetch;
-const emails = [];
+const enquiries = [];
 let mode = "hold";
 let release;
 globalThis.fetch = async (url, options) => {
-  if (url !== "https://api.resend.com/emails") return nativeFetch(url, options);
-  emails.push(JSON.parse(options.body));
+  if (String(url) !== process.env.GOOGLE_APPS_SCRIPT_URL) return nativeFetch(url, options);
+  const payload = JSON.parse(options.body);
+  enquiries.push(payload);
   if (mode === "hold") await new Promise((resolve) => { release = resolve; });
-  return mode === "fail" ? new Response(null, { status: 500 }) : Response.json({ id: "test-accepted" });
+  return mode === "fail" ? Response.json({ success: false, error: "Storage failed" })
+    : Response.json({ success: true, enquiryId: payload.id, emailSent: false });
 };
 
 const profile = await mkdtemp(path.join(tmpdir(), "vpvm-enquiry-browser-"));
@@ -110,11 +109,12 @@ try {
   assert.equal(await evaluate('document.querySelector("form.home-brief").checkValidity()'), false);
   assert.equal(await fill(), true);
   await submit();
-  await until(() => release, "provider request").catch(async (error) => {
+  await until(() => release, "provider request", 15000).catch(async (error) => {
     const state = await evaluate(`(() => {
       const f = document.querySelector("form.home-brief");
       return { valid: f?.checkValidity(), fields: [...f.elements].filter(e => e.name).map(e => [e.name, !!e.value, e.validity.valid]),
-        alert: f?.querySelector('[role=alert]')?.textContent, button: f?.querySelector('[type=submit]')?.textContent };
+        alert: f?.querySelector('[role=alert]')?.textContent, button: f?.querySelector('[type=submit]')?.textContent,
+        };
     })()`);
     throw new Error(`${error.message}: ${JSON.stringify(state)}`);
   });
@@ -122,8 +122,8 @@ try {
   mode = "success";
   release();
   await until(() => evaluate('document.querySelector(".home-brief [role=status]")?.textContent.includes("Thank you!")'), "home success");
-  assert.match(emails[0].text, /Source page: Home/);
-  assert.match(emails[0].text, /AI Chatbots/);
+  assert.equal(enquiries[0].sourcePage, "Home");
+  assert.ok(enquiries[0].services.includes("AI Chatbots"));
   await navigate(base + "/contact?offer=growth", "form.cp-form");
   mode = "fail";
   assert.equal(await fill(), true);
@@ -133,9 +133,10 @@ try {
   mode = "success";
   await submit();
   await until(() => evaluate('!!document.querySelector(".contact-done")'), "contact success");
-  assert.match(emails.at(-1).text, /Source page: Contact/);
-  assert.match(emails.at(-1).text, /Growth/);
-  assert.match(emails.at(-1).text, /AI Chatbots/);
+  assert.equal(enquiries.at(-1).sourcePage, "Contact");
+  assert.match(enquiries.at(-1).pricingPackage, /Growth/);
+  assert.ok(enquiries.at(-1).services.includes("AI Chatbots"));
+  assert.equal(enquiries.at(-1).id, enquiries.at(-2).id);
   console.log("Browser smoke test passed: validation, loading, success, failure, retry and pricing.");
 } finally {
   mode = "success";
