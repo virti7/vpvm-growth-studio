@@ -78,6 +78,29 @@ try {
       })()`);
       assert.ok(result.width <= 1440, `${route} ${theme} overflows: ${result.width}`);
       assert.ok(result.headings.length, `${route} missing headings`);
+      if (route === "/") {
+        let moveX = 520;
+        await until(async () => {
+          await command("Input.dispatchMouseEvent", { type: "mouseMoved", x: moveX++, y: 410 });
+          await sleep(300);
+          return evaluate('Number(getComputedStyle(document.querySelector(".ambient-cursor")).opacity) > 0.5');
+        }, "cursor glow activation");
+        const glow = await evaluate(`(() => {
+          const element = document.querySelector(".ambient-cursor > i");
+          return { purple: getComputedStyle(element, "::before").opacity,
+            lime: getComputedStyle(element, "::after").opacity,
+            position: element.parentElement.style.transform,
+            opacity: getComputedStyle(element.parentElement).opacity,
+            fine: matchMedia("(hover: hover) and (pointer: fine)").matches,
+            touchPoints: navigator.maxTouchPoints, reduced: matchMedia("(prefers-reduced-motion: reduce)").matches };
+        })()`);
+        assert.equal(glow.purple, theme === "light" ? "1" : "0");
+        assert.equal(glow.lime, theme === "dark" ? "1" : "0");
+        assert.ok(glow.position && Number(glow.opacity) > 0, "cursor glow follows the pointer: " + JSON.stringify(glow));
+        await command("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+        assert.equal(await evaluate('getComputedStyle(document.querySelector(".ambient-cursor")).display'), "none");
+        await command("Emulation.setEmulatedMedia", { features: [] });
+      }
       if (theme === "dark") {
         assert.equal(result.ambient, "#0d1020", `${route} dark ambient background`);
         assert.deepEqual(result.lightSurfaces, [], `${route} bright surfaces`);

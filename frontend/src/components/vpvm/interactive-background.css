@@ -78,11 +78,30 @@
   to { transform: translate(3%, -3%); opacity: 1; }
 }
 .ambient-cursor > i {
-  width: 360px;
-  height: 360px;
-  background:
-    radial-gradient(circle, rgb(var(--ambient-purple-rgb) / .045), transparent 65%),
-    radial-gradient(circle at 65% 40%, rgb(var(--ambient-lime-rgb) / .018), transparent 60%);
+  width: clamp(310px, 35vw, 530px);
+  height: clamp(310px, 35vw, 530px);
+}
+.ambient-cursor > i::before, .ambient-cursor > i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+.ambient-cursor > i::before {
+  background: radial-gradient(ellipse, rgb(var(--ambient-purple-rgb) / .19), rgb(var(--ambient-purple-rgb) / .065) 38%, transparent 70%);
+  opacity: 1;
+}
+.ambient-cursor > i::after {
+  background: radial-gradient(ellipse, rgb(var(--lime-rgb) / .12), rgb(var(--lime-rgb) / .04) 38%, transparent 70%);
+  opacity: 0;
+}
+:root[data-theme="dark"] .ambient-cursor > i::before { opacity: 0; }
+:root[data-theme="dark"] .ambient-cursor > i::after { opacity: 1; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ambient-cursor > i::before { opacity: 0; }
+  :root:not([data-theme="light"]) .ambient-cursor > i::after { opacity: 1; }
 }
 
 /* Let the shared lighting show through section surfaces. Cards remain opaque. */

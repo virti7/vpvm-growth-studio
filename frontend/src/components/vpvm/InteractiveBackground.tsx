@@ -143,13 +143,16 @@ export function InteractiveBackground() {
       cursorOpacity.set(1);
     };
     const leave = () => { visible = false; cursorOpacity.set(0); };
+    const visibility = () => { if (document.hidden) leave(); };
     window.addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
+    document.addEventListener("visibilitychange", visibility);
     window.addEventListener("blur", leave);
     fine.addEventListener("change", leave);
     return () => {
       window.removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", leave);
+      document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener("blur", leave);
       fine.removeEventListener("change", leave);
       cursorOpacity.jump(0);
