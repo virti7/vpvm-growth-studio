@@ -85,9 +85,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: `${brand.name} — Web Development & AI Automation Studio` },
+      { title: `${brand.name} - Web Development & AI Automation Studio` },
       { name: "description", content: "We build digital growth engines: premium websites, AI chatbots and voice automation for real businesses." },
-      { property: "og:title", content: `${brand.name} — Digital growth engines` },
+      { property: "og:title", content: `${brand.name} - Digital growth engines` },
       { property: "og:site_name", content: brand.name },
       { property: "og:image", content: `${brand.siteUrl}/brand/vpvm-social.png` },
       { property: "og:image:width", content: "1200" },

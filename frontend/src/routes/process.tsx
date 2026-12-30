@@ -13,13 +13,13 @@ import "@/components/vpvm/process-hero.css";
 export const Route = createFileRoute("/process")({
   head: () => ({
     meta: [
-      { title: `Process — ${brand.name}` },
+      { title: `Process - ${brand.name}` },
       {
         name: "description",
         content:
           "A clear path from idea to impact: discover, design, develop, then launch and grow.",
       },
-      { property: "og:title", content: `Process — ${brand.name}` },
+      { property: "og:title", content: `Process - ${brand.name}` },
       {
         property: "og:description",
         content: "A clear path from idea to impact.",

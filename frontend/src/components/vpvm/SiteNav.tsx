@@ -7,11 +7,11 @@ import { brand } from "@/lib/brand";
 
 export const navLinks = [
   { to: "/", label: "Home" },
-  { to: "/work", label: "Work" },
   { to: "/services", label: "Services" },
+  { to: "/work", label: "Work" },
+  { to: "/process", label: "Process" },
   { to: "/pricing", label: "Pricing" },
   { to: "/about", label: "About" },
-  { to: "/process", label: "Process" },
   { to: "/contact", label: "Contact" },
 ] as const;
 

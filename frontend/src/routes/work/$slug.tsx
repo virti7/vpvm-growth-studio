@@ -1,4 +1,5 @@
 import { brand } from "@/lib/brand";
+import { metadataText } from "@/lib/metadata";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useRef } from "react";
 import { ShotWindow, useShotLightbox } from "@/components/vpvm/ShotWindow";
@@ -21,10 +22,10 @@ export const Route = createFileRoute("/work/$slug")({
     const pageType = p.kind === "demo" ? "Website demo" : "Case study";
     return {
       meta: [
-        { title: `${p.name} — ${pageType} — ${brand.name}` },
-        { name: "description", content: p.summary },
-        { property: "og:title", content: `${p.name} — ${brand.name} · ${pageType}` },
-        { property: "og:description", content: p.summary },
+        { title: metadataText(`${p.name} - ${pageType} - ${brand.name}`) },
+        { name: "description", content: metadataText(p.summary) },
+        { property: "og:title", content: metadataText(`${p.name} - ${brand.name} · ${pageType}`) },
+        { property: "og:description", content: metadataText(p.summary) },
       ],
     };
   },

@@ -17,9 +17,9 @@ export const Route = createFileRoute("/contact")({
   }),
   head: () => ({
     meta: [
-      { title: `Contact — ${brand.name}` },
+      { title: `Contact - ${brand.name}` },
       { name: "description", content: "Tell us about your project. We reply within 48 hours." },
-      { property: "og:title", content: `Contact — ${brand.name}` },
+      { property: "og:title", content: `Contact - ${brand.name}` },
       {
         property: "og:description",
         content: "Start a conversation about your website or AI automation project.",

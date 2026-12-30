@@ -10,13 +10,13 @@ import { usePrefersReducedMotion } from "@/hooks/use-viewport";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: `About — ${brand.name}` },
+      { title: `About - ${brand.name}` },
       {
         name: "description",
         content:
           "VPVM is a founder-led digital growth studio building websites, AI agents and automations.",
       },
-      { property: "og:title", content: `About — ${brand.name}` },
+      { property: "og:title", content: `About - ${brand.name}` },
       {
         property: "og:description",
         content: "Small team. Big ideas. Serious execution.",

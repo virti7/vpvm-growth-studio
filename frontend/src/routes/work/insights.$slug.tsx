@@ -1,4 +1,5 @@
 import { brand } from "@/lib/brand";
+import { metadataText } from "@/lib/metadata";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useRef } from "react";
 import { MagneticLink } from "@/components/vpvm/MagneticLink";
@@ -16,10 +17,10 @@ export const Route = createFileRoute("/work/insights/$slug")({
     if (!i) return {};
     return {
       meta: [
-        { title: `${i.title} — Insights — ${brand.name}` },
-        { name: "description", content: i.excerpt },
-        { property: "og:title", content: i.title },
-        { property: "og:description", content: i.excerpt },
+        { title: metadataText(`${i.title} - Insights - ${brand.name}`) },
+        { name: "description", content: metadataText(i.excerpt) },
+        { property: "og:title", content: metadataText(i.title) },
+        { property: "og:description", content: metadataText(i.excerpt) },
       ],
     };
   },

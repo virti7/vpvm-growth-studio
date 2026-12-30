@@ -10,13 +10,13 @@ import { ServiceHero } from "@/components/vpvm/ServiceHero";
 export const Route = createFileRoute("/services")({
   head: () => ({
     meta: [
-      { title: `Services — ${brand.name}` },
+      { title: `Services - ${brand.name}` },
       {
         name: "description",
         content:
           "AI chatbots, voice agents, web development, predictive models, business automation and AI strategy.",
       },
-      { property: "og:title", content: `Services — ${brand.name}` },
+      { property: "og:title", content: `Services - ${brand.name}` },
       {
         property: "og:description",
         content: "Seven ways we help businesses build, automate and grow.",

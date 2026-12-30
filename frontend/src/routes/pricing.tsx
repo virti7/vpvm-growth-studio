@@ -10,9 +10,9 @@ import "@/components/vpvm/pricing-page.css";
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
-      { title: "Pricing — " + brand.name },
+      { title: "Pricing - " + brand.name },
       { name: "description", content: "Explore VPVM Agency website packages, AI voice agents, SEO, business automation and custom software pricing." },
-      { property: "og:title", content: "Pricing — " + brand.name },
+      { property: "og:title", content: "Pricing - " + brand.name },
       { property: "og:description", content: "Compare website packages and explore transparent pricing for AI and business solutions." },
     ],
   }),
