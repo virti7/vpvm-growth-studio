@@ -112,6 +112,11 @@ try {
       assert.equal(dark.atmosphereImage, "none");
       assert.equal(dark.glow, "none");
       assert.equal(dark.card, "#121625");
+      const chrome = await evaluate(`(() => { const nav = getComputedStyle(document.querySelector('.nav'));
+        const foot = getComputedStyle(document.querySelector('.foot'));
+        return [nav.backgroundColor, nav.borderBottomColor, foot.backgroundColor, foot.borderTopColor]; })()`);
+      assert.deepEqual(chrome, ["rgb(13, 16, 27)", "rgb(37, 41, 56)", "rgb(13, 16, 27)", "rgb(37, 41, 56)"],
+        "Dark navigation and footer have solid matching surfaces and dividers");
       if (route === "/") {
         const networkPixels = `(() => { const c = document.querySelector('.midnight-network');
           const data = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
@@ -166,6 +171,10 @@ try {
     await command("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await command("Emulation.setTouchEmulationEnabled", { enabled: true });
     assert.ok(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), "Mobile page does not overflow");
+    await evaluate(`document.querySelector('.burger').click()`);
+    assert.equal(await evaluate(`getComputedStyle(document.querySelector('.mobile-links')).backgroundColor`),
+      "rgb(13, 16, 27)", "Dark mobile navigation matches the navbar");
+    await evaluate(`document.querySelector('.burger').click()`);
     await command("Emulation.setTouchEmulationEnabled", { enabled: false });
     await command("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     console.log(`${name}: routes, sparse dark network, light mode and reduced motion passed`);

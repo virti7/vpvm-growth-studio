@@ -76,20 +76,27 @@
 }
 
 :root[data-theme="dark"] .vpvm.vpvm .nav {
-  background: var(--vp-dark-section);
-  border-color: var(--line);
-  color: var(--ink);
+  background: #0d101b;
+  border-color: #252938;
+  color: #f0f0f5;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
-:root[data-theme="dark"] .vpvm.vpvm .nav :is(.links a, .mobile-links a) { color: var(--gray-muted); }
-:root[data-theme="dark"] .vpvm.vpvm .nav :is(.links a.act, .mobile-links a.act, .links a:hover, .mobile-links a:hover) { color: var(--ink); }
-:root[data-theme="dark"] .vpvm.vpvm .mobile-links { background: var(--card); border-color: var(--line); }
+:root[data-theme="dark"] .vpvm.vpvm .nav :is(.links a, .mobile-links a:not(.mobile-nav-cta)) { color: #b4b8ca; }
+:root[data-theme="dark"] .vpvm.vpvm .nav :is(.links a.act, .mobile-links a.act) { color: #f0f0f5; }
+:root[data-theme="dark"] .vpvm.vpvm .nav :is(.links a:hover, .mobile-links a:not(.mobile-nav-cta):hover) { color: #d0ff35; }
+:root[data-theme="dark"] .vpvm.vpvm .nav .links a::after { background: #d0ff35; }
+:root[data-theme="dark"] .vpvm.vpvm .nav .mobile-links { background: #0d101b; border-color: #252938; }
+:root[data-theme="dark"] .vpvm.vpvm .nav .mobile-links a:not(.mobile-nav-cta) { border-color: #252938; }
+:root[data-theme="dark"] .vpvm.vpvm .nav .mobile-links a.act { border-bottom-color: #d0ff35; }
 :root[data-theme="dark"] .vpvm.vpvm .foot {
-  --foot-bg: var(--vp-dark-section);
-  --foot-text: var(--ink);
-  --foot-muted: var(--gray-muted);
-  --foot-line: var(--line);
-  --foot-accent: var(--violet);
+  --foot-bg: #0d101b;
+  --foot-text: #f0f0f5;
+  --foot-muted: #b4b8ca;
+  --foot-line: #252938;
+  --foot-accent: #a78bfa;
 }
+:root[data-theme="dark"] .vpvm.vpvm .foot :is(nav a, .agency-contact-links a, .foot-top, .foot-start):hover { color: #d0ff35; }
 
 :root[data-theme="dark"] .vpvm.vpvm .home-hero {
   --hero-ink: var(--ink);
@@ -338,4 +345,3 @@
   /* The shared canvas supplies the ambient lights in dark mode. */
   opacity: 0;
 }
-:root[data-theme="dark"] .vpvm.vpvm .foot { --foot-bg: transparent; }
