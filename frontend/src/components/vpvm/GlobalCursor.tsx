@@ -95,6 +95,8 @@ export function GlobalCursor() {
     let sampledAt = 0, frame = 0, lastTime = 0;
     let x = 0, y = 0, active = false;
     let surfaceTimer: ReturnType<typeof setTimeout> | undefined;
+    let scrollTimer: ReturnType<typeof setTimeout> | undefined;
+    let scrolling = false;
     let clickAnimation: Animation | undefined;
 
     const clearMagnets = () => {
@@ -112,6 +114,8 @@ export function GlobalCursor() {
       layer.removeAttribute("data-active");
       cancelAnimationFrame(frame);
       clearTimeout(surfaceTimer);
+      clearTimeout(scrollTimer);
+      scrolling = false;
       frame = lastTime = 0;
       clickAnimation?.cancel();
       clearMagnets();
@@ -148,13 +152,13 @@ export function GlobalCursor() {
         const dt = lastTime ? Math.min((time - lastTime) / 1000, .032) : 1 / 60;
         lastTime = time;
         position.style.transform = `translate3d(${x}px,${y}px,0)`;
-        if (target && (sampled !== target || time - sampledAt > 160)) {
+        if (!scrolling && target && (sampled !== target || time - sampledAt > 160)) {
           layer.dataset.tone = readSurface(target);
           sampled = target;
           sampledAt = time;
         }
         layer.dataset.interactive = target?.closest(interactive) ? "true" : "false";
-        updateMagnet();
+        if (!scrolling) updateMagnet();
         let moving = false;
         magnets.forEach((magnet, element) => {
           const factor = Math.min(1, dt * 16);
@@ -224,6 +228,12 @@ export function GlobalCursor() {
       sampled = null;
       update(document.elementFromPoint(x, y));
     };
+    const scroll = () => {
+      if (!active) return;
+      if (!scrolling) { scrolling = true; clearMagnets(); }
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => { scrolling = false; refresh(); }, 120);
+    };
     const selection = () => { if (!window.getSelection()?.isCollapsed) hide(); };
     const visibility = () => { if (document.hidden) hide(); };
     document.addEventListener("pointermove", move, { passive: true });
@@ -235,7 +245,7 @@ export function GlobalCursor() {
     document.addEventListener("keydown", hide);
     document.addEventListener("visibilitychange", visibility);
     window.addEventListener("blur", hide);
-    window.addEventListener("scroll", refresh, { passive: true, capture: true });
+    window.addEventListener("scroll", scroll, { passive: true, capture: true });
     window.addEventListener("resize", refresh);
     fine.addEventListener("change", hide);
     reduced.addEventListener("change", hide);
@@ -250,7 +260,7 @@ export function GlobalCursor() {
       document.removeEventListener("keydown", hide);
       document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener("blur", hide);
-      window.removeEventListener("scroll", refresh, true);
+      window.removeEventListener("scroll", scroll, true);
       window.removeEventListener("resize", refresh);
       fine.removeEventListener("change", hide);
       reduced.removeEventListener("change", hide);

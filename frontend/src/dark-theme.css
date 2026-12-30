@@ -2,15 +2,15 @@
    The repeated .vpvm scope wins over route styles loaded after the root stylesheet. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --vp-dark-page: #101b35;
-  --vp-dark-base: #0d1020;
-  --vp-dark-section: #13182b;
-  --vp-dark-card: #1a2035;
+  --vp-dark-page: #05060d;
+  --vp-dark-base: #05060d;
+  --vp-dark-section: #0c0f1c;
+  --vp-dark-card: #121625;
   --vp-dark-elevated: #22283d;
-  --vp-dark-line: #30374d;
-  --vp-dark-ink: #e9eaf2;
+  --vp-dark-line: #252a3d;
+  --vp-dark-ink: #f0f0f5;
   --vp-dark-muted: #b4b8ca;
-  --vp-dark-lavender: #ac91ff;
+  --vp-dark-lavender: #8b5cf6;
   --vp-dark-purple: #7041cf;
   --vp-dark-lime: #d0ff35;
   --vp-dark-purple-surface: #302448;
@@ -56,11 +56,7 @@
   --ambient-purple-alpha: .14;
   --ambient-lime-alpha: .055;
   --ambient-gold-alpha: .045;
-  background:
-    radial-gradient(ellipse at 16% 76%, rgb(112 65 207 / .09), transparent 57%),
-    radial-gradient(ellipse at 83% 24%, rgb(208 255 53 / .035), transparent 48%),
-    var(--vp-dark-page);
-  background-attachment: fixed;
+  background: var(--vp-dark-page);
 }
 :root[data-theme="dark"] .vpvm.vpvm .interactive-background { background: transparent; }
 
@@ -80,7 +76,7 @@
 }
 
 :root[data-theme="dark"] .vpvm.vpvm .nav {
-  background: var(--vp-dark-page);
+  background: var(--vp-dark-section);
   border-color: var(--line);
   color: var(--ink);
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { motion, useReducedMotion, useSpring } from "framer-motion";
 import "./interactive-background.css";
+import { MidnightAtmosphere } from "./MidnightAtmosphere";
 
 type Light = readonly [x: number, y: number, intensity: number];
 type Lighting = readonly [purple: Light, lime: Light, gold: Light];
@@ -51,7 +52,7 @@ export function InteractiveBackground() {
 
   useEffect(() => {
     let frame = 0;
-    let stops: { element: HTMLElement; name: LightingName }[] = [];
+    let stops: { element: HTMLElement; name: LightingName; position: number }[] = [];
     let initialized = false;
     const root = document.querySelector(".vpvm");
 
@@ -66,19 +67,21 @@ export function InteractiveBackground() {
       });
       stops = [...found].sort(([a], [b]) =>
         a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
-      ).map(([element, name]) => ({ element, name }));
+      ).map(([element, name]) => {
+        const rect = element.getBoundingClientRect();
+        return { element, name, position: window.scrollY + rect.top + Math.min(rect.height * .3, window.innerHeight * .35) };
+      });
     };
 
     const update = () => {
       frame = 0;
-      if (!stops.length || stops.some(({ element }) => !element.isConnected)) collect();
+      if (document.documentElement.dataset.theme === "dark") return;
+      if (!stops.length) collect();
       const width = window.innerWidth;
       const height = window.innerHeight;
       const readingLine = height * 0.4;
-      const anchors = stops.filter(({ element }) => element.isConnected).map(({ element, name }) => {
-        const rect = element.getBoundingClientRect();
-        return { y: rect.top + Math.min(rect.height * 0.3, height * 0.35), name };
-      });
+      const scrollY = window.scrollY;
+      const anchors = stops.map(({ position, name }) => ({ y: position - scrollY, name }));
       let current = anchors[0]?.name ?? "neutral";
       let next = current;
       let progress = 0;
@@ -106,25 +109,35 @@ export function InteractiveBackground() {
       initialized = true;
     };
     const schedule = () => {
+      if (document.documentElement.dataset.theme === "dark") return;
       if (!frame) frame = window.requestAnimationFrame(update);
     };
-    const onResize = () => { collect(); schedule(); };
-    collect();
-    update();
-    if (!reduced) window.addEventListener("scroll", schedule, { passive: true });
+    const onResize = () => {
+      if (document.documentElement.dataset.theme !== "dark") { collect(); schedule(); }
+    };
+    const theme = new MutationObserver(() => {
+      initialized = false;
+      if (document.documentElement.dataset.theme !== "dark") { collect(); schedule(); }
+    });
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    if (document.documentElement.dataset.theme !== "dark") { collect(); update(); }
+    const scroll = (event: Event) => { if (event.target === document || event.target === window) schedule(); };
+    if (!reduced) window.addEventListener("scroll", scroll, { passive: true });
     window.addEventListener("resize", onResize);
-    const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
     if (root) resize?.observe(root);
     return () => {
-      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("scroll", scroll);
       window.removeEventListener("resize", onResize);
       resize?.disconnect();
+      theme.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, [pathname, reduced, purple, lime, gold]);
 
   return (
     <div className="interactive-background" aria-hidden="true">
+      <MidnightAtmosphere />
       <motion.div className="ambient-light ambient-purple" style={{ x: purple.x, y: purple.y, opacity: purple.opacity }}><i /></motion.div>
       <motion.div className="ambient-light ambient-lime" style={{ x: lime.x, y: lime.y, opacity: lime.opacity }}><i /></motion.div>
       <motion.div className="ambient-light ambient-gold" style={{ x: gold.x, y: gold.y, opacity: gold.opacity }}><i /></motion.div>

@@ -53,16 +53,27 @@ export function useScrollProgress(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
+    let max = 0;
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
       el.style.setProperty("--p", String(max > 0 ? clamp(window.scrollY / max, 0, 1) : 0));
     };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(paint); };
+    const measure = () => {
+      max = document.documentElement.scrollHeight - window.innerHeight;
+      onScroll();
+    };
+    const resize = new ResizeObserver(measure);
+    resize.observe(document.body);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    onScroll();
+    window.addEventListener("resize", measure);
+    measure();
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", measure);
+      resize.disconnect();
+      if (frame) cancelAnimationFrame(frame);
     };
   }, [ref]);
 }
@@ -71,7 +82,11 @@ export function useScrollProgress(ref: RefObject<HTMLElement | null>) {
 export function useScrolled(threshold = 8) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > threshold);
+    let previous: boolean | undefined;
+    const onScroll = () => {
+      const next = window.scrollY > threshold;
+      if (next !== previous) { previous = next; setScrolled(next); }
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);

@@ -37,7 +37,7 @@ export function CursorGlow() {
       lastTime = 0;
     };
     const move = (event: PointerEvent) => {
-      if (!pointer.matches || reduced.matches || event.pointerType !== "mouse" || document.hidden) return;
+      if (document.documentElement.dataset.theme === "dark" || !pointer.matches || reduced.matches || event.pointerType !== "mouse" || document.hidden) return;
       targetX = event.clientX;
       targetY = event.clientY;
       if (!visible) {
@@ -50,6 +50,8 @@ export function CursorGlow() {
       if (!frame) frame = requestAnimationFrame(paint);
     };
     const visibility = () => { if (document.hidden) hide(); };
+    const theme = new MutationObserver(() => { if (document.documentElement.dataset.theme === "dark") hide(); });
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     window.addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", hide);
     window.addEventListener("blur", hide);
@@ -58,6 +60,7 @@ export function CursorGlow() {
     reduced.addEventListener("change", hide);
     return () => {
       hide();
+      theme.disconnect();
       window.removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", hide);
       window.removeEventListener("blur", hide);

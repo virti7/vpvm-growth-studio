@@ -80,7 +80,10 @@ try {
       })()`);
       assert.ok(result.width <= 1440, `${route} ${theme} overflows: ${result.width}`);
       assert.ok(result.headings.length, `${route} missing headings`);
-      if (route === "/") {
+      if (route === "/" && theme === "dark") {
+        assert.equal(await evaluate('getComputedStyle(document.querySelector(".vpvm-cursor-glow")).display'), "none", "dark cursor colour glow disabled");
+      }
+      if (route === "/" && theme === "light") {
         let moveX = 520;
         await until(async () => {
           await command("Input.dispatchMouseEvent", { type: "mouseMoved", x: moveX++, y: 410 });
@@ -90,21 +93,19 @@ try {
         const glow = await evaluate(`(() => {
           const element = document.querySelector(".vpvm-cursor-glow > i");
           return { purple: getComputedStyle(element, "::before").opacity,
-            lime: getComputedStyle(element, "::after").opacity,
             position: element.parentElement.style.transform,
             opacity: getComputedStyle(element.parentElement).opacity,
             fine: matchMedia("(hover: hover) and (pointer: fine)").matches,
             touchPoints: navigator.maxTouchPoints, reduced: matchMedia("(prefers-reduced-motion: reduce)").matches };
         })()`);
         assert.equal(glow.purple, theme === "light" ? "1" : "0");
-        assert.equal(glow.lime, theme === "dark" ? "1" : "0");
         assert.ok(glow.position && Number(glow.opacity) > 0, "cursor glow follows the pointer: " + JSON.stringify(glow));
         await command("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
         assert.equal(await evaluate('getComputedStyle(document.querySelector(".vpvm-cursor-glow")).display'), "none");
         await command("Emulation.setEmulatedMedia", { features: [] });
       }
       if (theme === "dark") {
-        assert.equal(result.ambient, "#101b35", `${route} dark ambient background`);
+        assert.equal(result.ambient, "#05060d", `${route} dark ambient background`);
         for (const surface of result.sectionSurfaces) {
           assert.equal(surface.color, "rgba(0, 0, 0, 0)", `${route} ${surface.name} section colour`);
           assert.equal(surface.image, "none", `${route} ${surface.name} section image`);

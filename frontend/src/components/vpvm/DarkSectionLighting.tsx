@@ -57,7 +57,7 @@ export function DarkSectionLighting() {
       }
     };
     const move = (event: PointerEvent) => {
-      if (!pointer.matches || reduced.matches || event.pointerType !== "mouse") return;
+      if (document.documentElement.dataset.theme === "dark" || !pointer.matches || reduced.matches || event.pointerType !== "mouse") return;
       const element = event.target instanceof Element ? event.target.closest<HTMLElement>(".dark-section") : null;
       if (element !== active) resetTarget();
       if (!element) return;
@@ -78,6 +78,8 @@ export function DarkSectionLighting() {
       lights.clear();
     };
     const leave = (event: PointerEvent) => { if (!event.relatedTarget) resetTarget(); };
+    const theme = new MutationObserver(() => { if (document.documentElement.dataset.theme === "dark") stop(); });
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     window.addEventListener("pointermove", move, { passive: true });
     document.addEventListener("pointerout", leave, { passive: true });
     window.addEventListener("blur", resetTarget);
@@ -86,6 +88,7 @@ export function DarkSectionLighting() {
     reduced.addEventListener("change", stop);
     return () => {
       stop();
+      theme.disconnect();
       window.removeEventListener("pointermove", move);
       document.removeEventListener("pointerout", leave);
       window.removeEventListener("blur", resetTarget);
