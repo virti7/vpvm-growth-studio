@@ -171,6 +171,15 @@ try {
     await command("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await command("Emulation.setTouchEmulationEnabled", { enabled: true });
     assert.ok(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), "Mobile page does not overflow");
+    await until(`matchMedia('(hover: none), (pointer: coarse)').matches`);
+    await until(`(${staticSample}) > 0`);
+    const mobileFirst = await evaluate(staticSample);
+    await sleep(700);
+    assert.notEqual(await evaluate(staticSample), mobileFirst, "Touch network animates without interaction");
+    await command("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+    await sleep(250);
+    assert.equal(await evaluate(staticSample), 0, "Reduced motion removes mobile animation");
+    await command("Emulation.setEmulatedMedia", { features: [] });
     await evaluate(`document.querySelector('.burger').click()`);
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('.mobile-links')).backgroundColor`),
       "rgb(13, 16, 27)", "Dark mobile navigation matches the navbar");

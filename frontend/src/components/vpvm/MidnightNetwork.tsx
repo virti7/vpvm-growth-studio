@@ -10,6 +10,10 @@ type Edge = {
   a: Node; b: Node | null; end: Point; opacity: number;
 };
 type Bounds = { x: number; y: number; w: number; h: number };
+type MobileCluster = {
+  x: number; y: number; age: number; life: number; phase: number;
+  vertices: { angle: number; reach: number; phase: number }[];
+};
 
 const spacing = 36; // Matches the disconnected CSS dot texture.
 const radius = 115;
@@ -30,6 +34,8 @@ export function MidnightNetwork() {
     const coarse = matchMedia("(hover: none), (pointer: coarse)");
     const nodes = new Map<string, Node>();
     const edges = new Map<string, Edge>();
+    let mobileClusters: MobileCluster[] = [], mobileBounds: Bounds[] = [];
+    let mobileTimer: ReturnType<typeof setTimeout> | undefined;
     let selected: string[] = [];
     let pointer: Point | null = null;
     let sample: Point | null = null;
@@ -45,9 +51,12 @@ export function MidnightNetwork() {
     };
     const reset = () => {
       if (frame) cancelAnimationFrame(frame);
+      clearTimeout(mobileTimer); mobileTimer = undefined;
       frame = lastTime = 0;
       pointer = sample = null; motionX = motionY = 0;
       selected = []; needsConnection = false; nodes.clear(); edges.clear(); clear();
+      for (const rect of mobileBounds) ctx.clearRect(rect.x, rect.y, rect.w, rect.h);
+      mobileClusters = []; mobileBounds = [];
     };
     const size = () => {
       width = element.clientWidth; height = element.clientHeight;
@@ -183,6 +192,67 @@ export function MidnightNetwork() {
       if (settling) frame = requestAnimationFrame(tick);
       else lastTime = 0;
     };
+
+    // Touch devices have no pointer to pull the network. A handful of small
+    // clusters take turns forming and dissolving over the unchanged dot texture.
+    const spawnMobile = (): MobileCluster => {
+      const marginX = Math.min(65, width / 2), marginY = Math.min(65, height / 2);
+      let x = width / 2, y = height / 2;
+      for (let attempt = 0; attempt < 12; attempt++) {
+        x = marginX + Math.random() * Math.max(0, width - marginX * 2);
+        y = marginY + Math.random() * Math.max(0, height - marginY * 2);
+        if (mobileClusters.every(c => Math.hypot(c.x - x, c.y - y) > Math.min(145, width * .4))) break;
+      }
+      const count = 3 + Math.floor(Math.random() * 3);
+      const phase = Math.random() * Math.PI * 2;
+      return { x, y, phase, age: 0, life: 16 + Math.random() * 6,
+        vertices: Array.from({ length: count }, (_, i) => ({
+          angle: phase + (i + (Math.random() - .5) * .4) * Math.PI * 2 / count,
+          reach: 22 + Math.random() * 22, phase: Math.random() * Math.PI * 2,
+        })) };
+    };
+    const mobileTick = (now: number) => {
+      frame = 0;
+      if (document.hidden || document.documentElement.dataset.theme !== "dark" || reduced.matches || !coarse.matches) {
+        reset(); return;
+      }
+      const dt = lastTime ? Math.min(.12, (now - lastTime) / 1000) : 0;
+      lastTime = now;
+      for (const rect of mobileBounds) ctx.clearRect(rect.x, rect.y, rect.w, rect.h);
+      mobileBounds = [];
+      for (let i = 0; i < mobileClusters.length; i++) {
+        let cluster = mobileClusters[i];
+        cluster.age += dt;
+        if (cluster.age >= cluster.life) {
+          cluster = spawnMobile(); mobileClusters[i] = cluster;
+        }
+        const fade = Math.min(1, cluster.age / 4, (cluster.life - cluster.age) / 4);
+        const opacity = fade * fade * (3 - 2 * fade) * .65 * .25;
+        const t = cluster.age;
+        const points = cluster.vertices.map(v => {
+          const angle = v.angle + Math.sin(t * .22 + v.phase) * .15;
+          const reach = v.reach * (1 + .18 * Math.sin(t * .38 + v.phase));
+          return { x: cluster.x + Math.sin(t * .16 + cluster.phase) * 5 + Math.cos(angle) * reach,
+            y: cluster.y + Math.cos(t * .19 + cluster.phase) * 5 + Math.sin(angle) * reach };
+        });
+        ctx.lineWidth = .85; ctx.lineCap = "round";
+        ctx.strokeStyle = `rgba(208,255,53,${opacity})`;
+        ctx.beginPath();
+        points.forEach((p, index) => {
+          const next = points[(index + 1) % points.length];
+          ctx.moveTo(p.x, p.y); ctx.lineTo(next.x, next.y);
+        });
+        if (points.length > 3) {
+          ctx.moveTo(points[0].x, points[0].y); ctx.lineTo(points[2].x, points[2].y);
+        }
+        ctx.stroke();
+        const left = Math.min(...points.map(p => p.x)) - 3, top = Math.min(...points.map(p => p.y)) - 3;
+        mobileBounds.push({ x: left, y: top, w: Math.max(...points.map(p => p.x)) - left + 3,
+          h: Math.max(...points.map(p => p.y)) - top + 3 });
+      }
+      // Schedule at ~24 fps, leaving the browser free between frames.
+      mobileTimer = setTimeout(() => { mobileTimer = undefined; frame = requestAnimationFrame(mobileTick); }, 40);
+    };
     const start = () => { if (!frame && enabled()) frame = requestAnimationFrame(tick); };
     const move = (event: PointerEvent) => {
       if (!enabled() || event.pointerType !== "mouse") return;
@@ -195,7 +265,17 @@ export function MidnightNetwork() {
     const sync = () => {
       reset();
       wanted.clear();
-      if (enabled()) size();
+      if (document.hidden || document.documentElement.dataset.theme !== "dark" || reduced.matches) return;
+      size();
+      if (coarse.matches && width > 0 && height > 0) {
+        const count = width >= 600 ? 3 : 2;
+        for (let i = 0; i < count; i++) {
+          const cluster = spawnMobile();
+          cluster.age = 4 + i * 3;
+          mobileClusters.push(cluster);
+        }
+        frame = requestAnimationFrame(mobileTick);
+      }
     };
     const theme = new MutationObserver(sync);
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
