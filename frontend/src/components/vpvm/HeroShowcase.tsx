@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { WebsiteCard } from "./HeroWebsitePreview";
 import { voiceCaptions } from "./hero-voice-captions";
+import { VoicePlayback } from "./VoicePlayback";
 import "./hero-ecosystem.css";
 
 const languages = ["hinglish", "en", "hi"] as const;
@@ -102,44 +103,30 @@ function CrmCard() {
 export function HeroShowcase() {
   const root = useRef<HTMLDivElement>(null);
   const [sound, setSound] = useState(true);
+  const [blocked, setBlocked] = useState(false);
+  const blockedRef = useRef(false);
+  const playbackRef = useRef<VoicePlayback | null>(null);
   const [language, setLanguage] = useState<Language>("hinglish");
   const [status, setStatus] = useState<VoiceState>("ready");
   const [caption, setCaption] = useState("Waiting for an enquiry");
   const preferences = useRef<{ sound: boolean; language: Language }>({
     sound: true, language: "hinglish",
   });
-  const audio = useRef<HTMLAudioElement | null>(null);
-  const audioContext = useRef<AudioContext | null>(null);
-  const analyser = useRef<AnalyserNode | null>(null);
-
-  const prepareAudio = useCallback(() => {
-    if (!audio.current) return;
-    try {
-      if (!audioContext.current && typeof AudioContext !== "undefined") {
-        const context = new AudioContext();
-        const node = context.createAnalyser();
-        node.fftSize = 64;
-        context.createMediaElementSource(audio.current).connect(node);
-        node.connect(context.destination);
-        audioContext.current = context;
-        analyser.current = node;
-      }
-      void audioContext.current?.resume().catch(() => {});
-    } catch { /* Native audio is still available without Web Audio. */ }
+  const markBlocked = useCallback((value: boolean) => {
+    blockedRef.current = value;
+    setBlocked(value);
   }, []);
 
   const toggleSound = () => {
-    const enabled = !preferences.current.sound;
+    const enabled = !preferences.current.sound || blockedRef.current;
     preferences.current.sound = enabled;
     setSound(enabled);
     try { localStorage.setItem(mutedPreferenceKey, String(!enabled)); } catch { /* Storage may be unavailable. */ }
-    if (audio.current) audio.current.muted = !enabled;
     if (!enabled) {
-      audio.current?.pause();
       root.current?.dispatchEvent(new Event("eco-mute"));
       return;
     }
-    prepareAudio();
+    void playbackRef.current?.unlock().then(unlocked => { if (unlocked) markBlocked(false); });
     root.current?.dispatchEvent(new Event("eco-unmute"));
   };
   const selectLanguage = (value: Language) => {
@@ -153,11 +140,13 @@ export function HeroShowcase() {
     const element = root.current;
     if (!element) return;
     const player = element.querySelector("audio")!;
-    audio.current = player;
+    let onVoiceEnded = () => {};
+    const playback = new VoicePlayback(player, () => onVoiceEnded());
+    playbackRef.current = playback;
     try {
       preferences.current.sound = localStorage.getItem(mutedPreferenceKey) !== "true";
     } catch { /* Default to unmuted when storage is unavailable. */ }
-    player.muted = !preferences.current.sound;
+    playback.select(voiceFiles[preferences.current.language]);
     setSound(preferences.current.sound);
     const bars = [...element.querySelectorAll<HTMLElement>(".eco-wave i")];
     const fields = [...element.querySelectorAll<HTMLElement>(".eco-mini-field")];
@@ -173,7 +162,6 @@ export function HeroShowcase() {
     let voiceLive = false;
     let frame = 0;
     let playbackGeneration = 0;
-    let playbackBlocked = false;
     let lastCaption = "";
     const unavailable = new Set<Language>();
     const frequency = new Uint8Array(32);
@@ -185,13 +173,13 @@ export function HeroShowcase() {
       if (next !== lastCaption) { lastCaption = next; setCaption(next); }
     };
     const drawAudio = () => {
-      if (!waiting || !visible() || player.paused) return;
-      analyser.current?.getByteFrequencyData(frequency);
+      if (!waiting || !visible() || !playback.playing) return;
+      const reactive = playback.frequency(frequency);
       bars.forEach((bar, index) => {
-        const level = analyser.current ? frequency[index % frequency.length] / 255 : 0.4 + 0.25 * Math.sin(performance.now() / 120 + index);
+        const level = reactive ? frequency[index % frequency.length] / 255 : 0.4 + 0.25 * Math.sin(performance.now() / 120 + index);
         bar.style.transform = "scaleY(" + Math.max(0.15, level) + ")";
       });
-      showCaption(player.currentTime);
+      showCaption(playback.time);
       frame = requestAnimationFrame(drawAudio);
     };
     const context = gsap.context(() => {
@@ -200,18 +188,11 @@ export function HeroShowcase() {
         // Invalidate pending play() promises before changing or pausing the source.
         playbackGeneration += 1;
         cancelAnimationFrame(frame);
-        player.pause();
+        playback.pause();
       };
       const loadLanguage = () => {
         pausePlayer();
-        const source = voiceFiles[preferences.current.language];
-        if (player.getAttribute("src") !== source) {
-          player.preload = "metadata";
-          player.src = source;
-          player.load();
-        } else {
-          player.currentTime = 0;
-        }
+        playback.select(voiceFiles[preferences.current.language]);
       };
       const reportFailure = () => {
         const lang = preferences.current.language;
@@ -236,15 +217,15 @@ export function HeroShowcase() {
       const resumeAudio = () => {
         if (!waiting || !visible()) return;
         const generation = ++playbackGeneration;
-        void player.play().then(() => {
-          if (disposed || generation !== playbackGeneration || !waiting || !visible()) return;
-          playbackBlocked = false;
+        void playback.play().then(started => {
+          if (!started || disposed || generation !== playbackGeneration || !waiting || !visible()) return;
+          markBlocked(false);
           cancelAnimationFrame(frame);
           drawAudio();
         }).catch((error: unknown) => {
           if (disposed || generation !== playbackGeneration || !waiting || !visible()) return;
           if (error instanceof DOMException && error.name === "NotAllowedError") {
-            playbackBlocked = true;
+            markBlocked(true);
           } else reportFailure();
           finishAudio(false);
         });
@@ -261,14 +242,7 @@ export function HeroShowcase() {
         master.pause();
         resumeAudio();
       };
-      const ended = () => {
-        if (player.ended) finishAudio(true);
-      };
-      const failed = () => {
-        if (!player.error) return;
-        reportFailure();
-        finishAudio(false);
-      };
+      onVoiceEnded = () => finishAudio(true);
       const muted = () => finishAudio(false);
       const restartVoice = () => {
         waiting = false;
@@ -296,11 +270,13 @@ export function HeroShowcase() {
         if (event instanceof PointerEvent &&
           (event.button !== 0 || (event.type === "pointerdown" && event.pointerType !== "mouse") ||
             (event.type === "pointerup" && event.pointerType === "mouse"))) return;
-        prepareAudio();
-        if (playbackBlocked) {
-          playbackBlocked = false;
-          if (voiceLive && !waiting && !unavailable.has(preferences.current.language)) restartVoice();
-        }
+        if (event.target instanceof Element && event.target.closest(".eco-sound")) return;
+        void playback.unlock().then(unlocked => {
+          if (!unlocked || disposed || !preferences.current.sound) return;
+          const retry = blockedRef.current;
+          markBlocked(false);
+          if (retry && voiceLive && !waiting && !unavailable.has(preferences.current.language)) restartVoice();
+        });
       };
       const syncVisibility = () => {
         if (!visible()) {
@@ -318,8 +294,6 @@ export function HeroShowcase() {
       element.addEventListener("eco-mute", muted);
       element.addEventListener("eco-unmute", unmuted);
       element.addEventListener("eco-language", restartVoice);
-      player.addEventListener("ended", ended);
-      player.addEventListener("error", failed);
 
       const reset = () => {
         voiceLive = false;
@@ -420,8 +394,6 @@ export function HeroShowcase() {
         element.removeEventListener("eco-mute", muted);
         element.removeEventListener("eco-unmute", unmuted);
         element.removeEventListener("eco-language", restartVoice);
-        player.removeEventListener("ended", ended);
-        player.removeEventListener("error", failed);
       };
     }, element);
     return () => {
@@ -429,15 +401,10 @@ export function HeroShowcase() {
       waiting = false;
       cancelAnimationFrame(frame);
       context.revert();
-      player.pause();
-      player.removeAttribute("src");
-      player.load();
-      audio.current = null;
-      void audioContext.current?.close();
-      audioContext.current = null;
-      analyser.current = null;
+      playback.dispose();
+      playbackRef.current = null;
     };
-  }, [prepareAudio]);
+  }, [markBlocked]);
 
   return (
     <div ref={root} className="home-showcase eco">
@@ -446,7 +413,7 @@ export function HeroShowcase() {
         <DataPaths layout="desktop" />
         <DataPaths layout="mobile" />
         <WebsiteCard />
-        <VoiceCard sound={sound} language={language} status={status} caption={caption}
+        <VoiceCard sound={sound && !blocked} language={language} status={status} caption={caption}
           onSound={toggleSound} onLanguage={selectLanguage} />
         {nodes.map(({ id, label, icon: Icon }, index) => (
           <div key={id} className="eco-node" data-node={id} aria-hidden="true"
