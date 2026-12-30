@@ -227,7 +227,7 @@ export function MidnightNetwork() {
           cluster = spawnMobile(); mobileClusters[i] = cluster;
         }
         const fade = Math.min(1, cluster.age / 4, (cluster.life - cluster.age) / 4);
-        const opacity = fade * fade * (3 - 2 * fade) * .65 * .25;
+        const opacity = fade * fade * (3 - 2 * fade) * .65 * .3625;
         const t = cluster.age;
         const points = cluster.vertices.map(v => {
           const angle = v.angle + Math.sin(t * .22 + v.phase) * .15;
@@ -246,6 +246,10 @@ export function MidnightNetwork() {
           ctx.moveTo(points[0].x, points[0].y); ctx.lineTo(points[2].x, points[2].y);
         }
         ctx.stroke();
+        ctx.fillStyle = `rgba(208,255,53,${opacity * 1.18})`;
+        ctx.beginPath();
+        for (const p of points) { ctx.moveTo(p.x + .9, p.y); ctx.arc(p.x, p.y, .9, 0, Math.PI * 2); }
+        ctx.fill();
         const left = Math.min(...points.map(p => p.x)) - 3, top = Math.min(...points.map(p => p.y)) - 3;
         mobileBounds.push({ x: left, y: top, w: Math.max(...points.map(p => p.x)) - left + 3,
           h: Math.max(...points.map(p => p.y)) - top + 3 });
