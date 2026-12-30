@@ -17,17 +17,9 @@
 .vpvm .proc-cta .h2 {
   max-width: none;
   margin: 16px 0 0;
-  color: #fff;
-  font-size: clamp(32px, 4.6vw, 64px);
-  line-height: 1.05;
   text-wrap: initial;
 }
 .vpvm .proc-cta .h2 > span { display: block; }
-.vpvm .proc-cta .h2 em {
-  color: var(--lime);
-  background: none;
-  padding: 0;
-}
 .vpvm .proc-cta .sub {
   max-width: 46ch;
   margin: 16px 0 0;
@@ -53,9 +45,6 @@
 }
 .vpvm .proc-receive h3, .vpvm .proc-receive h4, .vpvm .proc-receive p { margin: 0; }
 .vpvm .proc-receive h3 {
-  font: 700 clamp(21px, 2.5vw, 34px)/1.15 var(--font-display);
-  letter-spacing: -.035em;
-  color: #fff;
   margin-bottom: 10px;
 }
 .vpvm .proc-receive ul { list-style: none; margin: 0; padding: 0; }
@@ -96,7 +85,6 @@
 .vpvm .proc-receive p { color: #c5cddd; font-size: clamp(14px, 1.15vw, 16px); line-height: 1.45; margin-top: 3px; }
 @media (max-width: 800px) {
   .vpvm .proc-cta { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .vpvm .proc-cta .h2 { font-size: clamp(32px, 7vw, 52px); }
 }
 @media (max-width: 480px) {
   .vpvm .proc-cta { padding: 20px; }

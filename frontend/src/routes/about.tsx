@@ -1,11 +1,12 @@
 import { brand } from "@/lib/brand";
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { MagneticLink } from "@/components/vpvm/MagneticLink";
 import { FounderCard } from "@/components/vpvm/FounderCard";
+import { StoryWorkspace } from "@/components/vpvm/StoryWorkspace";
 import { FOUNDING_YEAR, founders } from "@/lib/site";
 import { useReveal } from "@/hooks/use-reveal";
-import { usePrefersReducedMotion } from "@/hooks/use-viewport";
+import "@/components/vpvm/about-hero.css";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -78,19 +79,32 @@ const why = [
 
 function About() {
   const pageRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
   useReveal(pageRef);
-  const reduced = usePrefersReducedMotion();
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    const nav = document.querySelector<HTMLElement>(".vpvm > .nav");
+    if (!hero || !nav) return;
+    const updateHeight = () => {
+      hero.style.setProperty("--about-nav-height", `${nav.getBoundingClientRect().height}px`);
+    };
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <div className="vpvm-page about" ref={pageRef}>
       <main>
-        <section className="about-hero" id="founders">
+        <section className="about-hero" id="founders" ref={heroRef}>
           <div className="blob a1" />
           <div className="blob a2" />
           <div className="wrap about-hero-grid">
             <div className="about-hero-copy">
               <span className="eyebrow">About {brand.name}</span>
-              <h1 className="h1 about-h1">
+              <h1 className="vp-type-hero h1 about-h1">
                 <span className="ln">
                   <span>Small team.</span>
                 </span>
@@ -99,7 +113,7 @@ function About() {
                 </span>
                 <span className="ln">
                   <span>
-                    <mark>Serious execution.</mark>
+                    <mark className="vp-type-marker">Serious execution.</mark>
                   </span>
                 </span>
               </h1>
@@ -111,11 +125,6 @@ function About() {
             </div>
 
             <div className="about-hero-founders">
-              <div className="fp-deco" aria-hidden="true">
-                <span className="fp-disc fp-disc-lime" />
-                <span className="fp-disc fp-disc-violet" />
-                <span className="fp-ring" />
-              </div>
               <div className="fp-row">
                 {founders.map((f, i) => (
                   <FounderCard key={f.name} founder={f} index={i} label={FOUNDER_LABEL} />
@@ -129,25 +138,13 @@ function About() {
         <section className="sec story" id="story">
           <div className="wrap story-grid">
             <div className="story-media-wrap rv">
-              <div className={`story-media${reduced ? " still" : ""}`} aria-hidden="true">
-                <span className="sm-shape sm-lime" />
-                <span className="sm-shape sm-lav" />
-                <div className="sm-screen">
-                  <span className="sm-bar" />
-                  <span className="sm-line" />
-                  <span className="sm-block" />
-                  <span className="sm-block sm-block-2" />
-                  <span className="sm-cursor" />
-                </div>
-                <div className="sm-desk" />
-              </div>
-              <p className="story-caption">Design · Build · Automate</p>
+              <StoryWorkspace />
             </div>
             <div className="story-copy">
               <div className="rv">
                 <span className="eyebrow">Our story</span>
-                <h2 className="h2">
-                  How <span className="violet">{brand.name}</span> started.
+                <h2 className="vp-type-section h2 story-heading">
+                  <span>How VPVM</span> <mark className="vp-type-marker">Agency started.</mark>
                 </h2>
                 <p className="lede">
                   {brand.name} began as a two-person practice: one designing, one building, both talking to
@@ -162,7 +159,7 @@ function About() {
               )}
 
               <article className="rv story-block">
-                <h3>Our background</h3>
+                <h3 className="vp-type-card">Our background</h3>
                 <p>
                   We came to this through building products rather than pitching them. The studio
                   exists because businesses kept asking for the website, the booking flow and the
@@ -171,14 +168,14 @@ function About() {
                 </p>
               </article>
               <article className="rv story-block">
-                <h3>Our vision</h3>
+                <h3 className="vp-type-card">Our vision</h3>
                 <p>
                   A small studio that a business can actually talk to. The same two people decide
                   what gets built and then build it, so the plan survives contact with the work.
                 </p>
               </article>
               <article className="rv story-block">
-                <h3>Our mission</h3>
+                <h3 className="vp-type-card">Our mission</h3>
                 <p>
                   Give growing businesses the kind of digital foundation usually reserved for
                   companies with an in-house team: a site that performs, AI that answers, and
@@ -194,7 +191,7 @@ function About() {
             <div className="why-card">
               <div className="why-head rv">
                 <span className="eyebrow">Why {brand.name}</span>
-                <h2 className="h2">Why businesses work with us.</h2>
+                <h2 className="vp-type-section h2">Why businesses work with us.</h2>
                 <p className="sub">
                   Four things that stay true on every project, whatever the scope.
                 </p>
@@ -221,7 +218,7 @@ function About() {
                       </span>
                       <span className="why-n">{w.n}</span>
                     </div>
-                    <h3>{w.title}</h3>
+                    <h3 className="vp-type-card">{w.title}</h3>
                     <p>{w.text}</p>
                   </article>
                 ))}
@@ -238,7 +235,7 @@ function About() {
         <section className="about-cta dark-section rv">
           <div className="wrap about-cta-in">
             <span className="eyebrow eyebrow-o">Start a project</span>
-            <h2 className="h2">Let's build something together.</h2>
+            <h2 className="vp-type-section h2">Let's build something together.</h2>
             <p className="sub">
               Tell us the problem. You will hear back from a founder, not a sales team.
             </p>

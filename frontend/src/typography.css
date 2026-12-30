@@ -1,0 +1,168 @@
+/* Shared type scale. The home hero defines the display face, rhythm and marker. */
+:root {
+  --vp-type-hero: clamp(2.9rem, min(5.5vw, 10.5vh), 6.8rem);
+  --vp-type-section: clamp(2rem, 4.6vw, 3.5rem);
+  --vp-type-card: clamp(1.125rem, 1.7vw, 1.5rem);
+  --vp-type-sub: clamp(1.5rem, 2.7vw, 2.25rem);
+  --vp-type-lede: clamp(1rem, 1.2vw, 1.25rem);
+  --vp-type-body: 1rem;
+  --vp-type-label: .9375rem;
+  --vp-type-eyebrow: .72rem;
+  --vp-type-heading-ink: #202024;
+  --vp-type-copy-ink: #55545e;
+  --vp-type-marker: var(--lime);
+  --vp-type-section-space: clamp(48px, 7vw, 96px);
+  --vp-type-copy-gap: clamp(12px, 1.5vw, 20px);
+}
+@media (max-width: 900px) {
+  :root { --vp-type-hero: clamp(2.9rem, 8vw, 4.5rem); }
+}
+:root[data-theme="dark"] {
+  --vp-type-heading-ink: #f5f3f7;
+  --vp-type-copy-ink: #c2c0ca;
+  --vp-type-marker: rgb(var(--lime-rgb) / .3);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --vp-type-heading-ink: #f5f3f7;
+    --vp-type-copy-ink: #c2c0ca;
+    --vp-type-marker: rgb(var(--lime-rgb) / .3);
+  }
+}
+.vpvm :is(.dark-section, .midnight, .home-contact, .proc-cta) {
+  --vp-type-heading-ink: #f5f3f7;
+  --vp-type-copy-ink: #c5cddd;
+  --vp-type-marker: rgb(var(--lime-rgb) / .3);
+}
+.vpvm {
+  font-family: var(--font-sans);
+  font-size: var(--vp-type-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* These classes take precedence over legacy page typography. UI mockups retain
+   their own small-scale typography. Layout and animation remain component-owned. */
+.vpvm .vp-type-hero,
+.vpvm .vp-type-section,
+.vpvm .vp-type-card,
+.vpvm .vp-type-sub {
+  font-family: var(--font-display) !important;
+  font-weight: 700 !important;
+  color: var(--vp-type-heading-ink) !important;
+}
+.vpvm .vp-type-hero {
+  font-size: var(--vp-type-hero) !important;
+  line-height: .98 !important;
+  letter-spacing: -.06em !important;
+}
+.vpvm .work-page-hero .vp-type-hero { max-width: 20ch; }
+.vpvm .vp-type-section {
+  font-size: var(--vp-type-section) !important;
+  line-height: 1.02 !important;
+  letter-spacing: -.035em !important;
+}
+.vpvm .vp-type-card {
+  font-size: var(--vp-type-card) !important;
+  line-height: 1.2 !important;
+  letter-spacing: -.03em !important;
+}
+.vpvm .vp-type-sub {
+  font-size: var(--vp-type-sub) !important;
+  line-height: 1.15 !important;
+  letter-spacing: -.035em !important;
+}
+/* Split heroes retain the shared scale until the column requires a smaller size. */
+.vpvm :is(.proc-hero-copy, .service-hero-copy, .about-hero-copy, .contact-page-intro) {
+  container-type: inline-size;
+}
+@supports (font-size: 1cqw) {
+  .vpvm :is(.proc-hero-copy, .service-hero-copy, .about-hero-copy, .contact-page-intro) .vp-type-hero {
+    font-size: min(var(--vp-type-hero), 12cqw) !important;
+  }
+}
+.vpvm :is(.proc-hero-copy, .service-hero-copy, .about-hero-copy, .contact-page-intro) .vp-type-hero,
+.vpvm :is(.proc-hero-copy, .service-hero-copy, .contact-page-intro) .vp-type-marker {
+  text-wrap: wrap !important;
+  white-space: normal !important;
+}
+.vpvm .vp-type-marker {
+  position: relative;
+  isolation: isolate;
+  color: inherit !important;
+  background: none !important;
+  animation: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.vpvm .vp-type-marker::after {
+  content: "" !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  inset: auto 0 .04em !important;
+  height: .45em !important;
+  border-radius: 3px !important;
+  background: var(--vp-type-marker) !important;
+  animation: vp-type-highlight-in .65s .55s ease both !important;
+  pointer-events: none;
+}
+@keyframes vp-type-highlight-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+.vpvm .proof-heading h2::after { content: none; }
+.vpvm .home-contact-intro h2 span:last-child { color: inherit; }
+.vpvm .service-explorer { --vp-type-heading-ink: #292332; }
+.vpvm .case-main .vp-type-section::before { content: none; }
+
+.vpvm :is(.lede, .sub, .home-hero-description, .service-hero-copy > p, .pricing-hero > p, .case-summary, .proof-heading > p) {
+  font-family: var(--font-sans) !important;
+  font-size: var(--vp-type-lede) !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  letter-spacing: normal !important;
+  color: var(--vp-type-copy-ink) !important;
+}
+.vpvm :is(.vp-type-hero, .vp-type-section) + :is(.lede, .sub) {
+  margin-top: var(--vp-type-copy-gap);
+}
+.vpvm :is(.btn, .pricing-action, .home-hero-actions a, .service-hero-actions a) {
+  font-family: var(--font-sans) !important;
+  font-size: var(--vp-type-label) !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+}
+.vpvm .eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--vp-type-eyebrow);
+  font-weight: 600;
+  letter-spacing: .12em;
+}
+.vpvm :is(.case-main p, .story-block p, .process-copy > p, .tl-text) {
+  font-size: var(--vp-type-body) !important;
+  line-height: 1.55 !important;
+  color: var(--vp-type-copy-ink) !important;
+}
+.vpvm .sec { padding-block: var(--vp-type-section-space); }
+@media (prefers-reduced-motion: reduce) {
+  .vpvm .vp-type-marker::after { animation: none !important; }
+}
+
+/* Navy sections use solid brand-colour text for heading emphasis. */
+.vpvm :is(.dark-section, .midnight) :is(h1, h2, h3):has(.vp-type-marker, em, .violet) {
+  color: #fff !important;
+}
+.vpvm :is(.dark-section, .midnight) :is(h1, h2, h3) :is(.vp-type-marker, em, .violet) {
+  color: var(--lime) !important;
+  background: none !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  animation: none !important;
+}
+.vpvm :is(.dark-section, .midnight) :is(h1, h2, h3) :is(.vp-type-marker, em, .violet)::before,
+.vpvm :is(.dark-section, .midnight) :is(h1, h2, h3) :is(.vp-type-marker, em, .violet)::after {
+  content: none !important;
+  animation: none !important;
+}

@@ -598,34 +598,7 @@
   margin: 0.45em 0 0;
   max-width: 18ch;
 }
-.vpvm .h2 em {
-  font-style: normal;
-  color: var(--violet);
-  background: linear-gradient(var(--heading-underline), var(--heading-underline)) 0 100%/100% 3px no-repeat;
-  padding-bottom: 0.08em;
-}
-
-.vpvm #work .h2 em {
-  position: relative;
-  isolation: isolate;
-  color: inherit;
-  background: none;
-}
-.vpvm #work .h2 em::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 0;
-  right: 0;
-  bottom: .04em;
-  height: .4em;
-  border-radius: 3px;
-  background: var(--lime);
-  animation: hero-highlight-in .65s .55s ease both;
-  pointer-events: none;
-}
 @media (prefers-reduced-motion: reduce) {
-  .vpvm #work .h2 em::after { animation: none; }
 }
 .vpvm .sub {
   color: var(--gray-muted);
@@ -2166,11 +2139,6 @@
   gap: 16px;
 }
 .vpvm .article-head h1 {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(2rem, 4.6vw, 3.4rem);
-  line-height: 1.02;
-  letter-spacing: -0.04em;
   margin: 0;
   max-width: 22ch;
 }
@@ -2243,11 +2211,6 @@
   color: var(--gray-muted);
 }
 .vpvm .case-head h1 {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(2.4rem, 6vw, 4.6rem);
-  line-height: 0.96;
-  letter-spacing: -0.045em;
   margin: 0.3em 0 0;
 }
 .vpvm .case-summary {
@@ -2313,9 +2276,6 @@
   gap: clamp(32px, 4vw, 48px);
 }
 .vpvm .case-main h2 {
-  font-family: var(--font-display);
-  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
-  letter-spacing: -0.03em;
   margin: 0 0 0.6em;
 }
 .vpvm .case-main h2::before {
@@ -2857,11 +2817,6 @@
   width: fit-content;
   white-space: nowrap;
 }
-.vpvm .svc-cta .h2 em {
-  color: var(--lime);
-  background: linear-gradient(var(--lime), var(--lime)) 0 100% / 100% 3px no-repeat;
-  padding-bottom: .1em;
-}
 .vpvm .svc-cta-actions,
 .vpvm .proc-actions,
 .vpvm .why-actions {
@@ -3044,9 +2999,6 @@
   margin-top: 26px;
 }
 .vpvm .story-block h3 {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  letter-spacing: -0.02em;
   margin: 0 0 0.55em;
 }
 .vpvm .story-block h3::before {
@@ -3252,10 +3204,6 @@
   color: var(--violet);
 }
 .vpvm .fp-name {
-  font-family: var(--font-display);
-  font-size: clamp(1.6rem, 2.3vw, 2.15rem);
-  letter-spacing: -0.03em;
-  line-height: 1.05;
   margin: 0;
 }
 .vpvm .fp-card .fc-actions {
@@ -4211,9 +4159,6 @@
   }
   .vpvm .fp-title {
     font-size: 0.64rem;
-  }
-  .vpvm .fp-name {
-    font-size: clamp(1.05rem, 4.4vw, 1.5rem);
   }
   .vpvm .fp-card .fc-actions {
     gap: 6px;

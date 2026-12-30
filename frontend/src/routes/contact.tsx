@@ -46,8 +46,8 @@ function Contact() {
           <div className="wrap contact-page-grid">
             <div className="contact-page-intro">
               <span className="contact-page-tag">Contact</span>
-              <h1 className="h1 contact-h1">
-                <span>Tell us what</span><span>you are</span><span><mark>building.</mark></span>
+              <h1 className="vp-type-hero h1 contact-h1">
+                <span>Tell us what</span><span>you are</span><span><mark className="vp-type-marker">building.</mark></span>
               </h1>
               <p className="lede">
                 Tell us about your idea. We'll get back to you within 48 hours on business days with the next steps.

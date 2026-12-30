@@ -3,6 +3,7 @@ import { useSearch } from "@tanstack/react-router";
 import { getPricingOffer } from "@/lib/pricing";
 import { REPLY_TIME } from "@/lib/site";
 import { mailtoAgency } from "@/lib/brand";
+import { enquiryBudgets } from "@/lib/enquiry-options";
 
 const projectTypes = [
   "Web Development",
@@ -12,14 +13,6 @@ const projectTypes = [
   "Custom Software",
   "AI & ML Solutions",
   "SEO & Search Optimisation",
-  "Not sure yet",
-];
-
-const budgets = [
-  "Under ₹50,000",
-  "₹50,000 – ₹1,50,000",
-  "₹1,50,000 – ₹4,00,000",
-  "₹4,00,000+",
   "Not sure yet",
 ];
 
@@ -157,7 +150,7 @@ export function ProjectBriefForm() {
       {status === "sent" ? (
         <div className="contact-done" role="status">
           <div className="contact-done-mark">✓</div>
-          <h2 className="h3">Message received</h2>
+          <h2 className="vp-type-card h3">Message received</h2>
           <p>
             Thank you. Your enquiry has been received. Expect a reply {REPLY_TIME.toLowerCase()}.
           </p>
@@ -168,7 +161,7 @@ export function ProjectBriefForm() {
       ) : (
         <form ref={formRef} className="cp-form" onSubmit={(e) => void onSubmit(e)}>
           <div className="cp-form-heading">
-            <h2>Start your project.</h2>
+            <h2 className="vp-type-card">Start your project.</h2>
             <p>What can we help you with?</p>
           </div>
           {offer && (
@@ -244,7 +237,7 @@ export function ProjectBriefForm() {
               <span className={labelCls}>Approximate budget</span>
               <select name="budget" defaultValue="" className={fieldCls}>
                 <option value="">Prefer not to say</option>
-                {budgets.map((b) => (
+                {enquiryBudgets.map((b) => (
                   <option key={b}>{b}</option>
                 ))}
               </select>

@@ -148,8 +148,8 @@ function Process() {
           <div className="wrap proc-hero-in">
             <div className="proc-hero-copy">
               <span className="eyebrow">How we work</span>
-              <h1 className="h1 proc-h1">
-                <span>A clear path from</span> <mark>idea to impact.</mark>
+              <h1 className="vp-type-hero h1 proc-h1">
+                <span>A clear path from</span> <mark className="vp-type-marker">idea to impact.</mark>
               </h1>
               <p className="lede">
                 Four stages, no mystery. You always know what is happening this week, what is
@@ -192,9 +192,9 @@ function Process() {
                     <div className="tl-meta">
                       <span className="tl-dur">{s.duration}</span>
                     </div>
-                    <h2 className="tl-title">{s.title}</h2>
+                    <h2 className="vp-type-card tl-title">{s.title}</h2>
                     <p className="tl-text">{s.text}</p>
-                    <h3 className="tl-deliv-title">Deliverables</h3>
+                    <h3 className="vp-type-card tl-deliv-title">Deliverables</h3>
                     <ul className="tl-deliv">
                       {s.deliverables.map((d) => (
                         <li key={d}>{d}</li>
@@ -213,8 +213,8 @@ function Process() {
             <div className="proc-cta dark-section" ref={ctaRef}>
               <div>
                 <span className="eyebrow">Ready when you are</span>
-                <h2 className="h2" id="process-cta-heading">
-                  <span>Step one is</span> a <em>conversation.</em>
+                <h2 className="vp-type-section h2" id="process-cta-heading">
+                  <span>Step one is</span> a <mark className="vp-type-marker">conversation.</mark>
                 </h2>
                 <p className="sub">
                   Tell us what you are trying to build. We will come back with scope, timeline and a
@@ -230,7 +230,7 @@ function Process() {
                 </div>
               </div>
               <div className="proc-receive">
-                <h3>What you’ll receive</h3>
+                <h3 className="vp-type-card">What you’ll receive</h3>
                 <ul>
                   {[
                     { title: "Project scope", text: "A clear plan for your requirements.", Icon: ClipboardCheck },

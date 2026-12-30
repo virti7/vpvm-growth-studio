@@ -27,8 +27,8 @@ export function Insights() {
         <div className="ins-head">
           <div className="rv">
             <span className="eyebrow">Insights</span>
-            <h2 className="h2">
-              Ideas, learnings and technology <em>that matters.</em>
+            <h2 className="vp-type-section h2">
+              Ideas, learnings and technology <mark className="vp-type-marker">that matters.</mark>
             </h2>
           </div>
           <p className="ins-lede">
@@ -58,7 +58,7 @@ export function Insights() {
               params={{ slug: featured.slug }}
             >
               <span className="ins-cat">{featured.category}</span>
-              <h3>{featured.title}</h3>
+              <h3 className="vp-type-card">{featured.title}</h3>
               <p>{featured.excerpt}</p>
               <span className="ins-meta">
                 {fmt(featured.published)} · {featured.readingMinutes} min read · {featured.author}
@@ -92,7 +92,7 @@ export function Insights() {
               ✦
             </span>
             <div>
-              <h3>
+              <h3 className="vp-type-card">
                 {active === "All"
                   ? "The first articles are in progress."
                   : `Nothing under ${active} yet.`}

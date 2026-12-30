@@ -34,8 +34,8 @@ function ArticleMissing() {
       <main className="sec notfound">
         <div className="wrap">
           <span className="eyebrow">Insights</span>
-          <h1 className="h2">
-            That article is not published <em>yet.</em>
+          <h1 className="vp-type-hero h2">
+            That article is not published <mark className="vp-type-marker">yet.</mark>
           </h1>
           <p className="sub">
             We only publish notes once they are ready. The work itself is already documented.
@@ -65,7 +65,7 @@ function Article() {
               <span>Insights</span>
             </nav>
             <span className="ins-cat">{insight.category}</span>
-            <h1>{insight.title}</h1>
+            <h1 className="vp-type-hero">{insight.title}</h1>
             <p className="article-meta">
               {new Date(insight.published).toLocaleDateString("en-GB", {
                 day: "numeric",

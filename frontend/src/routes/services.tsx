@@ -119,7 +119,7 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
           <Art kind={service.art} />
         </span>
       </header>
-      <h2 className="sv6-title">{service.title}</h2>
+      <h2 className="vp-type-card sv6-title">{service.title}</h2>
       <p className="sv6-outcome">{service.outcome}</p>
       <p className="sv6-desc">{service.description}</p>
       <ul className="sv6-deliv">
@@ -173,9 +173,9 @@ function ServicesPage() {
             <div className="svc-cta dark-section rv">
               <div>
                 <span className="eyebrow">Not sure where to start?</span>
-                <h2 className="h2">
+                <h2 className="vp-type-section h2">
                   <span>Tell us the problem.</span>{" "}
-                  <em>We will name the service.</em>
+                  <mark className="vp-type-marker">We will name the service.</mark>
                 </h2>
               </div>
               <div className="svc-cta-actions">

@@ -11,8 +11,6 @@
 .vpvm .service-hero-copy { min-width: 0; }
 .vpvm .service-hero-copy h1 {
   margin: 16px 0 0;
-  font: 700 clamp(44px, 5.1vw, 74px)/.99 var(--font-display);
-  letter-spacing: -.055em;
 }
 .vpvm .service-hero-copy mark { white-space: nowrap; }
 .vpvm .service-hero-copy p {
@@ -208,7 +206,6 @@
   .vpvm .service-hero-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .vpvm .service-hero-copy h1 br { display: none; }
   .vpvm .service-hero-copy h1 br::after { content: " "; }
-  .vpvm .service-hero-copy h1 { font-size: clamp(40px, 7vw, 62px); }
   .vpvm .service-preview-art { height: 230px; }
 }
 @media (max-width: 560px) {

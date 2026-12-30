@@ -14,8 +14,7 @@ export function FounderCard({ founder, index, label }: { founder: Founder; index
         )}
       </div>
       <div className="fp-info">
-        <span className="eyebrow">Founder</span>
-        <h3 className="fp-name">{founder.name}</h3>
+        <h3 className="vp-type-card fp-name">{founder.name}</h3>
         <p className="fp-title">{label}</p>
       </div>
     </article>

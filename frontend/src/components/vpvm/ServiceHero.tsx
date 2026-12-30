@@ -118,7 +118,7 @@ export function ServiceHero() {
       <div className="wrap service-hero-layout">
         <div className="service-hero-copy">
           <span className="eyebrow">What we do</span>
-          <h1>Seven things<br />{" "}we do<br />{" "}<mark>really well.</mark></h1>
+          <h1 className="vp-type-hero">Seven things<br />{" "}we do<br />{" "}<mark className="vp-type-marker">really well.</mark></h1>
           <p>Each service is a deliverable, not a pitch. Pick the one that matches where you are, or tell us the problem and we will point at the right one.</p>
           <div className="service-hero-actions">
             <a className="service-hero-primary" href="#service-details" onClick={explore}>Explore services <ArrowRight /></a>
@@ -147,7 +147,7 @@ export function ServiceHero() {
                 <Preview visible={visible} onListening={onListening} />
               </div>
               <div className="service-preview-description">
-                <h2>{service.title}</h2>
+                <h2 className="vp-type-card">{service.title}</h2>
                 <p>{service.description}</p>
                 <a href={"#" + service.slug}>Explore service <ArrowRight /></a>
               </div>

@@ -97,7 +97,7 @@ export function Proof({ anchorRef }: { anchorRef?: RefObject<HTMLElement | null>
         <div className="proof-heading rv">
           <div>
             <span className="proof-eyebrow">WHY VPVM</span>
-            <h2>Good work.<br /><span>Better partnerships.</span></h2>
+            <h2 className="vp-type-section">Good work.<br /><mark className="vp-type-marker">Better partnerships.</mark></h2>
           </div>
           <p>Real people. Clear communication.<br className="proof-heading-break" /> Technology you own.</p>
         </div>

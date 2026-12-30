@@ -38,25 +38,7 @@
   gap: 20px 48px;
   margin-bottom: clamp(24px, 3.5vw, 42px);
 }
-.vpvm .process-heading .h2 { margin: 0; max-width: none; color: var(--process-ink); }
-.vpvm .process-heading .h2 em {
-  position: relative;
-  isolation: isolate;
-  color: var(--process-purple);
-  background: none;
-  padding: 0;
-}
-.vpvm .process-heading .h2 em::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 0;
-  right: 0;
-  bottom: 0.02em;
-  height: 0.12em;
-  border-radius: 3px;
-  background: var(--heading-underline);
-}
+.vpvm .process-heading .h2 { margin: 0; max-width: none; }
 .vpvm .process-heading p {
   margin: 0;
   color: var(--process-muted);
@@ -187,12 +169,6 @@
 }
 .vpvm .process-copy h3 {
   margin: 0;
-  color: var(--process-ink);
-  font-family: var(--font-display);
-  font-size: clamp(1.65rem, 3vw, 2.65rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.1;
 }
 .vpvm .process-copy p {
   margin: 12px 0 16px;
@@ -339,10 +315,6 @@
     grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
     margin-bottom: clamp(28px, 2.6vw, 50px);
   }
-  .vpvm .process-heading .h2 {
-    font-size: clamp(2.5rem, 3.55vw, 4.25rem);
-  }
-  .vpvm .process-heading .h2 em::after { bottom: -0.1em; }
   .vpvm .process-heading p {
     font-size: clamp(1rem, 1.1vw, 1.3rem);
   }
@@ -365,7 +337,6 @@
     padding: clamp(26px, 2.8vw, 54px) clamp(20px, 2.2vw, 42px) 20px;
   }
   .vpvm .process-kicker { margin-bottom: 16px; }
-  .vpvm .process-copy h3 { font-size: clamp(2rem, 2.7vw, 3.2rem); }
   .vpvm .process-copy p {
     margin: 16px 0 20px;
     font-size: clamp(1rem, 1.1vw, 1.3rem);

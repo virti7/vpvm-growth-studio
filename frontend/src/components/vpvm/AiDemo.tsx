@@ -131,8 +131,8 @@ export function AiDemo({ anchorRef }: { anchorRef?: RefObject<HTMLElement | null
       <div className="wrap demo-grid">
         <div className="rv">
           <span className="eyebrow">See it work</span>
-          <h2 className="h2">
-            A receptionist that <em>never sleeps.</em>
+          <h2 className="vp-type-section h2">
+            A receptionist that <mark className="vp-type-marker">never sleeps.</mark>
           </h2>
           <p className="sub">
             Our AI chat and voice agents answer questions, qualify leads and book appointments on

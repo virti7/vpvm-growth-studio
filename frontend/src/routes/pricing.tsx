@@ -24,12 +24,12 @@ const packages = [
     id: "essential" as const,
     description: "For small businesses getting online.",
     features: ["Professional website design", "Up to 5 pages", "Mobile-responsive layout", "Contact enquiry form", "Basic performance optimisation"],
-    excluded: ["LLM-powered AI chatbot", "WhatsApp lead generation", "Advanced 3D animations"],
+    excluded: ["LLM-powered AI chatbot", "WhatsApp Enquiry Integration", "Advanced 3D animations"],
   },
   {
     id: "growth" as const,
     description: "For businesses ready to scale.",
-    features: ["Fully customised website", "Unlimited pages within the agreed project scope", "Mobile-responsive layout", "LLM-powered AI chatbot", "WhatsApp lead generation", "Advanced enquiry forms", "Custom UI design and animations", "Performance optimisation"],
+    features: ["Fully customised website", "Unlimited pages within the agreed project scope", "Mobile-responsive layout", "LLM-powered AI chatbot", "WhatsApp Enquiry Integration", "Advanced enquiry forms", "Custom UI design and animations", "Performance optimisation"],
     excluded: [],
   },
   {
@@ -54,7 +54,7 @@ const comparison = [
   ["Custom website design", "Standard", "Advanced", "Premium"],
   ["Contact enquiry form", "Yes", "Yes", "Yes"],
   ["LLM-powered chatbot", "No", "Yes", "Yes"],
-  ["WhatsApp lead generation", "No", "Yes", "Yes"],
+  ["WhatsApp Enquiry Integration", "No", "Yes", "Yes"],
   ["Custom animations", "Basic", "Advanced", "Premium"],
   ["Interactive 3D elements", "No", "No", "Yes"],
   ["Dedicated SEO services", "Add-on", "Add-on", "Add-on"],
@@ -99,7 +99,7 @@ function PackageCard({ item, index }: { item: (typeof packages)[number]; index: 
   return (
     <article ref={ref} className={"pricing-card rv" + (item.id === "growth" ? " pricing-recommended" : "")} style={{ "--i": index } as React.CSSProperties}>
       <div className="pricing-card-top">
-        <h3>{offer.name}</h3>
+        <h3 className="vp-type-card">{offer.name}</h3>
         {item.id === "growth" && <span className="pricing-badge">Recommended</span>}
       </div>
       <p className="pricing-price">{offer.price}</p>
@@ -142,7 +142,7 @@ function ServiceCard({ item, index }: { item: (typeof services)[number]; index: 
   return (
     <article ref={ref} className="pricing-card pricing-service rv" style={{ "--i": index } as React.CSSProperties}>
       <div className="pricing-service-head"><span className="pricing-service-icon"><Icon aria-hidden="true" /></span><ServiceArt id={item.id} /></div>
-      <h3>{offer.name}</h3>
+      <h3 className="vp-type-card">{offer.name}</h3>
       <p className="pricing-service-price">{offer.price}</p>
       <ul className="pricing-features">{item.features.map((feature) => <li key={feature}><Check aria-hidden="true" />{feature}</li>)}</ul>
       {item.note && <p className="pricing-service-note">{item.note}</p>}
@@ -170,19 +170,19 @@ function Pricing() {
     <main ref={pageRef} className="pricing-page">
       <section className="wrap pricing-hero">
         <span className="pricing-eyebrow">Pricing</span>
-        <h1>Big ideas.<br /><mark>Clear pricing.</mark></h1>
+        <h1 className="vp-type-hero">Big ideas.<br /><mark className="vp-type-marker">Clear pricing.</mark></h1>
         <p>From your first website to advanced AI-powered business solutions. Choose what fits your goals, and we'll build it around your business.</p>
       </section>
       <section className="wrap pricing-packages" aria-labelledby="website-packages">
-        <div className="pricing-section-label"><h2 id="website-packages">Website development</h2><span>Choose your package</span></div>
+        <div className="pricing-section-label"><h2 className="vp-type-card" id="website-packages">Website development</h2><span>Choose your package</span></div>
         <div className="pricing-package-grid">{packages.map((item, index) => <PackageCard key={item.id} item={item} index={index} />)}</div>
       </section>
       <section className="wrap pricing-section">
-        <h2 className="pricing-heading">More than <mark>just websites.</mark></h2>
+        <h2 className="vp-type-section pricing-heading">More than <mark className="vp-type-marker">just websites.</mark></h2>
         <div className="pricing-service-grid">{services.map((item, index) => <ServiceCard key={item.id} item={item} index={index} />)}</div>
       </section>
       <section className="wrap pricing-section">
-        <h2 className="pricing-heading">Find the right fit.</h2>
+        <h2 className="vp-type-section pricing-heading">Find the <mark className="vp-type-marker">right fit.</mark></h2>
         <div className="pricing-table-scroll" tabIndex={0} role="region" aria-label="Website package comparison">
           <table className="pricing-table">
             <thead><tr>{["Feature", "Essential", "Growth", "Signature"].map((name) => <th key={name} scope="col">{name}</th>)}</tr></thead>
@@ -196,15 +196,15 @@ function Pricing() {
       </section>
       <section className="wrap pricing-section">
         <div className="pricing-transparency">
-          <h2>Transparent pricing</h2>
+          <h2 className="vp-type-section"><mark className="vp-type-marker">Transparent pricing</mark></h2>
           <ul>{pricingNotes.map((note) => <li key={note}><Check aria-hidden="true" />{note}</li>)}</ul>
         </div>
       </section>
       <section className="wrap pricing-section">
-        <h2 className="pricing-heading">Frequently asked questions.</h2>
+        <h2 className="vp-type-section pricing-heading">Frequently <mark className="vp-type-marker">asked questions.</mark></h2>
         <div className="pricing-faq">{faqs.map(([question, answer], index) => (
           <div className="pricing-faq-item" key={question}>
-            <h3><button type="button" aria-expanded={openFaq === index} aria-controls={"pricing-answer-" + index}
+            <h3 className="vp-type-card"><button type="button" aria-expanded={openFaq === index} aria-controls={"pricing-answer-" + index}
               onClick={() => setOpenFaq(openFaq === index ? null : index)}>
               {question}<ChevronDown aria-hidden="true" />
             </button></h3>
@@ -217,7 +217,7 @@ function Pricing() {
       <section className="pricing-final dark-section">
         <div className="wrap pricing-final-inner">
           <div>
-            <h2>Need something built just for you?</h2>
+            <h2 className="vp-type-section">Need something built just for you?</h2>
             <p>Tell us what your business needs. We'll recommend the right solution, define the scope and provide a clear quotation.</p>
           </div>
           <div className="pricing-final-actions">

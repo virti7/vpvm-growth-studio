@@ -37,15 +37,19 @@ function TiltWindow({ project }: { project: Project }) {
   );
 }
 
-export function WorkShowcase({ anchorRef }: { anchorRef?: RefObject<HTMLElement | null> }) {
+export function WorkShowcase({ anchorRef, pageHero = false }: {
+  anchorRef?: RefObject<HTMLElement | null>;
+  pageHero?: boolean;
+}) {
+  const Heading = pageHero ? "h1" : "h2";
   return (
-    <section className="sec" id="work" ref={anchorRef}>
+    <section className={pageHero ? "sec work-page-hero" : "sec"} id="work" ref={anchorRef}>
       <div className="wrap">
         <div className="rv">
           <span className="eyebrow">Selected work</span>
-          <h2 className="h2">
-            Things we have <em>built and shipped.</em>
-          </h2>
+          <Heading className={pageHero ? "vp-type-hero" : "vp-type-section h2"}>
+            Things we have <mark className="vp-type-marker">built and shipped.</mark>
+          </Heading>
           <p className="sub">Client websites and our own products. Scroll and the cards stack.</p>
         </div>
         <div className="stack">
@@ -60,7 +64,7 @@ export function WorkShowcase({ anchorRef }: { anchorRef?: RefObject<HTMLElement 
                 <span className={`k kind-${p.kind}`}>
                   {kindLabel[p.kind]} · {p.category}
                 </span>
-                <h3>
+                <h3 className="vp-type-card">
                   <Link to="/work/$slug" params={{ slug: p.slug }}>
                     {p.name}
                   </Link>

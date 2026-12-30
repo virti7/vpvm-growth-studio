@@ -39,8 +39,8 @@ function CaseNotFound() {
       <main className="sec notfound">
         <div className="wrap">
           <span className="eyebrow">Case study</span>
-          <h1 className="h2">
-            We do not have a case study <em>at this address.</em>
+          <h1 className="vp-type-hero h2">
+            We do not have a case study <mark className="vp-type-marker">at this address.</mark>
           </h1>
           <Link className="btn btn-p" to="/work">
             Back to all work <span className="ar">→</span>
@@ -79,7 +79,7 @@ function CaseStudy() {
                 <span className={`k kind-${project.kind}`}>
                   {kindLabel[project.kind]} · {project.category}
                 </span>
-                <h1>{project.name}</h1>
+                <h1 className="vp-type-hero">{project.name}</h1>
                 <p className="case-summary">{project.summary}</p>
               </div>
               <dl className="case-facts">
@@ -117,19 +117,19 @@ function CaseStudy() {
           <div className="wrap case-grid">
             <article className="case-main">
               <div className="rv">
-                <h2>Project overview</h2>
+                <h2 className="vp-type-section">Project overview</h2>
                 <p>{project.overview}</p>
               </div>
               <div className="rv">
-                <h2>The problem</h2>
+                <h2 className="vp-type-section">The problem</h2>
                 <p>{project.problem}</p>
               </div>
               <div className="rv">
-                <h2>Our solution</h2>
+                <h2 className="vp-type-section">Our solution</h2>
                 <p>{project.solution}</p>
               </div>
               <div className="rv">
-                <h2>Key features</h2>
+                <h2 className="vp-type-section">Key features</h2>
                 <ul className="case-features">
                   {project.features.map((f, i) => (
                     <li key={f} style={{ "--i": i } as React.CSSProperties}>
@@ -143,7 +143,7 @@ function CaseStudy() {
 
             <aside className="case-side">
               <div className="side-card rv">
-                <h3>Technology</h3>
+                <h3 className="vp-type-card">Technology</h3>
                 <ul className="tags">
                   {project.stack.map((t) => (
                     <li key={t}>{t}</li>
@@ -155,7 +155,7 @@ function CaseStudy() {
                 </p>}
               </div>
               <div className="side-card rv" style={{ "--i": 1 } as React.CSSProperties}>
-                <h3>Our contribution</h3>
+                <h3 className="vp-type-card">Our contribution</h3>
                 <ul className="side-list">
                   {project.contribution.map((c) => (
                     <li key={c}>{c}</li>
@@ -163,12 +163,12 @@ function CaseStudy() {
                 </ul>
               </div>
               {project.kind !== "demo" && <div className="side-card rv" style={{ "--i": 2 } as React.CSSProperties}>
-                <h3>Results</h3>
+                <h3 className="vp-type-card">Results</h3>
                 <p className="side-note">{project.result}</p>
               </div>}
               {project.notes.length > 0 && (
                 <div className="side-card rv" style={{ "--i": 3 } as React.CSSProperties}>
-                  <h3>Please note</h3>
+                  <h3 className="vp-type-card">Please note</h3>
                   <ul className="side-list">
                     {project.notes.map((n) => (
                       <li key={n}>{n}</li>
@@ -184,8 +184,8 @@ function CaseStudy() {
           <div className="wrap">
             <div className="rv">
               <span className="eyebrow">Screens</span>
-              <h2 className="h2">
-                {project.kind === "demo" ? <>Inside the <em>demo.</em></> : <>The product, <em>as built.</em></>}
+              <h2 className="vp-type-section h2">
+                {project.kind === "demo" ? <>Inside the <mark className="vp-type-marker">demo.</mark></> : <>The product, <mark className="vp-type-marker">as built.</mark></>}
               </h2>
               <p className="sub">Select any screen to view it full size.</p>
             </div>

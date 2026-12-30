@@ -1,0 +1,96 @@
+/* Match the home hero's usable width and viewport-aware rhythm. */
+.vpvm :is(.service-hero, .proc-hero-showcase, .about-hero) > .wrap {
+  width: min(1180px, 100%);
+}
+
+@media (min-width: 1100px) {
+  .vpvm :is(.service-hero, .proc-hero-showcase, .about-hero) > .wrap {
+    width: min(1600px, calc(100% - clamp(48px, 10vw, 180px)));
+    padding-inline: 0;
+  }
+}
+
+.vpvm .service-hero,
+.vpvm.ambient-site .proc-hero.proc-hero-showcase {
+  padding-block: clamp(32px, 5vh, 72px);
+}
+
+.vpvm .about-hero {
+  padding-top: clamp(12px, 1.5vh, 20px);
+  padding-bottom: clamp(28px, 4vh, 56px);
+}
+
+.vpvm :is(.service-hero-copy, .proc-hero-copy) .vp-type-hero {
+  font-size: min(calc(var(--vp-type-hero) * 1.12), 15.5cqw) !important;
+}
+
+/* Keep the intentional two-line Process and three-line About headings intact. */
+@media (min-width: 981px) {
+  .vpvm .proc-hero-copy .vp-type-hero {
+    font-size: min(calc(var(--vp-type-hero) * 1.12), 12.5cqw) !important;
+  }
+  .vpvm .proc-hero-copy .proc-h1 > span,
+  .vpvm .proc-hero-copy .proc-h1 mark,
+  .vpvm .about-hero-copy .about-h1 mark { white-space: nowrap !important; }
+  .vpvm .about-hero-copy .vp-type-hero {
+    font-size: min(var(--vp-type-hero), 4.5rem, 11.5cqw) !important;
+    max-width: none;
+  }
+  .vpvm .about-hero .fp-figure { height: clamp(240px, 40vh, 410px); }
+}
+
+@media (min-width: 981px) {
+  .vpvm .service-hero .service-hero-layout,
+  .vpvm .proc-hero-showcase .proc-hero-in {
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+    gap: clamp(28px, 3.5vw, 60px);
+    align-items: center;
+  }
+
+  .vpvm .service-hero .service-explorer {
+    gap: clamp(12px, 1.4vw, 24px);
+    padding: clamp(14px, 1.5vw, 26px);
+  }
+  .vpvm .service-hero .service-preview-art {
+    height: clamp(210px, min(22vw, 34vh), 320px);
+  }
+  .vpvm .service-hero .service-selector button {
+    min-height: clamp(43px, 5.5vh, 52px);
+  }
+  .vpvm .proc-hero-showcase .proc-update {
+    padding: clamp(20px, 2vw, 32px);
+  }
+  .vpvm .proc-hero-showcase .proc-browser-screen {
+    height: clamp(150px, 15vw, 220px);
+  }
+  .vpvm .proc-hero-showcase .proc-mini-hero {
+    height: clamp(120px, 13vw, 190px);
+  }
+}
+
+@media (min-width: 981px) and (max-width: 1099px) {
+  .vpvm .service-hero .service-hero-layout,
+  .vpvm .proc-hero-showcase .proc-hero-in {
+    grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 980px) {
+  .vpvm .service-hero .service-hero-layout,
+  .vpvm .proc-hero-showcase .proc-hero-in {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(22px, 4vw, 36px);
+  }
+  .vpvm :is(.service-hero-copy, .proc-hero-copy, .about-hero-copy) .vp-type-hero {
+    font-size: var(--vp-type-hero) !important;
+  }
+}
+
+@media (max-width: 560px) {
+  .vpvm .service-hero,
+  .vpvm.ambient-site .proc-hero.proc-hero-showcase {
+    padding-block: 26px;
+  }
+  .vpvm .about-hero { padding-top: 20px; }
+}

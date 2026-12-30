@@ -58,11 +58,6 @@
 }
 .vpvm .home-hero-copy h1 {
   margin: 16px 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.9rem, min(5.5vw, 10.5vh), 6.8rem);
-  font-weight: 700;
-  line-height: .98;
-  letter-spacing: -.06em;
 }
 .vpvm .home-hero-copy h1 > span {
   display: block;
@@ -73,31 +68,6 @@
 @keyframes hero-line-in {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
-}
-.vpvm .home-hero-copy mark {
-  position: relative;
-  isolation: isolate;
-  color: var(--hero-ink);
-  background: none;
-  animation: none;
-  margin: 0;
-  padding: 0;
-}
-.vpvm .home-hero-copy mark::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 0;
-  right: 0;
-  bottom: .04em;
-  height: .45em;
-  border-radius: 3px;
-  background: var(--hero-lime);
-  animation: hero-highlight-in .65s .55s ease both;
-}
-@keyframes hero-highlight-in {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0 0 0 0); }
 }
 .vpvm .home-hero-description {
   max-width: 46ch;
@@ -191,7 +161,6 @@
 @media (max-width: 900px) {
   .vpvm .home-hero > .home-hero-grid { grid-template-columns: 1fr; gap: 32px; }
   .vpvm .home-showcase { width: 100%; max-width: 650px; }
-  .vpvm .home-hero-copy h1 { font-size: clamp(2.9rem, 8vw, 4.5rem); }
 }
 @media (max-width: 420px) {
   .vpvm .home-hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

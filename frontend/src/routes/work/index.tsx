@@ -33,14 +33,14 @@ function Work() {
   return (
     <div className="vpvm-page" ref={pageRef}>
       <main>
-        <WorkShowcase />
+        <WorkShowcase pageHero />
 
         <section className="sec work-index" id="projects">
           <div className="wrap">
             <div className="rv proj-intro">
               <span className="eyebrow">The work</span>
-              <h2 className="h2">
-                {projects.length} projects, <em>published in detail.</em>
+              <h2 className="vp-type-section h2">
+                {projects.length} projects, <mark className="vp-type-marker">published in detail.</mark>
               </h2>
               <p className="sub">
                 Each one has a full case study: the problem, what we built and what we could verify.
@@ -63,7 +63,7 @@ function Work() {
                     <span className={`k kind-${p.kind}`}>
                       {kindLabel[p.kind]} · {p.category}
                     </span>
-                    <h3>{p.name}</h3>
+                    <h3 className="vp-type-card">{p.name}</h3>
                     <p>{p.summary}</p>
                     <ul className="tags">
                       {p.tags.map((t) => (

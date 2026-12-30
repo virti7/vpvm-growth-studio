@@ -12,6 +12,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import brandCss from "../brand.css?url";
+import typographyCss from "../typography.css?url";
+import pageHeroSizingCss from "../page-hero-sizing.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteNav } from "../components/vpvm/SiteNav";
 import { FooterBand } from "../components/vpvm/FooterBand";
@@ -108,6 +110,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" },
       { rel: "stylesheet", href: appCss },
       { rel: "stylesheet", href: brandCss },
+      { rel: "stylesheet", href: typographyCss },
+        { rel: "stylesheet", href: pageHeroSizingCss },
     ],
   }),
   shellComponent: RootShell,

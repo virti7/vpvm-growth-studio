@@ -21,8 +21,6 @@
 }
 .vpvm .pricing-hero h1 {
   margin: 12px 0 0;
-  font: 700 clamp(3rem, 5.4vw, 4.8rem)/.98 var(--font-display);
-  letter-spacing: -.06em;
 }
 .vpvm .pricing-page :is(.pricing-hero h1, .pricing-heading) mark {
   position: relative;
@@ -104,8 +102,6 @@
 .vpvm .pricing-card-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
 .vpvm .pricing-card h3 {
   margin: 0;
-  font: 700 clamp(1.3rem, 2vw, 1.7rem)/1.15 var(--font-display);
-  letter-spacing: -.04em;
 }
 .vpvm .pricing-badge {
   border-radius: 99px;
@@ -163,8 +159,6 @@
 .vpvm .pricing-section { padding-top: clamp(40px, 6vw, 80px); }
 .vpvm .pricing-heading, .vpvm .pricing-transparency h2 {
   margin: 0 0 22px;
-  font: 700 clamp(2rem, 4.3vw, 3.7rem)/1.05 var(--font-display);
-  letter-spacing: -.05em;
 }
 .vpvm .pricing-service-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
 .vpvm .pricing-service-icon {
@@ -222,7 +216,7 @@
 .vpvm .pricing-table svg { width: 18px; height: 18px; color: var(--violet); vertical-align: middle; }
 .vpvm .pricing-footnote { margin: 9px 0 0; color: var(--gray-muted); font-size: .82rem; }
 .vpvm .pricing-transparency { padding: clamp(20px, 3vw, 36px); border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
-.vpvm .pricing-transparency h2 { font-size: clamp(1.5rem, 2.6vw, 2.2rem); margin-bottom: 14px; }
+.vpvm .pricing-transparency h2 { margin-bottom: 14px; }
 .vpvm .pricing-transparency ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 22px; list-style: none; padding: 0; margin: 0; }
 .vpvm .pricing-transparency li { display: flex; gap: 9px; font-size: .93rem; line-height: 1.45; }
 .vpvm .pricing-faq { border-top: 1px solid var(--line); }
@@ -237,7 +231,7 @@
 .vpvm .pricing-answer p { margin: 0; padding: 0 4px 16px; color: var(--gray-muted); line-height: 1.5; max-width: 75ch; }
 .vpvm .pricing-final { margin-top: clamp(40px, 6vw, 80px); padding-block: clamp(28px, 4vw, 52px); }
 .vpvm .pricing-final-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.vpvm .pricing-final h2 { margin: 0; font: 700 clamp(1.8rem, 3.5vw, 3rem)/1.1 var(--font-display); letter-spacing: -.045em; color: white; }
+.vpvm .pricing-final h2 { margin: 0; }
 .vpvm .pricing-final p { max-width: 56ch; margin: 10px 0 0; line-height: 1.5; color: #c5cddd; }
 .vpvm .pricing-final-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .vpvm .pricing-action-light { color: white; border-color: #bba6ee; }

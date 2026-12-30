@@ -58,7 +58,7 @@ export function Services({ anchorRef }: { anchorRef?: RefObject<HTMLElement | nu
     <section className="sec bento-services" id="services" ref={anchorRef}>
       <div className="wrap">
         <div className="bento-heading rv">
-          <h2 className="h2">Technology that works for <em>your business.</em></h2>
+          <h2 className="vp-type-section h2">Technology that works for <mark className="vp-type-marker">your business.</mark></h2>
           <div className="bento-intro">
             <p>From your first website to the systems that run your business.</p>
             <Link to="/services">Explore all services <ArrowUpRight aria-hidden="true" /></Link>
@@ -74,7 +74,7 @@ export function Services({ anchorRef }: { anchorRef?: RefObject<HTMLElement | nu
               style={{ "--i": index } as CSSProperties}
             >
               <div className="bento-copy">
-                <h3>{title}</h3>
+                <h3 className="vp-type-card">{title}</h3>
                 <p>{description}</p>
               </div>
               <div className="bento-art" aria-hidden="true"><Art /></div>

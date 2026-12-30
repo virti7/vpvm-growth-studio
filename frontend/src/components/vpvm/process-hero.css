@@ -12,9 +12,6 @@
 .vpvm .proc-hero-copy { min-width: 0; }
 .vpvm .proc-hero-showcase .proc-h1 {
   max-width: none;
-  color: var(--ink);
-  font-size: clamp(36px, 3.9vw, 56px);
-  line-height: 1.04;
   margin-top: 18px;
   text-wrap: initial;
 }
@@ -122,7 +119,6 @@
 }
 @media (max-width: 900px) {
   .vpvm .proc-hero-showcase .proc-hero-in { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .vpvm .proc-hero-showcase .proc-h1 { font-size: clamp(36px, 6vw, 58px); }
   .vpvm .proc-browser-screen { height: clamp(145px, 23vw, 200px); }
   .vpvm .proc-mini-hero { height: clamp(120px, 21vw, 175px); }
 }
@@ -134,7 +130,6 @@
   .vpvm .proc-update-icon { width: 32px; height: 32px; }
   .vpvm .proc-update-icon svg { width: 18px; height: 18px; }
   .vpvm .proc-preview-control button { padding: 7px 8px; }
-  .vpvm .proc-hero-showcase .proc-h1 { font-size: clamp(29px, 8vw, 36px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .vpvm .proc-update *, .vpvm .proc-update *::before, .vpvm .proc-update *::after { animation: none !important; transition: none !important; }

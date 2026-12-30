@@ -99,7 +99,7 @@ export function ProcessRail({ anchorRef }: { anchorRef?: RefObject<HTMLElement |
     >
       <div className="wrap">
         <div className="process-heading rv">
-          <h2 className="h2">From idea to <em>impact.</em></h2>
+          <h2 className="vp-type-section h2">From idea to <mark className="vp-type-marker">impact.</mark></h2>
           <p>A clear, collaborative process. You know what’s happening at every step.</p>
         </div>
 
@@ -143,7 +143,7 @@ export function ProcessRail({ anchorRef }: { anchorRef?: RefObject<HTMLElement |
                   className={`process-copy${index === active ? " is-active" : ""}`}
                 >
                   <span className="process-kicker">Stage {stageNumber(index)} · {stage.title}</span>
-                  <h3>{stage.heading}</h3>
+                  <h3 className="vp-type-sub">{stage.heading}</h3>
                   <p>{stage.description}</p>
                   <ul>
                     {stage.deliverables.map((item) => <li key={item}><Check aria-hidden="true" />{item}</li>)}

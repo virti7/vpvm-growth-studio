@@ -15,7 +15,7 @@ export function Hero() {
       <div className="wrap home-hero-grid">
         <div className="home-hero-copy">
           <p className="home-hero-availability"><span aria-hidden="true" />Taking on new projects</p>
-          <h1><span>We build.</span><span>We automate.</span><span><mark>We grow.</mark></span></h1>
+          <h1 className="vp-type-hero"><span>We build.</span><span>We automate.</span><span><mark className="vp-type-marker">We grow.</mark></span></h1>
           <p className="home-hero-description">
             We build websites, custom software, AI agents and business automations that help your business work smarter and grow faster.
           </p>
