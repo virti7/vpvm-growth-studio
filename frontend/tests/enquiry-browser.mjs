@@ -24,7 +24,7 @@ async function until(check, label, timeout = 45000) {
 }
 
 process.env.GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/test-deployment/exec";
-process.env.ENQUIRY_SECRET = "test-secret";
+process.env.ENQUIRY_SECRET = "test-secret-at-least-32-characters-long";
 const nativeFetch = globalThis.fetch;
 const enquiries = [];
 let mode = "hold";
@@ -43,7 +43,7 @@ let browser;
 let server;
 let socket;
 try {
-  server = await createServer({ server: { host: "127.0.0.1", port: 54879 }, logLevel: "error" });
+  server = await createServer({ server: { host: "127.0.0.1", port: 0 }, logLevel: "error" });
   await server.listen();
   const base = `http://127.0.0.1:${server.httpServer.address().port}`;
   browser = spawn(chrome, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",

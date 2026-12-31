@@ -22,7 +22,7 @@ before(async () => {
   schema = await vite.ssrLoadModule("/src/lib/enquiry.ts");
   service = await vite.ssrLoadModule("/src/lib/leads.server.ts");
   process.env.GOOGLE_APPS_SCRIPT_URL = scriptUrl;
-  process.env.ENQUIRY_SECRET = "test-secret";
+  process.env.ENQUIRY_SECRET = "test-secret-at-least-32-characters-long";
 });
 
 after(async () => {
@@ -48,7 +48,7 @@ test("posts the exact mapped payload server-side and accepts saved enquiries eve
   let call;
   globalThis.fetch = async (url, options) => {
     call = { url: String(url), options };
-    return Response.json({ success: true, enquiryId: "saved-id", emailSent: false });
+    return Response.json({ success: true, enquiryId: JSON.parse(options.body).id, emailSent: false });
   };
   const input = example();
   assert.equal(await service.submitEnquiry(input), "received");
@@ -56,7 +56,7 @@ test("posts the exact mapped payload server-side and accepts saved enquiries eve
   assert.equal(call.options.method, "POST");
   assert.equal(call.options.redirect, "manual");
   assert.deepEqual(JSON.parse(call.options.body), {
-    secret: "test-secret", id: input.requestId, fullName: input.name, businessName: input.business,
+    secret: "test-secret-at-least-32-characters-long", id: input.requestId, fullName: input.name, businessName: input.business,
     email: input.email, whatsappNumber: input.phone, services: input.services,
     pricingPackage: "Growth · ₹8,999", budget: input.budget, timeline: input.timeline,
     projectDescription: input.description, sourcePage: "Contact",
@@ -76,14 +76,15 @@ test("reuses the supplied ID for retries and accepts a confirmed duplicate", asy
 });
 
 test("follows Google ContentService redirects without forwarding the secret", async () => {
+  const input = example();
   const calls = [];
   globalThis.fetch = async (url, options) => {
     calls.push({ url: String(url), options });
     return calls.length === 1
       ? new Response(null, { status: 302, headers: { location: "https://script.googleusercontent.com/macros/echo?key=test" } })
-      : Response.json({ success: true, enquiryId: "saved-id", emailSent: true });
+      : Response.json({ success: true, enquiryId: input.requestId, emailSent: true });
   };
-  assert.equal(await service.submitEnquiry(example()), "received");
+  assert.equal(await service.submitEnquiry(input), "received");
   assert.equal(calls[1].options.method, "GET");
   assert.equal(calls[1].options.body, undefined);
   globalThis.fetch = async () => new Response(null, { status: 302, headers: { location: "https://evil.example/" } });
@@ -118,7 +119,30 @@ test("rejects untrusted URLs, missing configuration and mismatched pricing", asy
   process.env.GOOGLE_APPS_SCRIPT_URL = scriptUrl;
   delete process.env.ENQUIRY_SECRET;
   assert.equal(await service.submitEnquiry(example()), "unavailable");
-  process.env.ENQUIRY_SECRET = "test-secret";
+  process.env.ENQUIRY_SECRET = "test-secret-at-least-32-characters-long";
   assert.equal(await service.submitEnquiry({ ...example(), services: ["AI Chatbots"] }), "invalid");
   assert.equal(calls, 0);
+});
+
+test("diagnoses script rejection without logging secrets or customer details", async () => {
+  const messages = [];
+  const originalInfo = console.info;
+  console.info = (message) => messages.push(String(message));
+  try {
+    globalThis.fetch = async () => Response.json({ success: false, error: "Unauthorized" });
+    const input = example();
+    assert.equal(await service.submitEnquiry(input), "unavailable");
+    assert.ok(messages.some((message) => JSON.parse(message).event === "script_unauthorized"));
+    for (const value of [input.name, input.email, input.phone, input.description, process.env.ENQUIRY_SECRET, scriptUrl]) {
+      assert.ok(messages.every((message) => !message.includes(value)));
+    }
+    globalThis.fetch = async () => Response.json({ success: true, enquiryId: "different-id" });
+    assert.equal(await service.submitEnquiry(input), "unavailable");
+    process.env.ENQUIRY_SECRET = "short";
+    assert.equal(await service.submitEnquiry(input), "unavailable");
+    assert.ok(messages.some((message) => JSON.parse(message).secretTooShort === true));
+  } finally {
+    console.info = originalInfo;
+    process.env.ENQUIRY_SECRET = "test-secret-at-least-32-characters-long";
+  }
 });

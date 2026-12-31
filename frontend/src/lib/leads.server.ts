@@ -1,8 +1,25 @@
 import { type Enquiry } from "./enquiry";
 import { getPricingOffer } from "./pricing";
+import { randomUUID } from "node:crypto";
 
 const env = (name: string) => process.env[name]?.trim() || "";
 const MAX_RESPONSE_BYTES = 16 * 1024;
+
+// Log only controlled fields. Upstream bodies, URLs, exceptions and form data
+// can contain the shared secret or personal information.
+function diagnostic(trace: string, event: string, details: Record<string, string | number | boolean> = {}) {
+  console.info(JSON.stringify({ component: "enquiry", trace, event, ...details }));
+}
+
+function scriptFailure(error: unknown): string {
+  if (typeof error !== "string") return "script_rejected";
+  if (error === "Unauthorized") return "script_unauthorized";
+  if (error === "Sheet not configured") return "sheet_not_configured";
+  if (error === "Invalid request" || error === "Invalid enquiry details") return "script_invalid_request";
+  if (error === "Please retry shortly") return "script_busy";
+  if (error === "Unable to process enquiry") return "script_execution_failed";
+  return "script_rejected";
+}
 
 function scriptUrl(): URL | null {
   try {
@@ -38,11 +55,20 @@ async function readResponse(response: Response): Promise<unknown> {
 }
 
 export async function submitEnquiry(input: Enquiry): Promise<"received" | "invalid" | "limited" | "unavailable"> {
+  const trace = randomUUID();
   const offer = getPricingOffer(input.offer || null);
   if (offer && !input.services.some((service) => service === offer.service)) return "invalid";
   const url = scriptUrl();
   const secret = env("ENQUIRY_SECRET");
-  if (!url || !secret) return "unavailable";
+  if (!url || !secret || secret.length < 32) {
+    diagnostic(trace, "configuration_invalid", {
+      urlMissing: !env("GOOGLE_APPS_SCRIPT_URL"),
+      urlInvalid: !!env("GOOGLE_APPS_SCRIPT_URL") && !url,
+      secretMissing: !secret,
+      secretTooShort: !!secret && secret.length < 32,
+    });
+    return "unavailable";
+  }
 
   const payload = {
     secret,
@@ -61,6 +87,7 @@ export async function submitEnquiry(input: Enquiry): Promise<"received" | "inval
 
   try {
     const signal = AbortSignal.timeout(25000);
+    diagnostic(trace, "request_started");
     let response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -68,30 +95,68 @@ export async function submitEnquiry(input: Enquiry): Promise<"received" | "inval
       redirect: "manual",
       signal,
     });
+    diagnostic(trace, "upstream_status", { status: response.status, hop: 0 });
     // Apps Script ContentService redirects to a one-time Googleusercontent URL.
     // Follow it with GET only. Never forward the secret or POST body.
     for (let count = 0; [301, 302, 303].includes(response.status) && count < 3; count++) {
       const location = response.headers.get("location");
-      if (!location) return "unavailable";
-      const target = new URL(location, url);
+      if (!location) {
+        diagnostic(trace, "invalid_redirect");
+        return "unavailable";
+      }
+      const target = new URL(location, response.url || url);
       if (target.protocol !== "https:" || target.hostname !== "script.googleusercontent.com" ||
-        target.port || target.username || target.password) return "unavailable";
+        target.port || target.username || target.password) {
+        diagnostic(trace, "untrusted_redirect");
+        await response.body?.cancel();
+        return "unavailable";
+      }
       await response.body?.cancel();
       response = await fetch(target, { method: "GET", redirect: "manual", signal });
+      diagnostic(trace, "upstream_status", { status: response.status, hop: count + 1 });
     }
-    if (response.status === 429) return "limited";
-    if (!response.ok) return "unavailable";
-    const result = await readResponse(response);
-    if (!result || typeof result !== "object" || !("success" in result)) return "unavailable";
+    if (response.status === 429) {
+      diagnostic(trace, "upstream_rate_limited");
+      await response.body?.cancel();
+      return "limited";
+    }
+    if (!response.ok) {
+      diagnostic(trace, "upstream_http_failure", { status: response.status });
+      await response.body?.cancel();
+      return "unavailable";
+    }
+    let result: unknown;
+    try {
+      result = await readResponse(response);
+    } catch {
+      diagnostic(trace, "invalid_response");
+      return "unavailable";
+    }
+    if (!result || typeof result !== "object" || !("success" in result) || typeof result.success !== "boolean") {
+      diagnostic(trace, "invalid_response");
+      return "unavailable";
+    }
     if (result.success === true) {
       // Email delivery can fail after the sheet has been saved successfully.
-      return "enquiryId" in result && typeof result.enquiryId === "string" && result.enquiryId.trim()
-        ? "received" : "unavailable";
+      if (!("enquiryId" in result) || result.enquiryId !== input.requestId) {
+        diagnostic(trace, "invalid_response");
+        return "unavailable";
+      }
+      diagnostic(trace, "storage_confirmed", {
+        emailConfirmed: "emailSent" in result && result.emailSent === true,
+        duplicate: "duplicate" in result && result.duplicate === true,
+      });
+      return "received";
     }
     if ("error" in result && typeof result.error === "string" &&
-      /rate[ -]?limit|too many|hourly|daily|quota|limit (?:exceeded|reached)/i.test(result.error)) return "limited";
+      /rate[ -]?limit|too many|hourly|daily|quota|limit (?:exceeded|reached)/i.test(result.error)) {
+      diagnostic(trace, "script_rate_limited");
+      return "limited";
+    }
+    diagnostic(trace, scriptFailure("error" in result ? result.error : undefined));
     return "unavailable";
-  } catch {
+  } catch (error) {
+    diagnostic(trace, error instanceof Error && error.name === "TimeoutError" ? "request_timeout" : "request_failed");
     return "unavailable";
   }
 }

@@ -4,8 +4,8 @@ The homepage and Contact page submit to `/api/leads`. This server endpoint valid
 
 ## Production setup
 
-1. In Google Apps Script, open the existing deployment under **Deploy → Manage deployments**. Copy its web app URL ending in `/exec`. Ensure the deployed version can be called by the website server and executes with the permissions required to write the sheet and send email. Review its access settings with the script owner.
-2. In Vercel → Project → Settings → Environment Variables, set `GOOGLE_APPS_SCRIPT_URL` to that URL and `ENQUIRY_SECRET` to the shared secret expected by the script. Set both as server-only variables for the intended environments. Never prefix either with `VITE_`.
+1. In Google Apps Script, open the existing deployment under **Deploy → Manage deployments**. Copy its web app URL ending in `/exec`. Ensure the deployed version can be called by the website server and executes with the permissions required to write the sheet and send email. Review its access settings with the script owner. The script's `SPREADSHEET_ID` property must point to a spreadsheet containing a tab named exactly `Enquiries`.
+2. In Vercel → Project → Settings → Environment Variables, set `GOOGLE_APPS_SCRIPT_URL` to that URL and `ENQUIRY_SECRET` to the same secret as the script property `ENQUIRY_SECRET` (at least 32 characters). Set both as server-only variables for the intended environments. Never prefix either with `VITE_`. Redeploy after changing Vercel environment variables.
 3. Redeploy the Nitro server application. A static-only deployment cannot serve `/api/leads`.
 4. Submit a labelled test from each form and a pricing link. Confirm the rows in the sheet and check the agency inbox. A successful response confirms storage even when the script reports `emailSent: false`. Check the script's execution history if email delivery needs investigation.
 
@@ -16,6 +16,8 @@ The server sends `secret`, `id`, `fullName`, `businessName`, `email`, `whatsappN
 Only a successful JSON response with an enquiry ID confirms receipt. A failed email after a successful save does not trigger a second submission. Failed or timed-out attempts retain the same ID while the form is unchanged, allowing the script's duplicate protection to handle uncertain delivery. Changing the form creates a new ID. Upstream rate limits are surfaced as a retry-later message.
 
 The server accepts only HTTPS Google Apps Script `/exec` URLs. It follows ContentService redirects to Googleusercontent using GET without the secret or enquiry body. Requests time out after 25 seconds. Secrets and customer data are not logged.
+
+For a 503, inspect Vercel function logs for JSON entries with `component: "enquiry"`. A shared `trace` connects request, upstream status and outcome events. Check `configuration_invalid`, `script_unauthorized`, `sheet_not_configured`, `script_execution_failed`, `invalid_response` and `request_failed` or `request_timeout`. The script can return HTTP 200 with `success: false`, so a completed Apps Script execution alone does not confirm storage. Verify the exact worksheet name and the script owner's sheet permissions. A `storage_confirmed` event with `emailConfirmed: false` means storage succeeded but email delivery was not confirmed. Check the script's mail quota and the sheet's delivery-status column.
 
 ## Optional Vercel firewall protection
 

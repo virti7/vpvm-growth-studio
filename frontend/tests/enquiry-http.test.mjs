@@ -13,7 +13,7 @@ const scriptUrl = "https://script.google.com/macros/s/test-deployment/exec";
 
 before(async () => {
   process.env.GOOGLE_APPS_SCRIPT_URL = scriptUrl;
-  process.env.ENQUIRY_SECRET = "test-secret";
+  process.env.ENQUIRY_SECRET = "test-secret-at-least-32-characters-long";
   globalThis.fetch = async (url, options) => {
     if (String(url) === scriptUrl) {
       const payload = JSON.parse(options.body);
@@ -57,7 +57,7 @@ test("renders both forms and sends Home and pricing Contact enquiries", async ()
     assert.equal(page.status, 200);
     const html = await page.text();
     assert.match(html, /Start your project/);
-    assert.doesNotMatch(html, /test-secret|test-deployment/);
+    assert.doesNotMatch(html, /test-secret-at-least-32-characters-long|test-deployment/);
   }
   for (const [source, offer] of [["Home", ""], ["Contact", "growth"]]) {
     const response = await post(payload(source, offer));
@@ -65,7 +65,7 @@ test("renders both forms and sends Home and pricing Contact enquiries", async ()
     assert.deepEqual(await response.json(), { success: true });
     const enquiry = sent.at(-1);
     assert.equal(enquiry.sourcePage, source);
-    assert.equal(enquiry.secret, "test-secret");
+    assert.equal(enquiry.secret, "test-secret-at-least-32-characters-long");
     assert.deepEqual(enquiry.services, ["Web Development", "AI Chatbots"]);
     assert.equal(enquiry.pricingPackage, offer ? "Growth · ₹8,999" : "");
   }
