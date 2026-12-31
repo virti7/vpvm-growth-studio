@@ -3,6 +3,15 @@
   padding-block: clamp(48px, 5.5vw, 80px) clamp(40px, 5vw, 72px);
 }
 .vpvm .proc-cta {
+  --proc-panel-bg: rgb(255 255 255 / .055);
+  --proc-panel-line: rgb(208 215 235 / .3);
+  --proc-panel-divider: rgb(208 215 235 / .25);
+  --proc-panel-hover: rgb(255 255 255 / .06);
+  --proc-panel-heading: #fff;
+  --proc-panel-muted: #c5cddd;
+  --proc-icon: #c6a7ff;
+  --proc-outline: #bba6ee;
+  --proc-outline-text: #fff;
   display: grid;
   grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
   align-items: center;
@@ -33,15 +42,15 @@
   box-shadow: none;
 }
 .vpvm .proc-cta .btn-l:hover { background: #e1ff78; color: #101b35; }
-.vpvm .proc-cta .btn-o { border-color: #bba6ee; color: #fff; background: transparent; }
+.vpvm .proc-cta .btn-o { border-color: var(--proc-outline); color: var(--proc-outline-text); background: transparent; }
 .vpvm .proc-cta .btn-o:hover { border-color: var(--lime); color: var(--lime); background: rgb(255 255 255 / .06); }
 .vpvm .proc-cta .btn svg { width: 16px; height: 16px; }
 .vpvm .proc-receive {
   min-width: 0;
   padding: clamp(18px, 2.6vw, 34px);
-  border: 1px solid rgb(208 215 235 / .3);
+  border: 1px solid var(--proc-panel-line);
   border-radius: 16px;
-  background: rgb(255 255 255 / .055);
+  background: var(--proc-panel-bg);
 }
 .vpvm .proc-receive h3, .vpvm .proc-receive h4, .vpvm .proc-receive p { margin: 0; }
 .vpvm .proc-receive h3 {
@@ -58,15 +67,15 @@
   transition: background-color .25s ease, opacity .45s ease, transform .45s ease;
   transition-delay: calc(var(--i, 0) * 90ms);
 }
-.vpvm .proc-receive-row + .proc-receive-row { border-top: 1px solid rgb(208 215 235 / .25); }
-.vpvm .proc-receive-row:hover { background: rgb(255 255 255 / .06); transition-delay: 0ms; }
+.vpvm .proc-receive-row + .proc-receive-row { border-top: 1px solid var(--proc-panel-divider); }
+.vpvm .proc-receive-row:hover { background: var(--proc-panel-hover); transition-delay: 0ms; }
 .vpvm .proc-receive-icon {
   position: relative;
   display: grid;
   place-items: center;
   width: 42px;
   height: 42px;
-  color: #c6a7ff;
+  color: var(--proc-icon);
   transition: transform .3s ease;
 }
 .vpvm .proc-receive-icon svg { width: 36px; height: 36px; stroke-width: 1.8; }
@@ -81,8 +90,45 @@
   background: var(--lime);
 }
 .vpvm .proc-receive-row:hover .proc-receive-icon { transform: translateY(-2px); }
-.vpvm .proc-receive h4 { color: #fff; font: 700 clamp(17px, 1.6vw, 22px)/1.2 var(--font-display); }
-.vpvm .proc-receive p { color: #c5cddd; font-size: clamp(14px, 1.15vw, 16px); line-height: 1.45; margin-top: 3px; }
+.vpvm .proc-receive h4 { color: var(--proc-panel-heading); font: 700 clamp(17px, 1.6vw, 22px)/1.2 var(--font-display); }
+.vpvm .proc-receive p { color: var(--proc-panel-muted); font-size: clamp(14px, 1.15vw, 16px); line-height: 1.45; margin-top: 3px; }
+
+/* The Process closing panel uses a light surface in the light theme.
+   Keep the shared dark-section treatment for dark mode and other CTAs. */
+:root:not([data-theme="dark"]) .vpvm.ambient-site .proc-cta.dark-section {
+  --vp-type-heading-ink: #111118;
+  --vp-type-copy-ink: #555560;
+  --vp-type-marker: var(--lime);
+  --proc-panel-bg: #fff;
+  --proc-panel-line: #dedde3;
+  --proc-panel-divider: #e5e3e9;
+  --proc-panel-hover: #f6f2ff;
+  --proc-panel-heading: #111118;
+  --proc-panel-muted: #555560;
+  --proc-icon: #7138d9;
+  --proc-outline: #777482;
+  --proc-outline-text: #111118;
+  background: #faf9f6;
+  color: var(--vp-type-heading-ink);
+  color-scheme: light;
+}
+:root:not([data-theme="dark"]) .vpvm.ambient-site .proc-cta .h2,
+:root:not([data-theme="dark"]) .vpvm.ambient-site .proc-cta .proc-receive h3 {
+  color: var(--vp-type-heading-ink) !important;
+}
+:root:not([data-theme="dark"]) .vpvm.ambient-site .proc-cta .vp-type-marker {
+  color: inherit !important;
+  background: none !important;
+}
+:root:not([data-theme="dark"]) .vpvm.ambient-site .proc-cta .vp-type-marker::after {
+  content: "" !important;
+  animation: vp-type-highlight-in .65s .55s ease both !important;
+}
+:root:not([data-theme="dark"]) .vpvm.ambient-site .proc-cta .btn-o:hover {
+  border-color: var(--proc-icon);
+  color: var(--proc-icon);
+  background: var(--proc-panel-hover);
+}
 @media (max-width: 800px) {
   .vpvm .proc-cta { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }
@@ -94,4 +140,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .vpvm .proc-cta .proc-receive-row, .vpvm .proc-receive-icon { transition: none; }
+  :root:not([data-theme="dark"]) .vpvm.ambient-site .proc-cta .vp-type-marker::after { animation: none !important; }
 }

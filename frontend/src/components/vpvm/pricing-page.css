@@ -236,6 +236,21 @@
 .vpvm .pricing-final-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .vpvm .pricing-action-light { color: white; border-color: #bba6ee; }
 .vpvm .pricing-action-light:hover { border-color: var(--lime); color: var(--lime); }
+/* The closing section sits on the page surface in the light theme. */
+:root:not([data-theme="dark"]) .vpvm .pricing-final {
+  --vp-type-heading-ink: #111118;
+  --vp-type-copy-ink: #555560;
+  color: var(--vp-type-heading-ink);
+}
+:root:not([data-theme="dark"]) .vpvm .pricing-final p { color: var(--vp-type-copy-ink); }
+:root:not([data-theme="dark"]) .vpvm .pricing-final .pricing-action-light {
+  color: var(--vp-type-heading-ink);
+  border-color: #777482;
+}
+:root:not([data-theme="dark"]) .vpvm .pricing-final .pricing-action-light:hover {
+  color: #6325c2;
+  border-color: #6325c2;
+}
 .vpvm .pricing-sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 @media (max-width: 900px) {
   .vpvm .pricing-package-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
