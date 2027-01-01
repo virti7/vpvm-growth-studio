@@ -52,7 +52,7 @@ try {
   };
   await command("Page.enable");
   const routes = ["/", "/services", "/process", "/pricing", "/about", "/contact", "/work",
-    ...["gym-fitness", "pet-clinic", "labbdhis-academy", "zipdrop", "skilllab"].map((slug) => `/work/${slug}`)];
+    ...["gym-fitness", "pet-clinic", "tutorials", "zipdrop", "skilllab"].map((slug) => `/work/${slug}`)];
   const audit = `(() => {
     const parse = (s) => {
       const n = s.match(/[\\d.]+/g)?.map(Number);

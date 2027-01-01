@@ -56,7 +56,7 @@ try {
   await command("Page.navigate", { url: base });
   await until(() => evaluate('!!document.querySelector(".nav")'), "home");
   const routes = process.env.FITNESS_ONLY ? ["/work/gym-fitness"] : ["/", "/services", "/work", "/process", "/pricing", "/about", "/contact",
-    "/work/gym-fitness", "/work/pet-clinic", "/work/labbdhis-academy", "/work/zipdrop", "/work/skilllab"];
+    "/work/gym-fitness", "/work/pet-clinic", "/work/tutorials", "/work/zipdrop", "/work/skilllab"];
   for (const theme of ["light", "dark"]) {
     await evaluate(`localStorage.setItem("vpvm-theme", "${theme}")`);
     for (const route of routes) {
@@ -84,6 +84,11 @@ try {
         assert.equal(await evaluate('document.querySelector("main h1").textContent'), "Gym & Fitness");
         assert.equal(await evaluate('document.querySelector("a[href*=fitness-studio]")?.getAttribute("href")'),
           "/demos/fitness-studio/index.html");
+      }
+      if (route === "/work/tutorials") {
+        assert.equal(await evaluate('document.querySelector("main h1").textContent'), "Tutorials");
+        assert.equal(await evaluate('document.querySelector("a[href*=tutorials]")?.getAttribute("href")'),
+          "/demos/tutorials/index.html");
       }
       assert.equal(await evaluate('!!document.querySelector(".vpvm-cursor-glow, .ambient-light")'), false,
         "Ambient splashes and cursor glow are absent");
@@ -127,6 +132,10 @@ try {
   await until(() => evaluate('!!document.querySelector(".trial-form")'), "fitness demo trial form");
   await evaluate(`document.querySelector('.trial-form input').value = 'Demo visitor'; document.querySelector('.trial-form').requestSubmit()`);
   assert.ok((await evaluate('document.querySelector("#trial-status").textContent')).includes("No information was sent"));
+  await command("Page.navigate", { url: base + "/demos/tutorials/index.html" });
+  await until(() => evaluate('!!document.querySelector(".hero-photo img")?.naturalWidth'), "tutorials demo hero image");
+  assert.equal(await evaluate('document.querySelector("h1").innerText.replace(/\\s+/g, " ").trim()'), "Learn Better. Achieve More.");
+  assert.equal(await evaluate('document.querySelectorAll(".course").length'), 4);
 } finally {
   socket?.close();
   if (browser && browser.exitCode === null) {
