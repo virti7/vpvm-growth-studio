@@ -52,6 +52,16 @@ try {
     if (result.exceptionDetails) throw new Error("Evaluation failed");
     return result.result.value;
   };
+  const checkTutorialsThumbnail = async (label) => {
+    const images = await evaluate(`(async () => {
+      const images = [...document.querySelectorAll('img[src*="/work/tutorials/01-homepage.webp"]')];
+      for (const image of images) { image.loading = 'eager'; await image.decode(); }
+      return images.map(image => ({ width: image.naturalWidth, height: image.naturalHeight,
+        fit: getComputedStyle(image).objectFit }));
+    })()`);
+    assert.ok(images.length && images.every(image => image.width === 1586 && image.height === 992 && image.fit === "contain"),
+      `${label} Tutorials thumbnail`);
+  };
   await command("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await command("Page.navigate", { url: base });
   await until(() => evaluate('!!document.querySelector(".nav")'), "home");
@@ -80,6 +90,13 @@ try {
       })()`);
       assert.ok(result.width <= 1440, `${route} ${theme} overflows: ${result.width}`);
       assert.ok(result.headings.length, `${route} missing headings`);
+      if (route === "/" || route === "/work") {
+        await checkTutorialsThumbnail(`${theme} ${route} desktop`);
+        await command("Emulation.setDeviceMetricsOverride", { width: 768, height: 1024, deviceScaleFactor: 1, mobile: false });
+        await checkTutorialsThumbnail(`${theme} ${route} tablet`);
+        assert.ok(await evaluate("document.documentElement.scrollWidth <= 768"), `${theme} ${route} tablet overflow`);
+        await command("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+      }
       if (route === "/work/gym-fitness") {
         assert.equal(await evaluate('document.querySelector("main h1").textContent'), "Gym & Fitness");
         assert.equal(await evaluate('document.querySelector("a[href*=fitness-studio]")?.getAttribute("href")'),
@@ -89,6 +106,23 @@ try {
         assert.equal(await evaluate('document.querySelector("main h1").textContent'), "Tutorials");
         assert.equal(await evaluate('document.querySelector("a[href*=tutorials]")?.getAttribute("href")'),
           "/demos/tutorials/index.html");
+        const expected = ["01-homepage.webp", "02-course-selection.webp", "03-faculty-approach.webp",
+          "04-batch-schedule.webp", "05-admissions-assistant.webp"];
+        for (const width of [1440, 768, 390]) {
+          await command("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
+          const images = await evaluate(`(async () => {
+            const images = [...document.querySelectorAll('main img[src*="/work/tutorials/"]')];
+            for (const image of images) { image.loading = 'eager'; await image.decode(); }
+            return images.map(image => ({ name: image.getAttribute('src').split('/').pop(),
+              width: image.naturalWidth, height: image.naturalHeight,
+              fit: getComputedStyle(image).objectFit }));
+          })()`);
+          assert.deepEqual(images.map(image => image.name), expected, `${theme} ${width}px Tutorials images`);
+          assert.ok(images.every(image => image.width > 0 && image.height > 0 && image.fit === "contain"),
+            `${theme} ${width}px Tutorials image dimensions`);
+          assert.ok(await evaluate(`document.documentElement.scrollWidth <= ${width}`), `${theme} ${width}px overflow`);
+        }
+        await command("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
       }
       assert.equal(await evaluate('!!document.querySelector(".vpvm-cursor-glow, .ambient-light")'), false,
         "Ambient splashes and cursor glow are absent");
@@ -120,12 +154,13 @@ try {
   await command("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
   for (const theme of ["light", "dark"]) {
     await evaluate(`localStorage.setItem("vpvm-theme", "${theme}")`);
-    const mobileRoutes = process.env.FITNESS_ONLY ? ["/work/gym-fitness"] : ["/", "/services", "/process", "/pricing", "/about", "/contact"];
+    const mobileRoutes = process.env.FITNESS_ONLY ? ["/work/gym-fitness"] : ["/", "/work", "/services", "/process", "/pricing", "/about", "/contact"];
     for (const route of mobileRoutes) {
       const url = base + route;
       await command("Page.navigate", { url });
       await until(() => evaluate(`location.href === ${JSON.stringify(url)} && document.documentElement.dataset.theme === "${theme}" && !!document.querySelector("main h1")`), `mobile ${route}`);
       assert.ok(await evaluate("document.documentElement.scrollWidth <= 390"), `${theme} ${route} mobile overflow`);
+      if (route === "/" || route === "/work") await checkTutorialsThumbnail(`${theme} ${route} mobile`);
     }
   }
   await command("Page.navigate", { url: base + "/demos/fitness-studio/index.html#trial" });
