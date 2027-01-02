@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Shot } from "@/lib/work";
 
 /**
  * Browser-chrome window used by the work showcase. Keeps the approved `.win`
@@ -7,11 +8,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
  */
 export function ShotWindow({
   src,
+  width,
+  height,
   alt,
   title,
   priority = false,
 }: {
   src: string;
+  width: number;
+  height: number;
   alt: string;
   /** Shown in the browser bar. Omitted when the real address is unknown. */
   title?: string;
@@ -28,6 +33,8 @@ export function ShotWindow({
       <div className="shot">
         <img
           src={src}
+          width={width}
+          height={height}
           alt={alt}
           loading={priority ? "eager" : "lazy"}
           decoding="async"
@@ -44,7 +51,7 @@ export function ShotLightbox({
   initial,
   onClose,
 }: {
-  shots: { src: string; alt: string; caption: string }[];
+  shots: Shot[];
   initial: number;
   onClose: () => void;
 }) {
@@ -94,7 +101,7 @@ export function ShotLightbox({
           </button>
         </div>
         <div className="lb-img">
-          <img src={shot.src} alt={shot.alt} />
+          <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} />
         </div>
         {shots.length > 1 && (
           <div className="lb-nav">
@@ -111,7 +118,7 @@ export function ShotLightbox({
   );
 }
 
-export function useShotLightbox(shots: { src: string; alt: string; caption: string }[]) {
+export function useShotLightbox(shots: Shot[]) {
   const [open, setOpen] = useState<number | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
 

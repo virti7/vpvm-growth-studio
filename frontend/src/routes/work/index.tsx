@@ -57,7 +57,7 @@ function Work() {
                   style={{ "--i": n, "--accent": p.accent } as React.CSSProperties}
                 >
                   <div className="pcard-shot">
-                    <ShotWindow src={p.cover.src} alt={p.cover.alt} />
+                    <ShotWindow {...p.cover} />
                   </div>
                   <div className="pcard-body">
                     <span className={`k kind-${p.kind}`}>

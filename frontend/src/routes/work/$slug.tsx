@@ -109,7 +109,7 @@ function CaseStudy() {
               </dl>
             </div>
             <div className="case-cover rv">
-              <ShotWindow src={project.cover.src} alt={project.cover.alt} title={host} priority />
+              <ShotWindow {...project.cover} title={host} priority />
             </div>
           </div>
         </section>
@@ -203,7 +203,7 @@ function CaseStudy() {
                     onClick={openAt(i)}
                     aria-label={`Enlarge: ${s.caption}`}
                   >
-                    <ShotWindow src={s.src} alt={s.alt} title={host} />
+                    <ShotWindow {...s} title={host} />
                     <span className="shot-zoom" aria-hidden="true">
                       ⤢
                     </span>

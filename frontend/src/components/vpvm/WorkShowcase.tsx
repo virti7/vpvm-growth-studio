@@ -33,7 +33,7 @@ function TiltWindow({ project, priority }: { project: Project; priority: boolean
 
   return (
     <div className="vis shot-vis" ref={visRef}>
-      <ShotWindow src={project.cover.src} alt={project.cover.alt} priority={priority} />
+      <ShotWindow {...project.cover} priority={priority} />
     </div>
   );
 }

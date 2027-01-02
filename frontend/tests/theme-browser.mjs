@@ -123,6 +123,25 @@ try {
           assert.ok(await evaluate(`document.documentElement.scrollWidth <= ${width}`), `${theme} ${width}px overflow`);
         }
         await command("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+        await until(() => evaluate(`(() => {
+          const button = document.querySelector('.shot-btn');
+          const props = button && Object.keys(button).find(key => key.startsWith('__reactProps$'));
+          return !!props && typeof button[props].onClick === 'function';
+        })()`), "Tutorials gallery hydration");
+        for (let index = 0; index < 4; index++) {
+          await evaluate(`document.querySelectorAll('.shot-btn')[${index}].click()`);
+          await until(() => evaluate(`!!document.querySelector('.lb-img img')`), "Tutorials lightbox");
+          const opened = await evaluate(`(async () => {
+            const image = document.querySelector('.lb-img img');
+            await image.decode();
+            return image.getAttribute('src').split('/').pop();
+          })()`);
+          assert.equal(opened, expected[index + 1], "Gallery opens the selected full-size image");
+          await evaluate(`document.querySelector('.lb-x').click()`);
+          await until(() => evaluate(`!document.querySelector('.lb-img img')`), "Close Tutorials lightbox");
+        }
+        assert.equal(await evaluate(`document.querySelector('.case-facts div:nth-child(2) dd').textContent`), "Education");
+        assert.equal(await evaluate(`document.querySelector('.case-head .k').textContent`), "Website Demo · Education");
       }
       assert.equal(await evaluate('!!document.querySelector(".vpvm-cursor-glow, .ambient-light")'), false,
         "Ambient splashes and cursor glow are absent");
